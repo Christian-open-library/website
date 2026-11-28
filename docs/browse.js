@@ -1032,32 +1032,6 @@
     Array.prototype.forEach.call(az.children, function (b) { b.classList.remove('touch'); });
     bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); shownL = null; }, 450);
   }
-  // browse.html#touchlog lists each touch on the page, to see on a phone whether a touch reached the letters.
-  if (location.hash === '#touchlog') {
-    var tlog = document.createElement('pre'), tlines = [], t0 = performance.now();
-    tlog.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;margin:0;max-width:70vw;padding:.4rem;font:11px/1.3 monospace;background:rgba(0,0,0,.8);color:#fff;pointer-events:none;white-space:pre-wrap';
-    document.body.appendChild(tlog);
-    ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'click'].forEach(function (t) {
-      document.addEventListener(t, function (e) {
-        if (e.target === tick || (tick && tick.contains(e.target))) return;
-        if (t === 'touchmove' && tlines.length && tlines[tlines.length - 1].indexOf('touchmove') >= 0) return;
-        var tg = e.target, where = tg && tg.closest ? (tg.closest('#az') ? 'letters ' + (tg.dataset.letter || 'bar') : (tg.id || tg.tagName)) : '?';
-        tlines.push(((performance.now() - t0) / 1000).toFixed(2) + 's ' + t + ' ' + where + (e.cancelable === false ? ' (not cancelable)' : '') + ' bar:' + (az.classList.contains('on') ? 'on' : 'off'));
-        tlog.textContent = tlines.slice(-14).join('\n');
-      }, { capture: true, passive: true });
-    });
-    // When the page starts and stops moving (stopped = no scroll for a quarter second), and where it is.
-    var tmoving = false, tstill = 0;
-    window.addEventListener('scroll', function () {
-      if (!tmoving) { tmoving = true; tlines.push(((performance.now() - t0) / 1000).toFixed(2) + 's scroll starts y=' + Math.round(scrollY)); }
-      clearTimeout(tstill);
-      tstill = setTimeout(function () {
-        tmoving = false;
-        tlines.push(((performance.now() - t0 - 250) / 1000).toFixed(2) + 's scroll stops y=' + Math.round(scrollY));
-        tlog.textContent = tlines.slice(-14).join('\n');
-      }, 250);
-    }, { passive: true });
-  }
   function hold() { dragging = true; az.classList.add('held'); }
   az.addEventListener('touchstart', function (e) { e.preventDefault(); lensTouch = true; hold(); lastL = null; pick(e.touches[0].clientY); }, { passive: false });
   az.addEventListener('touchmove', function (e) { e.preventDefault(); pick(e.touches[0].clientY); }, { passive: false });
