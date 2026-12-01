@@ -76,7 +76,7 @@ def work_tradition(r, by_file, authors):
 def died(dates):
     """The last year in an author's dates ("1483–1546" -> 1546, "428–348 BC" -> -348), or None."""
     ys = [int(y) for y in re.findall(r"\d{2,4}", dates or "")]
-    if not ys:
+    if not ys or re.match(r"\s*b\.", dates):  # "b. 1970": still living, no year died
         return None
     return -min(ys) if re.search(r"\bB\.?C", dates) else max(ys)
 

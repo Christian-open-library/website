@@ -162,7 +162,8 @@
       u.ed.forEach(function (i) {
         var y = parseInt(works[i][2], 10);
         u.years.push(y);
-        u.periods[periodOfYear(typeof died === 'number' && !isNaN(y) && y > died ? died : y)] = true;
+        // A later edition, or one with no year, counts in the writer's lifetime.
+        u.periods[periodOfYear(typeof died === 'number' && (isNaN(y) || y > died) ? died : y)] = true;
       });
       var ys = u.years.filter(function (y) { return !isNaN(y); });
       u.year = ys.length ? Math.min.apply(null, ys) : NaN;
