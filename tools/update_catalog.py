@@ -14,6 +14,9 @@ Also written:
   table is the connector's (~/library-connector, or $COL_CONNECTOR); without it titles keep their
   old spelling. Searching still matches the old spelling too.
 - each author's dates and a one-line note, from the books repo's authors.csv.
+- each author's tradition (authors.csv, shown as a Browse filter) and the year they died, so the Browse page can
+  put a later edition or translation in its writer's century. Church bodies with no row in authors.csv (minutes,
+  disciplines) get their tradition from their name: "Presbyterian Church in the U.S." is Presbyterian.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
@@ -36,8 +39,35 @@ def fetch():
         pass
     return urllib.request.urlopen(PUBLIC, timeout=60).read().decode("utf-8"), "public catalog"
 
+# authors.csv's traditions, as the Browse page names them. Left out: Other, Unitarian and blank (no filter for them).
+TRADITIONS = {"Church Father": "Church Fathers", "Medieval": "Medieval", "Roman Catholic": "Roman Catholic",
+              "Eastern Orthodox": "Orthodox and Eastern", "Lutheran": "Lutheran", "Reformed": "Reformed",
+              "Anglican": "Anglican", "Puritan": "Puritan", "Presbyterian": "Presbyterian",
+              "Congregationalist": "Congregational", "Baptist": "Baptist", "Anabaptist": "Anabaptist", "Quaker": "Quaker",
+              "Methodist": "Methodist", "Brethren": "Brethren", "Other Christian": "Other Christian", "Jewish": "Jewish",
+              "Philosopher": "Philosophy and classics", "Classical": "Philosophy and classics"}
+# A church body with no row in authors.csv: the first rule its name matches. Order matters ("Methodist Episcopal").
+BODIES = [(r"Presbyterian|Calvinistic Methodist|Associate Reformed|Free Church of Scotland", "Presbyterian"),
+          (r"Methodist|Wesleyan", "Methodist"),
+          (r"Episcopal|Lambeth|Church of England", "Anglican"),
+          (r"Baptist", "Baptist"),
+          (r"Lutheran", "Lutheran"),
+          (r"Reformed|Dutch", "Reformed"),
+          (r"Congregational|Synod of Cambridge", "Congregational"),
+          (r"Friends", "Quaker"),
+          (r"Mennonite", "Anabaptist"),
+          (r"Orthodox|Coptic|Armenian|Church of the East|Church of Greece|Synod of Jerusalem", "Orthodox and Eastern"),
+          (r"Roman Catholic|Council of Trent|Vatican|Plenary Council of Baltimore", "Roman Catholic")]
+
+def died(dates):
+    """The last year in an author's dates ("1483–1546" -> 1546, "428–348 BC" -> -348), or None."""
+    ys = [int(y) for y in re.findall(r"\d{2,4}", dates or "")]
+    if not ys:
+        return None
+    return -min(ys) if re.search(r"\bB\.?C", dates) else max(ys)
+
 def fetch_authors():
-    """Author -> [dates, note], or {} if the books repo can't be read."""
+    """Author -> [dates, note, tradition, year died], or {} if the books repo can't be read."""
     try:
         out = subprocess.run(AUTHORS, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
     except Exception:
@@ -47,9 +77,16 @@ def fetch_authors():
     notes = {}
     for r in csv.DictReader(io.StringIO(out)):
         name, dates, note = (r.get("Author") or "").strip(), (r.get("Dates") or "").strip(), (r.get("Note") or "").strip()
-        if name and (dates or note):
-            notes[name] = [dates[:40], note[:160]]
+        trad = TRADITIONS.get((r.get("Tradition") or "").strip(), "")
+        if name and (dates or note or trad):
+            notes[name] = [dates[:40], note[:160], trad, died(dates)]
     return notes
+
+def body_tradition(author):
+    for pat, trad in BODIES:
+        if re.search(pat, author):
+            return trad
+    return ""
 
 # ---------- short display titles ----------
 # A title is cut at its first natural break once it is long: a full stop, colon or semicolon, or "or".
@@ -152,6 +189,10 @@ def main():
         full.append("" if ft == title else ft)
     authors = fetch_authors()
     held = {w[0] for w in works}
+    for name in held - set(authors):
+        trad = body_tradition(name)
+        if trad:
+            authors[name] = ["", "", trad, None]
     authors = {k: v for k, v in sorted(authors.items()) if k in held}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
     OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short"],
@@ -160,7 +201,8 @@ def main():
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
-          f"{sum(1 for w in works if w[6])} short titles, from the {origin}")
+          f"{sum(1 for w in works if w[6])} short titles, "
+          f"{sum(1 for w in works if authors.get(w[0], ['', '', ''])[2])} with a tradition, from the {origin}")
 
 if __name__ == "__main__":
     main()
