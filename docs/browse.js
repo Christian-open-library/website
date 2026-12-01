@@ -733,6 +733,8 @@
     });
     chipsPeriod.textContent = '';
     PERIODS.forEach(function (p) {
+      // "No year" only shows while some work in the library has no year.
+      if (p[0] === 'none' && periodV !== 'none' && !units.some(function (u) { return u.periods.none; })) return;
       chipsPeriod.appendChild(chip(p[1], pc[p[0]] || 0, periodV === p[0], !pc[p[0]] && periodV !== p[0], function () { periodV = periodV === p[0] ? '' : p[0]; update(); }));
     });
     chipsTrad.textContent = '';
