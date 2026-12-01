@@ -26,10 +26,10 @@
     ['1900', '1900s', function (y) { return y >= 1900; }],
     ['none', 'No year', null]
   ];
-  // Traditions as the catalog's author notes give them, in rough order of history. Works with none show under no chip.
+  // Each work's tradition as the catalog gives it, in rough order of history. Works with none show under no chip.
   var TRADS = ['Church Fathers', 'Medieval', 'Roman Catholic', 'Orthodox and Eastern', 'Lutheran', 'Reformed', 'Anglican',
-    'Puritan', 'Presbyterian', 'Congregational', 'Baptist', 'Anabaptist', 'Quaker', 'Methodist', 'Brethren',
-    'Other Christian', 'Jewish', 'Philosophy and classics'];
+    'Puritan', 'Presbyterian', 'Congregational', 'Baptist', 'Anabaptist', 'Moravian', 'Quaker', 'Methodist', 'Holiness',
+    'Pentecostal', 'Restorationist', 'Brethren', 'Unitarian', 'Other Christian', 'Jewish', 'Philosophy and classics', 'Other'];
   var SPRING = 'cubic-bezier(.25, .9, .3, 1)', EASE = 'cubic-bezier(.22, .9, .25, 1)';
   var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -155,8 +155,8 @@
     vocabList = Object.keys(vocab);
     units.forEach(function (u) {
       var titles = u.ed.map(function (i) { return shownTitle(i) + ' ' + works[i][1]; }).join(' ');
-      var note = authorNotes[u.author] || [], died = note[3];
-      u.trad = note[2] || '';
+      var died = (authorNotes[u.author] || [])[2];
+      u.trad = works[u.ed[0]][7] || '';
       u.ed.forEach(function (i) {
         var y = parseInt(works[i][2], 10);
         u.years.push(y);

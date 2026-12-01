@@ -14,9 +14,8 @@ Also written:
   table is the connector's (~/library-connector, or $COL_CONNECTOR); without it titles keep their
   old spelling. Searching still matches the old spelling too.
 - each author's dates and a one-line note, from the books repo's authors.csv.
-- each author's tradition (authors.csv, shown as a Browse filter) and the year they died, so the Browse page can
-  put a later edition or translation in its writer's century. Church bodies with no row in authors.csv (minutes,
-  disciplines) get their tradition from their name: "Presbyterian Church in the U.S." is Presbyterian.
+- each work's tradition, for the Browse filter (see work_tradition below), and each author's year of death, so
+  the Browse page can put a later edition or translation in its writer's century.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
@@ -39,25 +38,40 @@ def fetch():
         pass
     return urllib.request.urlopen(PUBLIC, timeout=60).read().decode("utf-8"), "public catalog"
 
-# authors.csv's traditions, as the Browse page names them. Left out: Other, Unitarian and blank (no filter for them).
+WORKS_TRAD = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
+              "repos/Christian-open-library/books/contents/work_traditions.csv"]
+# Each work's tradition, as the Browse page names it. Taken from, in order: the books repo's work_traditions.csv
+# (one row per work, for "Various", "Anonymous", writers who share a name and authors with no tradition); the
+# church tradition in a church record's folder (Denominations/<tradition>/<body>/); the author's row in authors.csv.
 TRADITIONS = {"Church Father": "Church Fathers", "Medieval": "Medieval", "Roman Catholic": "Roman Catholic",
-              "Eastern Orthodox": "Orthodox and Eastern", "Lutheran": "Lutheran", "Reformed": "Reformed",
-              "Anglican": "Anglican", "Puritan": "Puritan", "Presbyterian": "Presbyterian",
-              "Congregationalist": "Congregational", "Baptist": "Baptist", "Anabaptist": "Anabaptist", "Quaker": "Quaker",
-              "Methodist": "Methodist", "Brethren": "Brethren", "Other Christian": "Other Christian", "Jewish": "Jewish",
-              "Philosopher": "Philosophy and classics", "Classical": "Philosophy and classics"}
-# A church body with no row in authors.csv: the first rule its name matches. Order matters ("Methodist Episcopal").
-BODIES = [(r"Presbyterian|Calvinistic Methodist|Associate Reformed|Free Church of Scotland", "Presbyterian"),
-          (r"Methodist|Wesleyan", "Methodist"),
-          (r"Episcopal|Lambeth|Church of England", "Anglican"),
-          (r"Baptist", "Baptist"),
-          (r"Lutheran", "Lutheran"),
-          (r"Reformed|Dutch", "Reformed"),
-          (r"Congregational|Synod of Cambridge", "Congregational"),
-          (r"Friends", "Quaker"),
-          (r"Mennonite", "Anabaptist"),
-          (r"Orthodox|Coptic|Armenian|Church of the East|Church of Greece|Synod of Jerusalem", "Orthodox and Eastern"),
-          (r"Roman Catholic|Council of Trent|Vatican|Plenary Council of Baltimore", "Roman Catholic")]
+              "Catholic": "Roman Catholic", "Eastern Orthodox": "Orthodox and Eastern", "Orthodox": "Orthodox and Eastern",
+              "Lutheran": "Lutheran", "Reformed": "Reformed", "Anglican": "Anglican", "Puritan": "Puritan",
+              "Presbyterian": "Presbyterian", "Congregationalist": "Congregational", "Congregational": "Congregational",
+              "Baptist": "Baptist", "Anabaptist": "Anabaptist", "Quaker": "Quaker", "Moravian": "Moravian",
+              "Methodist": "Methodist", "Holiness": "Holiness", "Pentecostal": "Pentecostal",
+              "Restorationist": "Restorationist", "Brethren": "Brethren", "Unitarian": "Unitarian",
+              "Other Christian": "Other Christian", "Jewish": "Jewish", "Philosopher": "Philosophy and classics",
+              "Classical": "Philosophy and classics", "Other": "Other"}
+
+def fetch_work_traditions():
+    """File path -> tradition (Browse name) from the books repo's work_traditions.csv, or {}."""
+    try:
+        out = subprocess.run(WORKS_TRAD, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+    except Exception:
+        return {}
+    if not out.startswith("File,"):
+        return {}
+    return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
+            if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
+
+def work_tradition(r, by_file, authors):
+    f = (r.get("File") or "").strip()
+    if f in by_file:
+        return by_file[f]
+    m = re.match(r"Denominations/([^/]+)/", f)
+    if m and m.group(1) in TRADITIONS:
+        return TRADITIONS[m.group(1)]
+    return TRADITIONS.get(authors.get(r["Author"].strip(), ["", "", ""])[2], "")
 
 def died(dates):
     """The last year in an author's dates ("1483–1546" -> 1546, "428–348 BC" -> -348), or None."""
@@ -77,16 +91,10 @@ def fetch_authors():
     notes = {}
     for r in csv.DictReader(io.StringIO(out)):
         name, dates, note = (r.get("Author") or "").strip(), (r.get("Dates") or "").strip(), (r.get("Note") or "").strip()
-        trad = TRADITIONS.get((r.get("Tradition") or "").strip(), "")
+        trad = (r.get("Tradition") or "").strip()
         if name and (dates or note or trad):
             notes[name] = [dates[:40], note[:160], trad, died(dates)]
     return notes
-
-def body_tradition(author):
-    for pat, trad in BODIES:
-        if re.search(pat, author):
-            return trad
-    return ""
 
 # ---------- short display titles ----------
 # A title is cut at its first natural break once it is long: a full stop, colon or semicolon, or "or".
@@ -174,6 +182,7 @@ def main():
     modern = spelling_modernizer()
     # Names are left in their own spelling: Andrewes stays Andrewes.
     names = {w for r in rows for w in re.findall(r"[^\W\d_]+", r["Author"])}
+    authors, by_file = fetch_authors(), fetch_work_traditions()
     works, full = [], []
     for r in rows:
         m = re.match(r"https?://[^\s)]+", (r.get("Source") or "").strip())
@@ -185,24 +194,20 @@ def main():
         if modern and old_spelling(year, src):
             short = modern_title(short, modern, names)
         works.append([r["Author"].strip(), title, year, r["Type"].strip(), src, lic,
-                      "" if short == title else short])
+                      "" if short == title else short, work_tradition(r, by_file, authors)])
         full.append("" if ft == title else ft)
-    authors = fetch_authors()
     held = {w[0] for w in works}
-    for name in held - set(authors):
-        trad = body_tradition(name)
-        if trad:
-            authors[name] = ["", "", trad, None]
-    authors = {k: v for k, v in sorted(authors.items()) if k in held}
+    # Sent to the page: dates, note and the year the author died (for the century filter).
+    authors = {k: [v[0], v[1], v[3]] for k, v in sorted(authors.items()) if k in held and (v[0] or v[1])}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
-    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short"],
+    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition"],
                                "titles": version, "works": works, "authors": authors},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
           f"{sum(1 for w in works if w[6])} short titles, "
-          f"{sum(1 for w in works if authors.get(w[0], ['', '', ''])[2])} with a tradition, from the {origin}")
+          f"{sum(1 for w in works if w[7])} with a tradition, from the {origin}")
 
 if __name__ == "__main__":
     main()
