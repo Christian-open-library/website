@@ -225,6 +225,7 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 @media (hover: hover) { .fd-chip:not(:disabled):hover { border-color: var(--muted); } }
 .fd-chip:active { transform: scale(.93); }
 .fd-chip.on { background: var(--btn); border-color: var(--btn); color: var(--on-btn); }
+.fd-chip-more { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .fd-chip.on .fd-chip-n { color: inherit; opacity: .65; }
 .fd-chip:disabled { opacity: .35; cursor: default; }
 @keyframes fd-chip { 0% { transform: scale(.9); } 100% { transform: none; } }

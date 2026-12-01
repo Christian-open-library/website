@@ -30,6 +30,8 @@
   var TRADS = ['Church Fathers', 'Medieval', 'Roman Catholic', 'Orthodox and Eastern', 'Lutheran', 'Reformed', 'Anglican',
     'Puritan', 'Presbyterian', 'Congregational', 'Baptist', 'Anabaptist', 'Moravian', 'Quaker', 'Methodist', 'Holiness',
     'Pentecostal', 'Restorationist', 'Brethren', 'Unitarian', 'Other Christian', 'Jewish', 'Philosophy and classics', 'Other'];
+  var MAIN_TRADS = ['Church Fathers', 'Roman Catholic', 'Lutheran', 'Reformed', 'Anglican', 'Puritan', 'Presbyterian', 'Baptist',
+    'Methodist'];
   var SPRING = 'cubic-bezier(.25, .9, .3, 1)', EASE = 'cubic-bezier(.22, .9, .25, 1)';
   var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -708,7 +710,9 @@
     return b;
   }
   // Counts beside each kind, period and tradition, so a choice never leads to an empty list.
+  var lastHits = [], tradMore = false;
   function drawMenu(hits) {
+    lastHits = hits;
     var tc = {}, pc = {}, rc = {};
     hits.forEach(function (u) {
       var okType = !typeV || units[u].type === typeV, okPeriod = inPeriod(u, periodV), okTrad = inTrad(u, tradV);
@@ -731,10 +735,17 @@
       chipsPeriod.appendChild(chip(p[1], pc[p[0]] || 0, periodV === p[0], !pc[p[0]] && periodV !== p[0], function () { periodV = periodV === p[0] ? '' : p[0]; update(); }));
     });
     chipsTrad.textContent = '';
+    // The nine largest show; the rest wait behind "More" (one that is on always shows).
     TRADS.forEach(function (t) {
-      if (!tradsSeen[t]) return;
+      if (!tradsSeen[t] || (!tradMore && MAIN_TRADS.indexOf(t) < 0 && tradV !== t)) return;
       chipsTrad.appendChild(chip(t, rc[t] || 0, tradV === t, !rc[t] && tradV !== t, function () { tradV = tradV === t ? '' : t; update(); }));
     });
+    if (TRADS.some(function (t) { return tradsSeen[t] && MAIN_TRADS.indexOf(t) < 0; })) {
+      var more = chip(tradMore ? 'Fewer' : 'More', null, false, false, function () { tradMore = !tradMore; drawMenu(lastHits); });
+      more.classList.add('fd-chip-more');
+      more.setAttribute('aria-expanded', tradMore ? 'true' : 'false');
+      chipsTrad.appendChild(more);
+    }
     chipsTrad.hidden = !chipsTrad.firstChild;
     // Under the box, what is on, each with a cross to take it off.
     onChips.textContent = '';
