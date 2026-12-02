@@ -37,7 +37,7 @@ LAYOUT = """<!doctype html>
 <meta property="og:image" content="https://christianopenlibrary.org/img/og.png?v={og_v}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christian Open Library: an open book on a dark tile, with the site's name.">
+<meta property="og:image:alt" content="Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v={css_v}">
