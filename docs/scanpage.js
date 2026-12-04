@@ -1,11 +1,16 @@
-// Find a passage on its Internet Archive scan: which page it is on, and where on that page. Everything here runs in
-// the reader's browser and asks archive.org directly, so the library's own server does no work. Nothing is fetched
-// until someone asks to see a page. Only archive.org services that let a web page call them are used: the item's
-// metadata, its search inside the book, and its IIIF page pictures. No script is loaded from archive.org.
+// Find a passage on its Internet Archive scan: which page it is on, and where on that page. Nothing is fetched until
+// someone asks to see a page. It asks first the library's own server, which keeps its own copy of where every word
+// sits on each scanned page (made from the archive's reading of the scans), so the page is found without waiting on
+// the archive. Where the library's copy can't say, it asks archive.org directly from the reader's browser: only
+// archive.org services that let a web page call them are used (the item's metadata, its search inside the book, and
+// its IIIF page pictures). The picture of the page always comes from the archive. No script is loaded from archive.org.
 //
 //   ScanPage.find(ids, text, phrase, say) -> Promise of null or {
-//     id, leaf      the scan and its file number (the picture is ScanPage.picture(id, leaf, width, w))
+//     id, leaf      the scan and its file number (the picture is ScanPage.picture(id, leaf, width, w, rot))
 //     w, h          the page's size in the scan's own pixels (no picture is drawn wider than w)
+//     rot           0, or 90 or 270 for a page scanned sideways: w, h and marks are of the page turned upright, and
+//                   picture() turns it so
+//     ours          found in the library's own copy (its marks are exact: refine() leaves them be)
 //     marks         [[x, y, w, h], ...] as fractions of the page, one per line
 //     start, end    whether the marks begin at the sentence's first words, and end at its last
 //     whole         start and end both
@@ -19,7 +24,8 @@
 //   text    the passage as the search gave it, with [[ ]] around the sentence to mark
 //   phrase  five words to fall back on (the ?q= of the scan link)
 //   say     optional: an object whose .why says, when no page is found, why not ('archive error' when the
-//           archive didn't answer; also 'no words to ask', 'not found', 'not proof', 'ambiguous', 'no run in place')
+//           archive didn't answer; also 'no words to ask', 'not found', 'not proof', 'ambiguous', 'no run in place'),
+//           and .own why the library's own copy couldn't say ('not in our copy', 'not found', 'no answer', ...)
 //
 // It marks only lines between words it found on the page, and shows no page unless it found the words there and can
 // tell where (not when one bit of the sentence alone is found, in more than one place on the page). (Where
@@ -68,6 +74,8 @@
         tried.push(s);
         return json('https://' + s + '/fulltext/inside.php?item_id=' + encodeURIComponent(id) + '&doc=' + encodeURIComponent(id) +
           '&path=' + encodeURIComponent(m.dir) + '&q=' + encodeURIComponent('"' + phrase + '"')).then(function (d) {
+          // An answer with an error and no matches is the archive's own search failing, not "none found".
+          if (!d || (d.error && !(d.matches && d.matches.length))) throw new Error('search failed');
           m.good = s;   // this one answers: ask it first from now on
           return d;
         }, function () { return others(m).then(ask); });
@@ -75,16 +83,18 @@
       return ask();
     }).then(function (d) { return (d && d.matches) || []; }, function () { if (t) t.err++; return []; });
   }
-  function words(s) { var o = {}; (String(s).toLowerCase().match(/[a-z]{3,}/g) || []).forEach(function (w) { o[w] = 1; }); return o; }
+  function words(s) { var o = {}; (String(s).toLowerCase().match(/\p{L}{3,}/gu) || []).forEach(function (w) { o[w] = 1; }); return o; }
   function overlap(a, b) { var n = 0; for (var w in a) if (b[w]) n++; return n; }
   var PUNCT = /^[.,;:!?"'()\[\]‘’“”©-]+|[.,;:!?"'()\[\]‘’“”©-]+$/g;
-  // Every run of five plain words (letters only, with any apostrophe inside: two or more, or "a", "I" or "O") in the
+  // Every run of five plain words (size, if given; letters of any alphabet only, Greek too, with any apostrophe
+  // inside: two or more, or "a", "I" or "O") in the
   // text, in order. Words joined by a hyphen or dash count as separate words, as the scan's search counts them, and
   // marks on their own are passed over. A run stops at anything else (a number, a misread word with a mark in it),
   // since the search would not match across it. The list also says whether a run begins at the text's first word (start) and one ends at its
   // last (end): if not, marks can't reach that end of the sentence. A number at either end (a page number caught in
   // the text, a "1." starting a list) doesn't count as part of the sentence there.
-  function windows(s) {
+  function windows(s, size) {
+    size = size || 5;
     var out = [], run = [], n = 0, from = -1, to = -1, first = -1, lastWord = -1, said = [''];
     out.lead = []; out.tail = [];   // the sentence's letters before each run, and after it
     String(s).split(/[\s\u2010-\u2015-]+/).forEach(function (tok) {
@@ -93,10 +103,10 @@
       var num = /^\d+$/.test(core);
       if (!num) { if (first < 0) first = n; lastWord = n; }
       said.push(said[n] + letters(core));
-      if (!/^(?:[A-Za-z][A-Za-z'’]*[A-Za-z]|[aAIO])$/.test(core)) { run = []; n++; return; }
+      if (!/^(?:\p{L}[\p{L}\p{M}'’]*\p{L}|[aAIO])$/u.test(core)) { run = []; n++; return; }
       run.push(core.replace(/’/g, "'"));
-      if (run.length > 5) run.shift();
-      if (run.length === 5) { out.push(run.join(' ')); out.lead.push(said[n - 4]); out.tail.push(n + 1); if (from < 0) from = n - 4; to = n; }
+      if (run.length > size) run.shift();
+      if (run.length === size) { out.push(run.join(' ')); out.lead.push(said[n - size + 1]); out.tail.push(n + 1); if (from < 0) from = n - size + 1; to = n; }
       n++;
     });
     out.tail = out.tail.map(function (k) { return said[n].slice(said[k].length); });
@@ -125,7 +135,7 @@
       return { b: b, lines: lines, lead: ok ? segs[i][1] : null, tail: ok ? segs[i][2] : null };
     });
   }
-  function letters(s) { return String(s).toLowerCase().replace(/\u017f/g, 's').replace(/[^a-z0-9]/g, ''); }
+  function letters(s) { return String(s).toLowerCase().replace(/\u017f/g, 's').replace(/[^\p{L}\p{N}]/gu, ''); }
   // Whether two texts end alike (or, with first, begin alike): their last ten letters (or as many as both have, if
   // three or more) differ in under a third of them, which leaves room for misread letters and words split at a
   // line's end.
@@ -151,7 +161,12 @@
     // Old print's long s (ſ) is an s to the archive's search, and in the windows below.
     text = String(text || '').replace(/\u017f/g, 's'); phrase = String(phrase || '').replace(/\u017f/g, 's');
     var m = /\[\[(.+?)\]\]/.exec(text), span = m ? m[1] : '';
-    var all = windows(span), asks = pick(all), ends = { first: all.start, last: all.end };
+    var all = windows(span), short = false;
+    // A sentence too short for five plain words in a row: runs of four, or three, found only where the passage's
+    // own words stand round them on the page (see place).
+    for (var n = 4; !all.length && n >= 3; n--) { all = windows(span, n); short = all.length > 0; }
+    var asks = pick(all), ends = { first: all.start, last: all.end };
+    asks.short = short;
     // The passage's words either side of the sentence: where a run is on the page more than once (a verse quoted
     // twice), the place with those words round it is the one.
     if (m) { asks.pre = letters(text.slice(0, m.index)); asks.post = letters(text.slice(m.index + m[0].length)); }
@@ -196,7 +211,53 @@
         });
       });
     }
-    return next().catch(function () { say.why = 'script error'; return null; });
+    // The library's own copy first; the archive's search when ours can't say.
+    var ours = m ? own(ids, span, text.slice(0, m.index), text.slice(m.index + m[0].length), asks[0], say) : Promise.resolve(null);
+    return ours.then(function (f) { return f || next(); }).catch(function () { say.why = 'script error'; return null; });
+  }
+
+  // The library's own copy of where every word sits on each scanned page (built from the archive's own reading of the
+  // scan), asked at the library's server: POST /scan {id, w: the sentence, b, a: the passage's words before and
+  // after it}. It answers {leaf, w, h, rot, lines: [[l, t, r, b], ...], start, end} or 404 {why}. Any other answer, or
+  // none within OWN_WAIT ms, and the archive is asked instead. Only the scans of the work are asked about (a work in
+  // volumes, its first few), all at once; the first in order that has the sentence is shown.
+  var OWN = 'https://mcp.christianopenlibrary.org/scan', OWN_WAIT = 4000, owned = {};
+  function ownAsk(body) {
+    if (owned[body]) return owned[body];
+    var stop = window.AbortController ? new AbortController() : null, timer = stop ? setTimeout(function () { stop.abort(); }, OWN_WAIT) : 0;
+    var got = owned[body] = fetch(OWN, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body,
+      signal: stop ? stop.signal : undefined }).then(function (r) {
+      return r.json().then(function (d) { clearTimeout(timer); return r.ok && d && d.lines && d.lines.length ? d : { why: (d && d.why) || 'status ' + r.status }; });
+    }).catch(function () { clearTimeout(timer); delete owned[body]; return { why: 'no answer' }; });
+    return got;
+  }
+  function own(ids, span, pre, post, phrase, say) {
+    var split = function (x) { return String(x).split(/\s+/).filter(Boolean); };
+    var b = split(pre).slice(-15).join(' '), a = split(post).slice(0, 15).join(' '), w = span, cut = false;
+    var size = function (x) { return window.TextEncoder ? new TextEncoder().encode(x).length : x.length * 3; };
+    // The server takes 4096 bytes at most: a very long sentence is sent shortened (and so isn't marked to its end).
+    while (w.length > 40 && size(JSON.stringify({ id: ids[0] || '', w: w, b: b, a: a })) > 3800) { w = w.slice(0, Math.floor(w.length * .8)); cut = true; }
+    var list = ids.slice(0, 6);
+    return Promise.all(list.map(function (id) { return ownAsk(JSON.stringify({ id: id, w: w, b: b, a: cut ? '' : a })); })).then(function (got) {
+      for (var i = 0; i < got.length; i++) if (got[i].lines) return shape(list[i], got[i], cut, phrase);
+      say.own = got.map(function (d) { return d.why; }).join(', ');
+      return null;
+    });
+  }
+  function shape(id, d, cut, phrase) {
+    var W = d.w, H = d.h;
+    var marks = d.lines.map(function (l) { return [l[0] / W, l[1] / H, (l[2] - l[0]) / W, (l[3] - l[1]) / H]; });
+    // A tall letter can reach into the line above: where two lines' marks overlap, they meet halfway.
+    for (var k = 1; k < marks.length; k++) {
+      var p = marks[k - 1], c = marks[k];
+      if (p[1] + p[3] <= c[1]) continue;
+      var mid = (p[1] + p[3] / 2 + c[1] + c[3] / 2) / 2, bot = c[1] + c[3];
+      p[3] = Math.max(0, Math.min(p[3], mid - p[1]));
+      c[1] = Math.max(c[1], mid); c[3] = Math.max(0, bot - c[1]);
+    }
+    marks.exact = true;   // every word's own box: refine() leaves these as they are
+    var end = d.end && !cut;
+    return { id: id, leaf: d.leaf, w: W, h: H, rot: d.rot || 0, marks: marks, start: !!d.start, end: end, whole: !!d.start && end, phrase: phrase, ours: true };
   }
 
   // Lay the found runs out in reading order, skipping any that sit before the last one kept (a phrase met again
@@ -254,8 +315,13 @@
       var os = (occ[k] || []).filter(function (o) {
         return !asks.lead || o.lead == null || (alike(asks.lead[k], o.lead) && alike(asks.tail[k], o.tail, true));
       });
-      if (os.length > 1 && asks.pre != null) {
-        var wide = os.filter(function (o) { return o.lead != null && alike(asks.pre + asks.lead[k], o.lead) && alike(asks.tail[k] + asks.post, o.tail, true); });
+      var fits = function (o) { return o.lead != null && alike(asks.pre + asks.lead[k], o.lead) && alike(asks.tail[k] + asks.post, o.tail, true); };
+      // A short run proves nothing alone: it must have the passage's words round it, on one side at least.
+      if (asks.short) os = os.filter(function (o) {
+        return fits(o) && (Math.min((asks.pre + asks.lead[k]).length, o.lead.length) >= 3 || Math.min((asks.tail[k] + asks.post).length, o.tail.length) >= 3);
+      });
+      else if (os.length > 1 && asks.pre != null) {
+        var wide = os.filter(fits);
         if (wide.length) os = wide;
       }
       return os.map(lines).sort(function (a, b) { return a[0].t - b[0].t || a[0].l - b[0].l; });
@@ -359,9 +425,11 @@
 
   // The page picture, w pixels wide, from the Internet Archive's IIIF image server. It won't draw a scan larger than
   // it is: give the scan's own width (`full`, the page width find() returns) and w is kept to it.
-  function picture(id, leaf, w, full) {
+  // A page scanned sideways (rot 90 or 270, from find) is turned upright, and is then w pixels wide.
+  function picture(id, leaf, w, full, rot) {
     w = Math.round(Math.min(w || 1000, full || Infinity));
-    return 'https://iiif.archive.org/iiif/' + encodeURIComponent(id) + '$' + leaf + '/full/' + w + ',/0/default.jpg';
+    rot = rot === 90 || rot === 270 ? rot : 0;
+    return 'https://iiif.archive.org/iiif/' + encodeURIComponent(id) + '$' + leaf + '/full/' + (rot ? ',' + w : w + ',') + '/' + rot + '/default.jpg';
   }
 
   // The picture drawn small enough to read quickly, and any thin rules down it (the line between two columns). Read
@@ -432,7 +500,7 @@
   // word found. A gap wider than a few letters (the gutter between two columns) stops the stretch. The picture must
   // be loaded with crossOrigin = 'anonymous'. If the picture can't be read, the marks stay as they were.
   function refine(img, marks) {
-    if (marks.length < 2) return marks;
+    if (marks.length < 2 || marks.exact) return marks;
     try {
       var s = sheet(img), W = s.W, H = s.H, stop = around(s, marks).stop;
       return marks.map(function (m, i) {
@@ -518,7 +586,7 @@
   }
   function printed(id, leaf) {
     if (!numbers[id]) numbers[id] = item(id).then(function (m) {
-      return json('https://' + m.server + m.dir + '/' + encodeURIComponent(id) + '_page_numbers.json');
+      return json('https://' + (m.good || m.servers[0]) + m.dir + '/' + encodeURIComponent(id) + '_page_numbers.json');
     }).then(function (d) {
       var at = {}, read = [];
       if (d && d.confidence >= 50) (d.pages || []).forEach(function (p, i) {

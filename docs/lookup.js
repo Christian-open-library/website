@@ -301,7 +301,7 @@
     vIa.href = h.link;
     uncite();
     view.className = 'lk-view lk-loading';
-    vPage.innerHTML = '<div class="lk-wait"><p>Finding the page at the Internet Archive&hellip;</p><div class="lk-sheet lk-blank"></div></div>';
+    vPage.innerHTML = '<div class="lk-wait"><p>Finding the page&hellip;</p><div class="lk-sheet lk-blank"></div></div>';
     zoomed(false);
     vPage.scrollTop = vPage.scrollLeft = 0;
     grow(function () { panel.classList.add('lk-viewing'); });
@@ -343,7 +343,7 @@
       };
       img.onerror = function () { if (mine === ask) notFound(h, true); };
       img.crossOrigin = 'anonymous';   // so the page can look at the ink to fit the marks to the lines
-      img.src = ScanPage.picture(f.id, f.leaf, w, f.w);
+      img.src = ScanPage.picture(f.id, f.leaf, w, f.w, f.rot);
     }, function () { if (mine === ask) notFound(h, true); });
     // Keyboard focus moves to the page, except when it opened by itself (a page link arriving).
     if (narrow.matches && !h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
