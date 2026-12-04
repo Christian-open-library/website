@@ -171,7 +171,8 @@
     // twice), the place with those words round it is the one.
     if (m) { asks.pre = letters(text.slice(0, m.index)); asks.post = letters(text.slice(m.index + m[0].length)); }
     if (!asks.length && phrase) { asks = [phrase]; ends = { first: false, last: false }; }
-    if (!asks.length) { say.why = 'no words to ask'; return Promise.resolve(null); }
+    if (!asks.length) return (m ? own(ids, span, text.slice(0, m.index), text.slice(m.index + m[0].length), phrase, say) : Promise.resolve(null))
+      .then(function (f) { if (!f) say.why = 'no words to ask'; return f; }, function () { say.why = 'no words to ask'; return null; });
     var near = words(String(text).replace(/\[\[|\]\]/g, ''));
     var i = 0;
     function next() {
