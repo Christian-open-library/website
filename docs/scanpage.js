@@ -4,8 +4,8 @@
 // metadata, its search inside the book, and its IIIF page pictures. No script is loaded from archive.org.
 //
 //   ScanPage.find(ids, text, phrase) -> Promise of null or {
-//     id, leaf      the scan and its file number (the picture is ScanPage.picture(id, leaf, width))
-//     w, h          the page's size in the scan's own units
+//     id, leaf      the scan and its file number (the picture is ScanPage.picture(id, leaf, width, w))
+//     w, h          the page's size in the scan's own pixels (no picture is drawn wider than w)
 //     marks         [[x, y, w, h], ...] as fractions of the page, one per line
 //     start, end    whether the marks begin at the sentence's first words, and end at its last
 //     whole         start and end both
@@ -312,8 +312,12 @@
     };
   }
 
-  // The page picture, w pixels wide, from the Internet Archive's IIIF image server.
-  function picture(id, leaf, w) { return 'https://iiif.archive.org/iiif/' + encodeURIComponent(id) + '$' + leaf + '/full/' + (w || 1000) + ',/0/default.jpg'; }
+  // The page picture, w pixels wide, from the Internet Archive's IIIF image server. It won't draw a scan larger than
+  // it is: give the scan's own width (`full`, the page width find() returns) and w is kept to it.
+  function picture(id, leaf, w, full) {
+    w = Math.round(Math.min(w || 1000, full || Infinity));
+    return 'https://iiif.archive.org/iiif/' + encodeURIComponent(id) + '$' + leaf + '/full/' + w + ',/0/default.jpg';
+  }
 
   // The picture drawn small enough to read quickly, and any thin rules down it (the line between two columns). Read
   // once per picture.
@@ -453,17 +457,44 @@
     }, function () { return null; });
     return abouts[id];
   }
-  // The number printed on a page of the scan, where the archive has read it with confidence; otherwise ''.
+  // The number printed on a page of the scan; otherwise ''. Only numbers the archive read on the pages count (it also
+  // fills in the pages between, which goes wrong where a plate or a misread number lies between them). A number read
+  // on the page counts if another read near it is in step (a misread number seldom is). A page whose number wasn't
+  // read takes its number from the nearest reads either side, if those two are in step with no page missing between.
+  // "Near" and "between" count the scan's pages in the archive's own order, which leaves out covers and the like.
   var numbers = {};
+  function value(n) {
+    n = String(n).toLowerCase();
+    if (/^\d+$/.test(n)) return +n;
+    if (!/^[ivxlc]+$/.test(n)) return NaN;
+    var v = { i: 1, v: 5, x: 10, l: 50, c: 100 }, t = 0;
+    for (var k = 0; k < n.length; k++) t += v[n[k]] < (v[n[k + 1]] || 0) ? -v[n[k]] : v[n[k]];
+    return t;
+  }
   function printed(id, leaf) {
     if (!numbers[id]) numbers[id] = item(id).then(function (m) {
       return json('https://' + m.server + m.dir + '/' + encodeURIComponent(id) + '_page_numbers.json');
     }).then(function (d) {
-      var o = {};
-      if (d && d.confidence >= 50) (d.pages || []).forEach(function (p) { if (p.pageNumber && !(typeof p.pageProb === 'number' && p.pageProb < 50)) o[p.leafNum] = String(p.pageNumber); });
-      return o;
-    }, function () { return {}; });
-    return numbers[id].then(function (o) { return o[leaf] || ''; });
+      var at = {}, read = [];
+      if (d && d.confidence >= 50) (d.pages || []).forEach(function (p, i) {
+        at[p.leafNum] = i;
+        // Newer files give how sure the reading is; older ones list what was read on the page.
+        var seen = 'pageProb' in p ? typeof p.pageProb === 'number' && p.pageProb >= 50 : Array.isArray(p.ocr_value) && p.ocr_value.indexOf(p.pageNumber) >= 0;
+        if (p.pageNumber && seen && !isNaN(value(p.pageNumber))) read[i] = String(p.pageNumber);
+      });
+      return { at: at, read: read };
+    }, function () { return { at: {}, read: [] }; });
+    return numbers[id].then(function (o) {
+      var i = o.at[leaf], read = o.read, n = read[i], a = -1, b = -1, d;
+      if (i == null) return '';
+      if (n) {
+        for (d = -12; d <= 12; d++) if (d && read[i + d] && value(read[i + d]) - value(n) === d) return n;
+        return '';
+      }
+      for (d = 1; d <= 12 && (a < 0 || b < 0); d++) { if (a < 0 && read[i - d]) a = i - d; if (b < 0 && read[i + d]) b = i + d; }
+      if (a < 0 || b < 0 || !/^\d+$/.test(read[a]) || !/^\d+$/.test(read[b]) || value(read[b]) - value(read[a]) !== b - a) return '';
+      return String(value(read[a]) + i - a);
+    });
   }
 
   window.ScanPage = { find: find, picture: picture, refine: refine, column: column, windows: windows, about: about, printed: printed };

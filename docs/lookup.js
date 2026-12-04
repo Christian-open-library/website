@@ -292,9 +292,9 @@
     vIa.href = h.link;
     uncite();
     view.className = 'lk-view lk-loading';
+    vPage.innerHTML = '<div class="lk-wait"><p>Finding the page at the Internet Archive&hellip;</p><div class="lk-sheet lk-blank"></div></div>';
     zoomed(false);
     vPage.scrollTop = vPage.scrollLeft = 0;
-    vPage.innerHTML = '<div class="lk-wait"><p>Finding the page at the Internet Archive&hellip;</p><div class="lk-sheet lk-blank"></div></div>';
     grow(function () { panel.classList.add('lk-viewing'); });
     var back = view.querySelector(narrow.matches ? '.lk-back' : '.lk-citebtn');
     needScan().then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h)); }).then(function (f) {
@@ -333,7 +333,7 @@
       };
       img.onerror = function () { if (mine === ask) notFound(h, true); };
       img.crossOrigin = 'anonymous';   // so the page can look at the ink to fit the marks to the lines
-      img.src = ScanPage.picture(f.id, f.leaf, w);
+      img.src = ScanPage.picture(f.id, f.leaf, w, f.w);
     }, function () { if (mine === ask) notFound(h, true); });
     // Keyboard focus moves to the page, except when it opened by itself (a page link arriving).
     if (narrow.matches && !h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
@@ -367,10 +367,11 @@
       heading();
     });
   }
-  // A record written in capitals ("THE DOCTRINES AND DISCIPLINE") is set in ordinary title case.
+  // A record written all in capitals ("THE DOCTRINES AND DISCIPLINE") or all in small letters ("the catholic
+  // encyclopedia") is set in ordinary title case.
   function tidy(t) {
     t = String(t || '').trim();
-    if (/[a-z]/.test(t) || !/[A-Z]{4}/.test(t)) return t;
+    if (!(/[A-Z]{4}/.test(t) && !/[a-z]/.test(t)) && !(/[a-z]{4}/.test(t) && !/[A-Z]/.test(t))) return t;
     return t.toLowerCase().replace(/\S+/g, function (w, i) {
       return i && /^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
     });
@@ -393,7 +394,7 @@
   // at the left of the screen.
   function toMark() {
     var v = viewing, mk = vPage.querySelector('.lk-mark');
-    if (!v || !mk) return;
+    if (!v || !v.sheet || !mk) return;
     var r = mk.getBoundingClientRect(), box = vPage.getBoundingClientRect(), sh = v.sheet.getBoundingClientRect();
     vPage.scrollTop += r.top - box.top - box.height / 3;
     if (vPage.scrollWidth <= vPage.clientWidth + 1) return;
