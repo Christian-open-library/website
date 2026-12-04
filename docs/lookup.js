@@ -233,7 +233,13 @@
     if (ia.length) {
       var see = el('button', 'lk-see', PAGE + '<span>See the page</span>');
       see.type = 'button';
-      see.addEventListener('click', function () { buzz(); showPage(h, a); });
+      see.addEventListener('click', function () {
+        buzz();
+        // On the browse page the passage sits on the page itself, not in the panel: the page opens over it on its
+        // own, as a page link does, and closing it goes back to the browse page.
+        if (!panel.contains(a)) { if (!isOpen) open(null, see, true); panel.classList.add('lk-solo'); showPage(h, null); return; }
+        showPage(h, a);
+      });
       a.querySelector('.lk-cite').after(see);
     }
     a.querySelector('.lk-share').addEventListener('click', function () { share(a, this, h); });
@@ -291,7 +297,7 @@
     if (card) card.classList.add('lk-on');
     var no = scanNo(h);
     heading();
-    view.querySelector('.lk-back').setAttribute('aria-label', h.solo ? 'Close the page' : 'Back to the results');
+    view.querySelector('.lk-back').setAttribute('aria-label', panel.classList.contains('lk-solo') ? 'Close the page' : 'Back to the results');
     vIa.href = h.link;
     uncite();
     view.className = 'lk-view lk-loading';
