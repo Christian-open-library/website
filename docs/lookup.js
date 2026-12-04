@@ -255,6 +255,9 @@
   }
   // The page or pages as the library's copy records them ("490", "194–195"), or "".
   function pageNo(h) { return String(h.page || '').replace(/^pp?\.\s*/, '').trim(); }
+  // The page number on the scan. A typed copy's scan link (h.scan) opens another printing, whose pages are numbered
+  // differently: its number comes from the scan's own record instead.
+  function scanNo(h) { return h.scan ? '' : pageNo(h); }
   var scanJs = null;
   function needScan() {
     if (window.ScanPage) return Promise.resolve();
@@ -283,10 +286,10 @@
   function showPage(h, card) {
     var mine = ++ask;
     viewing = { h: h, card: card, found: null, sheet: null, col: null,
-      book: { author: h.author || '', title: h.title || '', year: h.year || '', vol: '', no: pageNo(h) } };
+      book: { author: h.author || '', title: h.title || '', year: h.year || '', vol: '', no: scanNo(h) } };
     body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
     if (card) card.classList.add('lk-on');
-    var no = pageNo(h);
+    var no = scanNo(h);
     heading();
     view.querySelector('.lk-back').setAttribute('aria-label', h.solo ? 'Close the page' : 'Back to the results');
     vIa.href = h.link;
