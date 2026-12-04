@@ -1595,12 +1595,40 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 }
 @media (prefers-reduced-motion: reduce) { .app-cards a { transition: none; } .app-cards a:active { transform: none; } .app-cards .apc-go { transition: none; } }
 .page-setup .apps.picked { overflow: clip; overflow-clip-margin: 12px; }
-.page-setup .app h3, .page-setup .apps.picked .app h3 { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 2rem 0 .8rem; font-size: 1.15rem; font-weight: 650; }
-.page-setup .app-act { margin: 0 0 .6rem; }
-.page-setup .app-act .btn-hero { min-height: 40px; padding: .5rem 1rem .5rem 1.1rem; gap: .4rem; background: var(--ink); color: var(--bg); font-size: .94rem; }
-.page-setup .app-act .btn-hero svg { width: .95rem; height: .95rem; }
-.page-setup .app-or { margin: 1.5rem 0 .35rem; font-weight: 600; color: var(--ink); }
-.page-setup ol.steps li .address-box { margin: .55rem 0 .3rem; }
+/* Without JavaScript every app shows under its own heading. Once an app is chosen its steps sit in one panel under the cards, and the card names the app. */
+.page-setup .app h3 { margin: 2rem 0 .8rem; font-size: 1.15rem; font-weight: 650; }
+.page-setup .apps.picked .app { margin-top: .6rem; padding: 1.3rem 1.4rem 1.35rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--tile); }
+.page-setup .apps.picked .app > :first-child + * { margin-top: 0; }
+.page-setup .apps.picked .app > :last-child, .page-setup .app ol.steps li:last-child { margin-bottom: 0; }
+.page-setup .app > p { margin: 0 0 .5rem; }
+.page-setup .app > p + .address-box { margin: 0 0 1.1rem; }
+.page-setup .app ol.steps { margin: 0; }
+.page-setup .app ol.steps li { margin-bottom: .55rem; }
+.page-setup .apps .app .note { margin: .8rem 0 0; }
+.page-setup .app .address { width: fit-content; max-width: 100%; }
+.page-setup .app .address.say { width: auto; }
+.page-setup .app .address code { background: var(--bg); }
+.page-setup ol.steps li .address-box { margin: .5rem 0 0; }
 .page-setup .address.say code { display: block; min-width: 0; padding: .8rem 3.2rem .8rem .9rem; font: 1rem/1.55 var(--sans); overflow-wrap: break-word; user-select: text; }
-.page-setup .app-menus { margin-top: 1.2rem; }
+/* Claude: the button is the way in; the by-hand steps fold away under it. */
+.page-setup .app-act { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0; }
+.page-setup .app-act p { flex: 1 1 16rem; margin: 0; color: var(--muted); font-size: .94rem; line-height: 1.45; }
+.page-setup .app-act p strong { color: var(--ink); }
+.page-setup .app-act .btn-hero { flex: none; min-height: 40px; padding: .5rem 1rem .5rem 1.1rem; gap: .4rem; background: var(--ink); color: var(--bg); font-size: .94rem; }
+.page-setup .app-act .btn-hero svg { width: .95rem; height: .95rem; }
+.page-setup .by-hand { margin: 1.15rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line-2); }
+.page-setup .by-hand summary { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.2rem; color: var(--ink); font-weight: 600; font-size: .97rem; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.page-setup .by-hand summary::-webkit-details-marker { display: none; }
+.page-setup .by-hand summary svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.page-setup .by-hand[open] summary svg { transform: rotate(90deg); }
+.page-setup .by-hand[open] summary { margin-bottom: .6rem; }
+@media (hover: hover) { .page-setup .by-hand summary:hover { text-decoration: underline; text-underline-offset: .2em; } }
+/* On a phone the address in a step uses the panel's full width and a smaller size, so the web address breaks only before "/mcp". */
+@media (max-width: 40rem) {
+  .page-setup .apps.picked .app { padding: 1.1rem .9rem 1.15rem; }
+  .page-setup ol.steps li .address-box { margin-left: -1.5rem; }
+  .page-setup .app .address:not(.say) code { font-size: .8rem; padding-right: 2.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .page-setup .by-hand summary svg { transition: none; } }
+.page-setup .app-menus { margin-top: .8rem; }
 .page-setup .apps.picked:not(.chosen) + .app-menus { display: none; }
