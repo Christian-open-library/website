@@ -306,9 +306,10 @@
     vPage.scrollTop = vPage.scrollLeft = 0;
     grow(function () { panel.classList.add('lk-viewing'); });
     var back = view.querySelector(narrow.matches ? '.lk-back' : '.lk-citebtn');
-    needScan().then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h)); }).then(function (f) {
+    var say = {};
+    needScan().then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h), say); }).then(function (f) {
       if (mine !== ask) return;
-      if (!f) { notFound(h); return; }
+      if (!f) { notFound(h, say.why === 'archive error'); return; }
       viewing.found = f;
       var first = (/^\d+/.exec(no) || [''])[0];
       vIa.href = 'https://archive.org/details/' + f.id + (first && f.id === scanIds(h)[0] ? '/page/' + first : '') + '/mode/1up?q=' + encodeURIComponent('"' + f.phrase + '"');
