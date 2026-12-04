@@ -425,9 +425,9 @@
       '<p><a href="' + esc(h.link) + '" target="_blank" rel="noopener">Open the scan at the Internet Archive</a> and look there.</p></div>';
   }
   function hidePage() {
-    if (panel.classList.contains('lk-solo')) { close(); return; }
     ask++;
     viewing = null;
+    if (panel.classList.contains('lk-solo')) { close(); return; }
     body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
     grow(function () { panel.classList.remove('lk-viewing'); });
   }
