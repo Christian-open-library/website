@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5b49c719">
+<link rel="stylesheet" href="style.css?v=5fe07fc3">
 </head>
 <body class="page-setup">
 <a class="skip" href="#main">Skip to the page</a>
@@ -59,35 +59,32 @@
 <div class="page-head">
   <div class="wrap">
 <h1>Set it up</h1>
+<p class="lead">Add the library to the AI app you already use. It's free.</p>
   </div>
 </div>
 <div class="wrap prose">
-<div class="quick">
-<p class="quick-act"><a class="btn btn-hero" href="https://claude.ai/directory/connectors/christian-open-library" target="_blank" rel="noopener">Add to Claude <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-<p class="note">It opens the library's page in the connector directory. Choose <strong>Connect</strong>. Then <a href="#signin">sign in</a> and <a href="#permissions">let it search without asking</a>.</p>
+<h2 id="app">1. Choose your app</h2>
+<nav class="app-cards" aria-label="Your AI app">
+  <a href="#claude" data-app="claude"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Claude</span><span class="apc-how">From its connector directory</span></a>
+  <a href="#chatgpt" data-app="chatgpt"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">ChatGPT</span><span class="apc-how">Paid plans, in developer mode</span></a>
+  <a href="#gemini" data-app="gemini"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Gemini</span><span class="apc-how">As a custom app</span></a>
+  <a href="#grok" data-app="grok"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Grok</span><span class="apc-how">As a custom connector</span></a>
+  <a href="#other" data-app="other" class="apc-wide"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Another app</span><span class="apc-how">Paste one sentence, or add the address</span></a>
+</nav>
 
-<h2 id="ask">Or ask your AI app to add it</h2>
-<p>Paste this into a chat:</p>
-<div class="address-box">
-  <div class="address say" data-what="the sentence"><code>Connect to the Christian Open Library MCP server at https://<wbr>mcp.christianopenlibrary.org<wbr>/mcp and sign in when prompted.</code></div>
-</div>
-<p class="note">If your app can't do it, follow the steps below.</p>
-</div>
-
-<p class="by-hand" id="by-hand">Or set it up by hand</p>
-<h2>1. Copy the address</h2>
-<div class="address-box">
-  <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
-</div>
-
-<h2>2. Add it to your AI app</h2>
 <div class="apps">
 <section class="app" id="claude" data-app="claude">
 <h3>Claude</h3>
+<p class="app-act"><a class="btn btn-hero" href="https://claude.ai/directory/connectors/christian-open-library" target="_blank" rel="noopener">Add to Claude <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+<p class="note">It opens the library's page in the connector directory. Choose <strong>Connect</strong>.</p>
+<p class="app-or">Or add it by hand:</p>
 <ol class="steps">
   <li>Open <strong>Settings</strong> &rsaquo; <strong>Connectors</strong>. On a computer it is <strong>Customize</strong> &rsaquo; <strong>Connectors</strong>.</li>
   <li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
-  <li>Paste the address. Choose <strong>Add</strong>, then <strong>Connect</strong>.</li>
+  <li>Paste this address. Choose <strong>Add</strong>, then <strong>Connect</strong>.
+  <div class="address-box">
+    <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
 </ol>
 </section>
 <section class="app" id="chatgpt" data-app="chatgpt">
@@ -95,7 +92,10 @@
 <ol class="steps">
   <li>Open <strong>Settings</strong> &rsaquo; <strong>Apps &amp; Connectors</strong>.</li>
   <li>Turn on <strong>Developer mode</strong>, then choose <strong>Create</strong>.</li>
-  <li>Paste the address, choose <strong>OAuth</strong> for sign-in, and save.</li>
+  <li>Paste this address, choose <strong>OAuth</strong> for sign-in, and save.
+  <div class="address-box">
+    <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
 </ol>
 <p class="note">On paid plans only.</p>
 </section>
@@ -104,7 +104,10 @@
 <ol class="steps">
   <li>Open <strong>Settings</strong> &rsaquo; <strong>Connected Apps</strong>.</li>
   <li>Choose <strong>Add a custom app</strong>.</li>
-  <li>Paste the address.</li>
+  <li>Paste this address.
+  <div class="address-box">
+    <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
 </ol>
 </section>
 <section class="app" id="grok" data-app="grok">
@@ -112,23 +115,38 @@
 <ol class="steps">
   <li>Go to <strong>grok.com/connectors</strong>.</li>
   <li>Choose <strong>New Connector</strong>, then <strong>Custom</strong>.</li>
-  <li>Paste the address and save.</li>
+  <li>Paste this address and save.
+  <div class="address-box">
+    <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
 </ol>
 </section>
+<section class="app" id="other" data-app="other">
+<h3>Another app</h3>
+<p>Some AI apps can add a connector when you ask in a chat. Paste this into a new chat:</p>
+<div class="address-box">
+  <div class="address say" data-what="the sentence"><code>Connect to the Christian Open Library MCP server at https://<wbr>mcp.christianopenlibrary.org<wbr>/mcp and sign in when prompted.</code></div>
 </div>
-<p class="note">Menu names change from time to time. If one is missing, look in your app's settings for "connectors" or "MCP".</p>
+<p>If yours can't, look in its settings for "connectors" or "MCP" and add this address:</p>
+<div class="address-box">
+  <div class="address"><code>https://mcp.christianopenlibrary.org<wbr>/mcp</code></div>
+</div>
+</section>
+</div>
+<p class="note app-menus">Menu names change from time to time. If one is missing, look in your app's settings for "connectors" or "MCP".</p>
 
-<h2 id="signin">3. Sign in</h2>
+<h2 id="signin">2. Sign in</h2>
 <p>A sign-in page opens. Type your email address. Then choose <strong>Email sign-in code</strong> and type the code we email you. If you made a password, you can type it instead. Or choose <strong>Continue with Google</strong> or <strong>GitHub</strong>.</p>
 <p class="note">Sign-in is handled by WorkOS: see <a href="privacy.html">what happens to your question</a>.</p>
 
-<h2 id="permissions">4. Let it search without asking</h2>
+<h2 id="permissions">3. Let it search without asking</h2>
 <p>The library only reads books. It can't change, send or delete anything. It's safe to let it run.</p>
 <ul class="points">
   <li data-app="claude"><strong>Claude:</strong> When it asks, choose <strong>Always allow</strong>. Or set it ahead of time. Go back to <strong>Connectors</strong>, choose the library and set its tools to <strong>Always allow</strong>. If Claude keeps asking, set it there again.</li>
   <li data-app="chatgpt"><strong>ChatGPT:</strong> The library's tools are marked read-only. It usually won't ask. If it does, choose <strong>Confirm</strong>.</li>
   <li data-app="gemini"><strong>Gemini:</strong> If it asks, choose to allow it.</li>
   <li data-app="grok"><strong>Grok:</strong> If it asks, choose to allow it.</li>
+  <li data-app="other"><strong>Another app:</strong> If it asks, choose to allow it.</li>
 </ul>
 <p class="note">To approve each search yourself, leave it on <strong>Needs approval</strong>. <strong>Blocked</strong> or <strong>Never</strong> stops the library answering at all.</p>
 
@@ -176,7 +194,7 @@
     <p class="foot-small">An independent Christian library. Not a ministry of any church, presbytery or denomination. No ads, trackers or cookies.</p>
   </div>
 </footer>
-<script src="site.js?v=41c8ff6c" defer></script>
+<script src="site.js?v=5b4d4c2d" defer></script>
 <script src="lookup.js?v=7541d3b9" defer></script>
 </body>
 </html>

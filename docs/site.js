@@ -202,55 +202,41 @@
     window.addEventListener('resize', function () { var on = dpick.querySelector('[aria-pressed="true"]'); if (on) dplace(on); });
   }
 
-  // Set-up page: pick your app, and only its steps show. Without JavaScript all four show.
+  // Set-up page: tap an app's card and only its steps show, below the cards. Nothing is chosen until then.
+  // Without JavaScript every app's steps show, and each card is a link to them.
   var apps = document.querySelector('.apps');
-  if (apps) {
+  var cards = document.querySelectorAll('.app-cards [data-app]');
+  if (apps && cards.length) {
     var panes = apps.querySelectorAll('.app');
-    var pick = document.createElement('div');
-    pick.className = 'app-pick';
-    pick.setAttribute('role', 'group');
-    pick.setAttribute('aria-label', 'Your AI app');
-    var mark = document.createElement('span');
-    mark.className = 'app-mark';
-    mark.setAttribute('aria-hidden', 'true');
+    var notes = document.querySelectorAll('li[data-app]');
     var tabs = {};
-    panes.forEach(function (p) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p.querySelector('h3').textContent;
-      b.addEventListener('click', function () { choose(p.dataset.app, true); });
-      tabs[p.dataset.app] = b;
-      pick.appendChild(b);
+    cards.forEach(function (c) {
+      tabs[c.dataset.app] = c;
+      c.addEventListener('click', function (e) { e.preventDefault(); choose(c.dataset.app, true); });
     });
-    pick.appendChild(mark);
-    apps.parentNode.insertBefore(pick, apps);
     apps.classList.add('picked');
-    document.documentElement.classList.add('app-picked');
-    function place(b) {
-      mark.style.width = b.offsetWidth + 'px';
-      mark.style.transform = 'translateX(' + b.offsetLeft + 'px)';
-    }
     function choose(app, tapped) {
-      if (!tabs[app]) return;
+      var on = !!tabs[app];
       var h0 = apps.offsetHeight;
-      panes.forEach(function (p) { p.hidden = p.dataset.app !== app; });
-      document.querySelectorAll('li[data-app]').forEach(function (li) { li.hidden = li.dataset.app !== app; });
-      Object.keys(tabs).forEach(function (k) { tabs[k].setAttribute('aria-pressed', k === app ? 'true' : 'false'); });
-      place(tabs[app]);
-      if (!tapped) return;
+      panes.forEach(function (p) { p.hidden = !on || p.dataset.app !== app; });
+      notes.forEach(function (li) { li.hidden = on && li.dataset.app !== app; });
+      document.documentElement.classList.toggle('app-picked', on);
+      apps.classList.toggle('chosen', on && app !== 'other'); // "Another app" already says where to look
+      Object.keys(tabs).forEach(function (k) {
+        if (k === app) tabs[k].setAttribute('aria-current', 'true'); else tabs[k].removeAttribute('aria-current');
+      });
+      if (!on || !tapped) return;
       history.replaceState(null, '', '#' + app);
-      var h1 = apps.offsetHeight;
+      var pane = apps.querySelector('.app:not([hidden])');
+      // On a phone the steps start below the fold: bring them up.
+      if (pane.getBoundingClientRect().top > innerHeight * .75) pane.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
       if (calm || !apps.animate) return;
-      apps.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 260, easing: 'cubic-bezier(.22, .9, .25, 1)' });
-      apps.querySelector('.app:not([hidden])').animate(
-        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 240, easing: 'cubic-bezier(.22, .9, .25, 1)' });
+      apps.animate([{ height: h0 + 'px' }, { height: apps.offsetHeight + 'px' }], { duration: 260, easing: 'cubic-bezier(.22, .9, .25, 1)' });
+      pane.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22, .9, .25, 1)' });
     }
     var start = location.hash.slice(1);
-    choose(tabs[start] ? start : 'claude');
-    if (tabs[start]) pick.scrollIntoView();
-    mark.classList.add('ready');
-    window.addEventListener('resize', function () { var on = pick.querySelector('[aria-pressed="true"]'); if (on) place(on); });
+    choose(start);
+    if (tabs[start]) document.getElementById('app').scrollIntoView();
     window.addEventListener('hashchange', function () { choose(location.hash.slice(1)); });
   }
 
