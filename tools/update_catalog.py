@@ -17,6 +17,7 @@ Also written:
 - each work's tradition, for the Browse filter (see work_tradition below), and each author's year of death, so
   the Browse page can put a later edition or translation in its writer's century.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
+- docs/scans.json: the archive.org scans of the library's works, the only ones a page link opens.
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
 
@@ -27,6 +28,7 @@ AUTHORS = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
            "repos/Christian-open-library/books/contents/authors.csv"]
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "catalog.json"
 TITLES = OUT.with_name("titles.json")
+SCANS = OUT.with_name("scans.json")
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
 def fetch():
@@ -205,6 +207,14 @@ def main():
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
+    # Page links (page.html#id=...) open only these scans, the library's own archive.org books: a link could name any
+    # archive.org item, and the page would mark its words and cite it under the library's name. Left as it was when
+    # the catalog came without source links (the public copy), so page links never all stop at once.
+    ids = sorted({m.group(1) for w in works
+                  if (m := re.fullmatch(r"https://archive\.org/details/([A-Za-z0-9][A-Za-z0-9._-]{0,150})/?", w[4]))})
+    if ids:
+        SCANS.write_text(json.dumps({"ids": ids}, separators=(",", ":")), encoding="utf-8")
+        print(f"wrote {SCANS.relative_to(SCANS.parent.parent)}: {len(ids)} scans")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
           f"{sum(1 for w in works if w[6])} short titles, "
           f"{sum(1 for w in works if w[7])} with a tradition, from the {origin}")

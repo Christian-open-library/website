@@ -307,7 +307,7 @@
     grow(function () { panel.classList.add('lk-viewing'); });
     var back = view.querySelector(narrow.matches ? '.lk-back' : '.lk-citebtn');
     var say = {};
-    needScan().then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h), say); }).then(function (f) {
+    (h.solo ? ours(h) : Promise.resolve()).then(needScan).then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h), say); }).then(function (f) {
       if (mine !== ask) return;
       if (!f) { notFound(h, say.why === 'archive error'); return; }
       viewing.found = f;
@@ -344,7 +344,7 @@
       img.onerror = function () { if (mine === ask) notFound(h, true); };
       img.crossOrigin = 'anonymous';   // so the page can look at the ink to fit the marks to the lines
       img.src = ScanPage.picture(f.id, f.leaf, w, f.w, f.rot);
-    }, function () { if (mine === ask) notFound(h, true); });
+    }, function (e) { if (mine === ask) notFound(h, true, e && e.foreign); });
     // Keyboard focus moves to the page, except when it opened by itself (a page link arriving).
     if (narrow.matches && !h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
   }
@@ -424,10 +424,12 @@
   vZoom.addEventListener('click', function () { uncite(); zoomed(!view.classList.contains('lk-zoomed')); });
   // A tap on the page puts the citation away.
   vPage.addEventListener('click', function () { uncite(); });
-  function notFound(h, broke) {
+  function notFound(h, broke, foreign) {
     view.classList.remove('lk-loading');
     view.classList.add('lk-missing');
-    vPage.innerHTML = '<div class="lk-miss"><p>' + (broke ? 'The Internet Archive didn&rsquo;t answer just now.' :
+    vPage.innerHTML = '<div class="lk-miss"><p>' + (foreign === 'not ours' ? 'This link names a scan that isn&rsquo;t one of the library&rsquo;s books, so no page is shown here.' :
+      foreign ? 'The library&rsquo;s list of its scans didn&rsquo;t load just now, so no page is shown.' :
+      broke ? 'The Internet Archive didn&rsquo;t answer just now.' :
       'These words weren&rsquo;t found on the scan, so no page is shown.') + '</p>' +
       '<p><a href="' + esc(h.link) + '" target="_blank" rel="noopener">Open the scan at the Internet Archive</a> and look there.</p></div>';
   }
@@ -725,6 +727,28 @@
     var ids = String(o.id || '').split(',').filter(function (x) { return /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(x); }).slice(0, 8);
     var w = String(o.w || '').replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 1200), q = String(o.q || '').replace(/["\s]+/g, ' ').trim().slice(0, 200);
     return ids.length && (w || q) ? { ids: ids, w: w, q: q } : null;
+  }
+  // A page link opens only the library's own scans (scans.json, written with the catalog each night). A link can name
+  // any archive.org item, and the page would mark its words and cite it under the library's name.
+  var ownScans = null;
+  function libraryScans() {
+    if (!ownScans) {
+      var got = ownScans = fetch('scans.json', { credentials: 'omit' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (d) { var s = {}; (d.ids || []).forEach(function (x) { s[x] = true; }); return s; });
+      got.catch(function () { if (ownScans === got) ownScans = null; });   // asked again next time
+    }
+    return ownScans;
+  }
+  function ours(h) {
+    var fail = function (why) { var e = new Error(why); e.foreign = why; throw e; };
+    return libraryScans().then(function (own) {
+      var ids = h.scan_ids.filter(function (x) { return own[x] === true; });
+      if (!ids.length) fail('not ours');
+      if (ids[0] !== h.scan_ids[0]) h.link = h.link.replace(/details\/[^?]+/, 'details/' + ids[0]);
+      h.scan_ids = ids;
+    }, function () { fail('unchecked'); });
   }
   function solo(p, from) {
     var h = { solo: true, arrived: !from, scan_ids: p.ids, text: p.w ? '[[' + p.w + ']]' : '', title: '', author: '', year: '', page: '',
