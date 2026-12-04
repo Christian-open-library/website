@@ -4,7 +4,9 @@ Plain static site, served by GitHub Pages from `/docs` on `main`. All links are 
 
 - Edit the page text in `src/*.html`, then run `python3 tools/build.py` to rebuild `docs/`.
 - Write plainly: short sentences, one comma where you can, no clause tacked on with ", and it" / ", with" / ", so". `python3 tools/plainspeak.py` lists sentences that need another look (the build prints the count). Lists of names are fine.
-- `docs/style.css`, `docs/site.js`, `docs/img/` and `docs/fonts/` are edited directly.
+- `docs/style.css`, `docs/site.js`, `docs/lookup.js`, `docs/scanpage.js`, `docs/img/` and `docs/fonts/` are edited directly.
+- The search box on every page is `docs/lookup.js`. Its "See the page" view opens the printed page of a result at the Internet Archive with the words marked. `docs/scanpage.js` finds where they are: it runs in the reader's browser and asks archive.org directly, so the library's server does no work. The connector keeps a copy of `scanpage.js`, so change both together.
+- `src/page.html` is what a page link opens: `page.html#id=<archive ids>&w=<sentence>&q=<five words>`. The quote links on the home, AI-check and organizations pages are page links. The page shows the book's details from archive.org's record and never prints `w` or `q`. It is kept out of search engines.
 - Fonts (Geist, Geist Mono) are served from `docs/fonts/` under the SIL Open Font License; no outside requests.
 - No trackers, analytics, cookies or outside fonts. Keep it that way: the privacy page says so.
 - Live at https://christianopenlibrary.org (custom domain set on GitHub Pages; Cloudflare: apex and www CNAME to christian-open-library.github.io, DNS only).
