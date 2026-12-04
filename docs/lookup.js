@@ -15,6 +15,11 @@
   var MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4.5 6.5L12 12.5l7.5-6"/></svg>';
   var DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  var PAGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16h7"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ZOOM_IN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg>';
+  var ZOOM_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M8 10.5h5"/></svg>';
+  var QUOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15.5c0-4.2 1.9-7.2 5-8.8M13 15.5c0-4.2 1.9-7.2 5-8.8"/><circle class="lk-dot" cx="7.3" cy="15.3" r="2.8"/><circle class="lk-dot" cx="15.8" cy="15.3" r="2.8"/></svg>';
   var HINT = 'Search the library: a topic or a line you remember';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -95,16 +100,17 @@
   // Where the panel comes from and goes back to: the home page's big box while it is on screen, else the launcher.
   function source() { return hero && (!launch.classList.contains('lk-here') || launch.classList.contains('lk-band')) ? hero : launch; }
 
-  function open(q, el) {
+  function open(q, el, quiet) {
     if (isOpen) return;
     isOpen = true;
+    if (!quiet && panel.classList.contains('lk-solo')) { ask++; viewing = null; panel.classList.remove('lk-solo', 'lk-viewing'); }
     from = el || source();
     var r0 = from.getBoundingClientRect(), rad0 = radius(from);
     document.documentElement.classList.add('lk-lock');
     document.body.classList.add('lk-open');
     if (q != null) input.value = q;
     has(form, input);
-    input.focus({ preventScroll: true });
+    if (!quiet) input.focus({ preventScroll: true });
     try { history.pushState({ lk: 1 }, ''); } catch (e) { /* the page keeps working without it */ }
     if (calm) return;
     var r1 = panel.getBoundingClientRect();
@@ -219,14 +225,249 @@
       '<div class="lk-cite">' +
         '<p><span class="lk-who">' + esc(h.author) + '</span>' + (h.dates ? ' <span class="lk-dates">' + esc(h.dates) + '</span>' : '') +
         '<br><span class="lk-work">' + where.join(' · ') + '</span></p>' +
-        '<div class="lk-acts"><span class="lk-ways"></span>' + (!/^https?:\/\//i.test(link) ? '' : '<a class="lk-icon lk-open-src" href="' + esc(link) + '" target="_blank" rel="noopener" title="' + (h.scan ? 'Open the scan' : 'Open the source') + '" aria-label="' + (h.scan ? 'Open the scan' : 'Open the source') + '">' + OPEN + '</a>') +
+        '<div class="lk-acts"><span class="lk-ways"></span>' + (!/^https?:\/\//i.test(link) || scanIds(h).length ? '' : '<a class="lk-icon lk-open-src" href="' + esc(link) + '" target="_blank" rel="noopener" title="' + (h.scan ? 'Open the scan' : 'Open the source') + '" aria-label="' + (h.scan ? 'Open the scan' : 'Open the source') + '">' + OPEN + '</a>') +
         '<button type="button" class="lk-icon lk-copy" title="Copy the quote and link" aria-label="Copy the quote and a link">' + LINK + '</button>' +
         '<button type="button" class="lk-icon lk-share" title="Share" aria-label="Share this passage" aria-expanded="false">' + SHARE + '</button></div>' +
       '</div>';
+    var ia = scanIds(h);
+    if (ia.length) {
+      var see = el('button', 'lk-see', PAGE + '<span>See the page</span>');
+      see.type = 'button';
+      see.addEventListener('click', function () { buzz(); showPage(h, a); });
+      a.querySelector('.lk-cite').after(see);
+    }
     a.querySelector('.lk-share').addEventListener('click', function () { share(a, this, h); });
     a.querySelector('.lk-copy').addEventListener('click', function () { copyIt(this, h); });
     return a;
   }
+
+  // The printed page: a result from an Internet Archive scan opens its page, with the words marked. The picture and
+  // the search for the words both come from archive.org, straight to the reader's browser; nothing is asked of the
+  // library's server, and nothing is fetched until someone opens a page.
+  function scanIds(h) {
+    if (h.scan_ids && h.scan_ids.length) return h.scan_ids;
+    var m = /^https:\/\/archive\.org\/details\/([A-Za-z0-9][A-Za-z0-9._-]*)/.exec(String(h.link || ''));
+    return m ? [m[1]] : [];
+  }
+  function phraseOf(h) {
+    var m = /[?&]q=([^&]+)/.exec(String(h.link || ''));
+    try { return m ? decodeURIComponent(m[1]).replace(/^"|"$/g, '') : ''; } catch (e) { return ''; }
+  }
+  // The page or pages as the library's copy records them ("490", "194–195"), or "".
+  function pageNo(h) { return String(h.page || '').replace(/^pp?\.\s*/, '').trim(); }
+  var scanJs = null;
+  function needScan() {
+    if (window.ScanPage) return Promise.resolve();
+    if (!scanJs) scanJs = new Promise(function (ok, no) {
+      var t = el('script'); t.src = 'scanpage.js'; t.onload = ok; t.onerror = no; document.head.appendChild(t);
+    });
+    return scanJs;
+  }
+  var view = el('section', 'lk-view');
+  view.setAttribute('aria-label', 'The printed page');
+  view.innerHTML =
+    '<div class="lk-vbar"><button type="button" class="lk-icon lk-back" aria-label="Back to the results">' + BACK + '</button>' +
+      '<p class="lk-vtitle"></p><button type="button" class="lk-icon lk-vclose" aria-label="Close the page">' + CLOSE + '</button></div>' +
+    '<div class="lk-vpage"></div>' +
+    '<div class="lk-vfoot"><button type="button" class="lk-citebtn">' + QUOTE + '<span>Cite</span></button><button type="button" class="lk-icon lk-zoom" aria-label="Zoom in" aria-pressed="false">' + ZOOM_IN + '</button>' +
+      '<a class="lk-ia" target="_blank" rel="noopener">Internet Archive' + OPEN + '</a></div>' +
+    '<div class="lk-citecard" hidden></div>';
+  inner.appendChild(view);
+  var vTitle = view.querySelector('.lk-vtitle'), vPage = view.querySelector('.lk-vpage'), vIa = view.querySelector('.lk-ia');
+  var vCite = view.querySelector('.lk-citecard'), vZoom = view.querySelector('.lk-zoom'), viewing = null, ask = 0;
+  // Up to a small laptop the page covers the results; wider, it sits beside them.
+  var narrow = window.matchMedia('(max-width: 60rem)');
+  var vCiteBtn = view.querySelector('.lk-citebtn');
+  function uncite() { vCite.hidden = true; vCiteBtn.setAttribute('aria-expanded', 'false'); view.classList.remove('lk-citing'); }
+
+  function showPage(h, card) {
+    var mine = ++ask;
+    viewing = { h: h, card: card, found: null, sheet: null, col: null,
+      book: { author: h.author || '', title: h.title || '', year: h.year || '', vol: '', no: pageNo(h) } };
+    body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
+    if (card) card.classList.add('lk-on');
+    var no = pageNo(h);
+    heading();
+    view.querySelector('.lk-back').setAttribute('aria-label', h.solo ? 'Close the page' : 'Back to the results');
+    vIa.href = h.link;
+    uncite();
+    view.className = 'lk-view lk-loading';
+    zoomed(false);
+    vPage.scrollTop = vPage.scrollLeft = 0;
+    vPage.innerHTML = '<div class="lk-wait"><p>Finding the page at the Internet Archive&hellip;</p><div class="lk-sheet lk-blank"></div></div>';
+    grow(function () { panel.classList.add('lk-viewing'); });
+    var back = view.querySelector(narrow.matches ? '.lk-back' : '.lk-citebtn');
+    needScan().then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h)); }).then(function (f) {
+      if (mine !== ask) return;
+      if (!f) { notFound(h); return; }
+      viewing.found = f;
+      var first = (/^\d+/.exec(no) || [''])[0];
+      vIa.href = 'https://archive.org/details/' + f.id + (first && f.id === scanIds(h)[0] ? '/page/' + first : '') + '/mode/1up?q=' + encodeURIComponent('"' + f.phrase + '"');
+      describe(h, f, mine);
+      var dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.min(1600, Math.ceil(vPage.clientWidth * (narrow.matches ? 1.6 : 1) * dpr / 200) * 200 || 1000);
+      var sheet = el('div', 'lk-sheet');
+      sheet.style.aspectRatio = f.w + ' / ' + f.h;
+      var img = el('img');
+      img.alt = 'Scan of the printed page' + (no ? ' ' + no : '') + (h.title ? ' of ' + h.title : '');
+      img.decoding = 'async';
+      sheet.appendChild(img);
+      img.onload = function () {
+        if (mine !== ask) return;
+        var marks = ScanPage.refine(img, f.marks), col = ScanPage.column(img, marks);
+        marks.forEach(function (m, i) {
+          var mk = el('i', 'lk-mark' + (i === 0 && !f.start ? ' lk-from' : '') + (i === marks.length - 1 && !f.end ? ' lk-on-to' : ''));
+          mk.style.cssText = 'left:' + (m[0] * 100 - .4) + '%;top:' + (m[1] * 100 - .25) + '%;width:' + (m[2] * 100 + .8) + '%;height:' + (m[3] * 100 + .5) + '%;--d:' + (i * 90) + 'ms';
+          sheet.appendChild(mk);
+        });
+        // A pencil line in the margin beside the marked lines, so they can be found at a glance on the whole page.
+        var top = marks[0][1], end = marks[marks.length - 1][1] + marks[marks.length - 1][3], left = col ? col[0] : Math.min.apply(null, marks.map(function (m) { return m[0]; }));
+        var bar = el('i', 'lk-bar');
+        bar.style.cssText = 'left:max(1px, calc(' + (left * 100) + '% - 9px));top:' + (top * 100 - .25) + '%;height:' + ((end - top) * 100 + .5) + '%';
+        sheet.appendChild(bar);
+        viewing.sheet = sheet; viewing.col = col; viewing.marks = marks;
+        view.classList.remove('lk-loading');
+        view.classList.add('lk-shown');
+        vPage.innerHTML = ''; vPage.appendChild(sheet);
+        fit();
+        toMark();
+      };
+      img.onerror = function () { if (mine === ask) notFound(h, true); };
+      img.crossOrigin = 'anonymous';   // so the page can look at the ink to fit the marks to the lines
+      img.src = ScanPage.picture(f.id, f.leaf, w);
+    }, function () { if (mine === ask) notFound(h, true); });
+    // Keyboard focus moves to the page, except when it opened by itself (a page link arriving).
+    if (narrow.matches && !h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
+  }
+  // The bar above the page: the book's title and the page.
+  function heading() {
+    var b = viewing.book, no = b.no ? (/[–-]/.test(b.no) ? 'pp. ' : 'p. ') + b.no : '';
+    vTitle.innerHTML = b.title ? '<cite>' + esc(b.title) + '</cite>' + (b.vol ? '<span>&middot; vol. ' + esc(b.vol) + '</span>' : '') +
+      (no ? '<span>&middot; ' + esc(no) + '</span>' : '') : '<span>The printed page</span>';
+  }
+  // Where the library's own record can't say (a page link carries no title; the words were found in another volume;
+  // the library's copy has no page number), the Internet Archive's record of the scan fills in the book, its volume
+  // and the number printed on the page. Nothing is guessed: what neither has is left out.
+  function describe(h, f, mine) {
+    var b = viewing.book, same = f.id === scanIds(h)[0];
+    if (!same) b.no = '';
+    var jobs = [h.solo || !same ? ScanPage.about(f.id) : null, b.no ? null : ScanPage.printed(f.id, f.leaf)];
+    Promise.all(jobs).then(function (got) {
+      if (mine !== ask) return;
+      var a = got[0];
+      if (a && h.solo) { b.title = tidy(a.title); b.author = tidy(a.creator); b.year = (/\d{4}/.exec(a.date) || [''])[0]; }
+      // The volume: named in the title where the title names one (the library's title may name the first volume),
+      // otherwise after it.
+      var v = a && a.volume ? a.volume.replace(/[^\w .-]/g, '').trim() : '', named = /\b(vol\.?|volume)\s*[\w]+/i;
+      if (v && (v === b.year || v === (/\d{4}/.exec(a.date) || [''])[0])) v = '';   // a yearly volume is named by its year
+      if (v && named.test(b.title)) b.title = b.title.replace(named, function (x, w) { return w + ' ' + v; });
+      else if (v) b.vol = v;
+      if (got[1]) b.no = got[1];
+      var n = (/^\d+/.exec(b.no) || [''])[0];
+      if (n) vIa.href = 'https://archive.org/details/' + f.id + '/page/' + n + '/mode/1up?q=' + encodeURIComponent('"' + f.phrase + '"');
+      heading();
+    });
+  }
+  // A record written in capitals ("THE DOCTRINES AND DISCIPLINE") is set in ordinary title case.
+  function tidy(t) {
+    t = String(t || '').trim();
+    if (/[a-z]/.test(t) || !/[A-Z]{4}/.test(t)) return t;
+    return t.toLowerCase().replace(/\S+/g, function (w, i) {
+      return i && /^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  }
+  // How wide the page is drawn. Where the page covers the results it opens with its printed column across the
+  // screen, so whole lines show; zoomed, half as big again. Beside the results it opens whole; zoomed, 170%.
+  function fit() {
+    var v = viewing, z = 1;
+    if (!v || !v.sheet) return;
+    var zoom = view.classList.contains('lk-zoomed');
+    if (narrow.matches) {
+      var c = v.col || [0, 1];
+      z = Math.min(2.4, Math.max(1, 1 / (c[1] - c[0] + .05)));
+      if (zoom) z *= 1.5;
+    } else if (zoom) z = 1.7;
+    v.sheet.style.width = z === 1 ? '' : (z * 100).toFixed(1) + '%';
+    v.sheet.style.maxWidth = z === 1 ? '' : 'none';
+  }
+  // Bring the marked lines into view, a third of the way down, with the column's left edge (and the pencil line)
+  // at the left of the screen.
+  function toMark() {
+    var v = viewing, mk = vPage.querySelector('.lk-mark');
+    if (!v || !mk) return;
+    var r = mk.getBoundingClientRect(), box = vPage.getBoundingClientRect(), sh = v.sheet.getBoundingClientRect();
+    vPage.scrollTop += r.top - box.top - box.height / 3;
+    if (vPage.scrollWidth <= vPage.clientWidth + 1) return;
+    var zoom = view.classList.contains('lk-zoomed') && narrow.matches;
+    var x = zoom ? Math.min.apply(null, v.marks.map(function (m) { return m[0]; })) : (v.col ? v.col[0] : 0);
+    vPage.scrollLeft += sh.left + x * sh.width - box.left - (zoom ? 14 : 18);
+  }
+  function zoomed(on) {
+    view.classList.toggle('lk-zoomed', on);
+    vZoom.setAttribute('aria-pressed', on ? 'true' : 'false');
+    vZoom.setAttribute('aria-label', on ? 'Zoom out' : 'Zoom in');
+    vZoom.innerHTML = on ? ZOOM_OUT : ZOOM_IN;
+    fit();
+    toMark();
+  }
+  narrow.addEventListener('change', function () { if (viewing) { fit(); toMark(); } });
+  vZoom.addEventListener('click', function () { uncite(); zoomed(!view.classList.contains('lk-zoomed')); });
+  // A tap on the page puts the citation away.
+  vPage.addEventListener('click', function () { uncite(); });
+  function notFound(h, broke) {
+    view.classList.remove('lk-loading');
+    view.classList.add('lk-missing');
+    vPage.innerHTML = '<div class="lk-miss"><p>' + (broke ? 'The Internet Archive didn&rsquo;t answer just now.' :
+      'These words weren&rsquo;t found on the scan, so no page is shown.') + '</p>' +
+      '<p><a href="' + esc(h.link) + '" target="_blank" rel="noopener">Open the scan at the Internet Archive</a> and look there.</p></div>';
+  }
+  function hidePage() {
+    if (panel.classList.contains('lk-solo')) { close(); return; }
+    ask++;
+    viewing = null;
+    body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
+    grow(function () { panel.classList.remove('lk-viewing'); });
+  }
+  view.querySelector('.lk-back').addEventListener('click', hidePage);
+  view.querySelector('.lk-vclose').addEventListener('click', hidePage);
+
+  // Cite: the book as a footnote would give it, with a link to the scanned page. No page number is made up: one is
+  // given only when the library's copy or the Internet Archive's record of the scan has it.
+  function citation(h) {
+    var f = viewing && viewing.found, b = viewing.book, no = b.no;
+    var first = (/^\d+/.exec(no) || [''])[0];
+    var link = 'https://archive.org/details/' + (f ? f.id : scanIds(h)[0]) + (first ? '/page/' + first : '');
+    // Break a long address only after a slash.
+    var linkHtml = esc(link).replace(/\//g, '/<wbr>');
+    var who = b.author ? b.author + ', ' : '', vol = b.vol ? ', vol. ' + b.vol : '';
+    var note = who + b.title + vol + ' (' + (b.year || 'n.d.') + ')' + (no ? ', ' + no : '') + '.';
+    var noteHtml = esc(who) + '<i>' + esc(b.title) + '</i>' + esc(vol) + ' (' + esc(b.year || 'n.d.') + ')' + (no ? ', ' + esc(no) : '') + '.';
+    return { text: note + ' Scan: ' + link, html: noteHtml + ' Scan: <span class="lk-url">' + linkHtml + '</span>' };
+  }
+  view.querySelector('.lk-citebtn').addEventListener('click', function () {
+    if (!viewing) return;
+    if (!vCite.hidden) { uncite(); return; }
+    var c = citation(viewing.h);
+    vCite.innerHTML = '<p class="lk-ctext">' + c.html + '</p>' +
+      (viewing.book.no ? '' : '<p class="lk-cnote">The page number isn&rsquo;t recorded. Add it from the scan.</p>') +
+      '<button type="button" class="lk-ccopy">Copy</button>';
+    vCite.hidden = false;
+    vCiteBtn.setAttribute('aria-expanded', 'true');
+    view.classList.add('lk-citing');
+    // On a phone the card covers the lower half of the page: keep the marked lines above it.
+    var mks = vPage.querySelectorAll('.lk-mark'), mk = mks[mks.length - 1];
+    if (mk) {
+      var r = mk.getBoundingClientRect(), card = vCite.getBoundingClientRect();
+      if (r.bottom > card.top - 12) vPage.scrollTo({ top: vPage.scrollTop + r.bottom - card.top + 28, behavior: calm ? 'auto' : 'smooth' });
+    }
+    vCite.querySelector('.lk-ccopy').addEventListener('click', function () {
+      var b = this;
+      if (!navigator.clipboard) return;
+      var put = window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([c.text], { type: 'text/plain' }), 'text/html': new Blob([c.html.replace(/<span class="lk-url">|<\/span>|<wbr>/g, '')], { type: 'text/html' }) })])
+        : navigator.clipboard.writeText(c.text);
+      put.then(function () { b.textContent = 'Copied'; buzz(); setTimeout(function () { b.textContent = 'Copy'; }, 1800); }, function () {});
+    });
+  });
 
   // Share: on a phone, the phone's own share sheet (messages, mail, Facebook, X...). Elsewhere the share icon turns
   // into a close mark and the ways to share spring out beside it. What is shared is the book's own words with the
@@ -277,6 +518,7 @@
   document.addEventListener('click', function (e) { if (sharing && document.contains(e.target) && !sharing.card.contains(e.target)) unshare(); });
 
   function render(d) {
+    if (viewing || panel.classList.contains('lk-viewing')) { ask++; viewing = null; panel.classList.remove('lk-viewing', 'lk-solo'); }
     grow(function () {
       body.innerHTML = '';
       if (d.note) body.appendChild(el('p', 'lk-note', esc(d.note)));
@@ -325,6 +567,8 @@
   window.addEventListener('popstate', function () { if (isOpen) close(true); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && sharing) { unshare(); return; }
+    if (e.key === 'Escape' && viewing && !vCite.hidden) { uncite(); return; }
+    if (e.key === 'Escape' && viewing) { hidePage(); return; }
     if (e.key === 'Escape' && isOpen) { e.preventDefault(); close(); return; }
     // While the panel is open, Tab goes round inside it (the page behind is covered).
     if (e.key === 'Tab' && isOpen) {
@@ -455,6 +699,45 @@
   // the way the panel does (share and copy included).
   window.bookSearch.find = function (q) { lastQ = q; return search(q); };
   window.bookSearch.passage = passage;
+
+  // A page link: the printed page on its own, from a link that names the scan (id: more than one for a work in
+  // volumes), the sentence to mark (w) and five of its words (q). page.html opens one at once; on any other page a
+  // link to page.html opens it over the page. The book's name comes from the Internet Archive's record of the scan.
+  // Nothing in the link is shown as text: marks appear only where the archive finds those words on the page.
+  function pageLink(href) {
+    var i = String(href).indexOf('#'), o = {};
+    if (i < 0) return null;
+    String(href).slice(i + 1).split('&').forEach(function (kv) {
+      var j = kv.indexOf('=');
+      if (j > 0) try { o[kv.slice(0, j)] = decodeURIComponent(kv.slice(j + 1).replace(/\+/g, ' ')); } catch (e) { /* left out */ }
+    });
+    var ids = String(o.id || '').split(',').filter(function (x) { return /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(x); }).slice(0, 8);
+    var w = String(o.w || '').replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 1200), q = String(o.q || '').replace(/["\s]+/g, ' ').trim().slice(0, 200);
+    return ids.length && (w || q) ? { ids: ids, w: w, q: q } : null;
+  }
+  function solo(p, from) {
+    var h = { solo: true, arrived: !from, scan_ids: p.ids, text: p.w ? '[[' + p.w + ']]' : '', title: '', author: '', year: '', page: '',
+      link: 'https://archive.org/details/' + p.ids[0] + (p.q ? '?q=' + encodeURIComponent('"' + p.q + '"') : '') };
+    if (!isOpen) open(null, from, true);
+    panel.classList.add('lk-solo');
+    showPage(h, null);
+  }
+  var onPage = document.body.classList.contains('page-page');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="page.html#"]');
+    if (!a || panel.contains(a) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var p = pageLink(a.getAttribute('href'));
+    if (!p) return;
+    e.preventDefault();
+    buzz();
+    solo(p, a);
+  });
+  if (onPage) {
+    var again = document.querySelector('.pg-open'), p1 = pageLink(location.href);
+    document.body.classList.add(p1 ? 'pg-ok' : 'pg-bad');
+    if (again && p1) again.addEventListener('click', function () { buzz(); solo(p1, again); });
+    if (p1) solo(p1);
+  }
 
   // A shared link opens the search it was made from.
   // Inside another site's frame, or in a window another page opened, it waits for a click: otherwise a page could

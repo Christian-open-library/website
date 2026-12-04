@@ -923,6 +923,104 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 .lk-sharing .lk-share svg { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .lk-ways .lk-icon { animation: none; } .lk-go { transition: none; } }
 
+/* The printed page (lookup.js + scanpage.js): a scan result opens its page with the words marked. On a wide screen
+   the panel widens and the page sits beside the results; narrower, it slides over them. */
+.lk-see { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; margin: .2rem 0 0 -.55rem; padding: 0 .7rem 0 .55rem; border: 0; border-radius: 8px;
+  background: none; color: var(--ink); font: 500 .9rem/1.2 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, transform .15s; }
+.lk-see svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .lk-see:hover { background: var(--tile); } }
+@media (pointer: coarse) { .lk-see { min-height: 2.75rem; } }
+.lk-see:active { transform: scale(.96); }
+.lk-hit.lk-on .lk-see { background: var(--accent-soft); }
+.lk-view { display: none; }
+.lk-panel.lk-viewing .lk-view { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+.lk-vbar { flex: none; display: flex; align-items: center; gap: .35rem; min-height: 3.2rem; padding: 0 .5rem 0 .6rem; border-bottom: 1px solid var(--line); }
+.lk-vbar .lk-icon { margin: 0; }
+.lk-vtitle { flex: 1; min-width: 0; display: flex; gap: .4em; align-items: baseline; margin: 0; font-size: .9rem; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.lk-vtitle cite { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--serif); font-size: 1.06em; color: var(--ink); }
+.lk-vtitle span { flex: none; }
+.lk-vpage { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--tile); padding: 1rem; }
+.lk-sheet { --paper: #e9dfcc; position: relative; width: 100%; margin: 0 auto; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 10px 30px -14px rgba(0, 0, 0, .35); }
+.lk-sheet img { display: block; width: 100%; height: 100%; }
+/* The marked lines: a highlighter wash, strong enough to show on yellowed paper. A line the sentence runs on past
+   (or comes in from) fades at that end. */
+.lk-mark { position: absolute; border-radius: 2px; background: rgba(255, 204, 0, .5); mix-blend-mode: multiply; transform-origin: left center;
+  animation: lk-mark .5s cubic-bezier(.3, .7, .3, 1) var(--d, 0ms) backwards; }
+.lk-mark.lk-on-to { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.2em), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2.2em), transparent); }
+.lk-mark.lk-from { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.2em); mask-image: linear-gradient(90deg, transparent, #000 2.2em); }
+@keyframes lk-mark { from { transform: scaleX(0); } }
+.lk-bar { position: absolute; width: 3px; border-radius: 2px; background: #c8901c; transform-origin: top center; animation: lk-bar .45s cubic-bezier(.3, .7, .3, 1) backwards; }
+@keyframes lk-bar { from { transform: scaleY(0); } }
+.lk-wait { display: grid; gap: 1rem; padding: .2rem 0 1rem; }
+.lk-wait p, .lk-miss p { margin: 0; font-size: .92rem; color: var(--muted); text-align: center; }
+.lk-sheet.lk-blank { aspect-ratio: 5 / 8; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%) var(--paper); background-size: 300% 100%;
+  opacity: .6; animation: lk-shine 1.6s linear infinite; }
+@keyframes lk-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.lk-miss { display: grid; gap: .6rem; max-width: 22rem; margin: 3rem auto; padding: 0 1rem; }
+.lk-miss a { font-weight: 600; }
+.lk-vfoot { position: relative; flex: none; display: flex; align-items: center; gap: .25rem; min-height: 3.5rem; padding: .4rem .6rem; border-top: 1px solid var(--line); }
+.lk-loading .lk-citebtn, .lk-loading .lk-zoom { visibility: hidden; }
+.lk-missing .lk-vfoot { display: none; }
+.lk-citebtn { display: inline-flex; align-items: center; gap: .4rem; height: 2.75rem; padding: 0 .9rem 0 .7rem; border: 0; border-radius: 10px; background: none; color: var(--ink);
+  font: 600 .95rem/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, transform .15s; }
+.lk-citebtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .lk-citebtn:hover { background: var(--tile); } }
+.lk-citebtn:active { transform: scale(.96); }
+.lk-citebtn[aria-expanded="true"] { background: var(--accent-soft); }
+.lk-vfoot .lk-icon { margin: 0; width: 2.75rem; height: 2.75rem; }
+.lk-ia { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; margin-left: auto; padding: 0 .4rem; font-size: .88rem; color: var(--muted); text-decoration: none; }
+.lk-ia svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .lk-ia:hover { color: var(--ink); } }
+.lk-citecard { position: absolute; z-index: 3; left: .75rem; right: .75rem; bottom: 4.1rem; padding: 1rem 1.1rem 1rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .35); animation: lk-up .3s cubic-bezier(.2, 1.1, .3, 1); }
+.lk-citecard[hidden] { display: none; }
+/* Room below the page while the card is open, so the marked lines can always scroll up above it. */
+.lk-citing .lk-vpage { padding-bottom: 60vh; }
+.lk-dot { fill: currentColor; stroke: none; }
+@keyframes lk-up { from { opacity: 0; transform: translateY(8px); } }
+.lk-ctext { margin: 0; font: 400 .98rem/1.55 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.lk-ctext .lk-url { font: 400 .86rem/1.5 var(--sans); color: var(--muted); }
+.lk-cnote { margin: .55rem 0 0; font-size: .84rem; color: var(--muted); }
+.lk-ccopy { margin-top: .85rem; height: 2.5rem; padding: 0 1.1rem; border: 0; border-radius: 9px; background: var(--btn); color: var(--on-btn); font: 600 .9rem/1 var(--sans); cursor: pointer; }
+.lk-ccopy:active { transform: scale(.96); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lk-sheet { --paper: #b9b0a0; }
+  :root:not([data-theme="light"]) .lk-sheet img { filter: brightness(.88); }
+}
+@media (min-width: 60.01rem) {
+  .lk-panel.lk-viewing { top: 5vh; left: calc(50% - min(38rem, 50vw - 1.5rem)); width: min(76rem, calc(100vw - 3rem)); height: 90vh; max-height: 90vh; }
+  .lk-panel.lk-viewing .lk-inner { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .lk-panel.lk-viewing .lk-form { grid-column: 1 / -1; }
+  .lk-panel.lk-viewing .lk-body { grid-column: 1; grid-row: 2; border-right: 1px solid var(--line); }
+  .lk-panel.lk-viewing .lk-view { grid-column: 2; grid-row: 2; position: relative; }
+  .lk-panel.lk-viewing .lk-hits { padding: 0 1.1rem; }
+  .lk-panel.lk-viewing .lk-text { font-size: 1rem; }
+  .lk-back { display: none; }
+  .lk-vbar { padding-left: 1.1rem; }
+  .lk-vpage { padding: 1.4rem 1.6rem; }
+  .lk-sheet { max-width: 40rem; }
+  .lk-citecard { right: auto; width: min(30rem, calc(100% - 1.5rem)); }
+  /* A page on its own (a page link): no results beside it. */
+  .lk-panel.lk-solo.lk-viewing { left: calc(50% - min(26rem, 50vw - 1.5rem)); width: min(52rem, calc(100vw - 3rem)); }
+  .lk-panel.lk-solo.lk-viewing .lk-inner { grid-template-columns: minmax(0, 1fr); }
+  .lk-panel.lk-solo.lk-viewing .lk-body { display: none; }
+  .lk-panel.lk-solo.lk-viewing .lk-view { grid-column: 1; }
+}
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  .lk-panel.lk-viewing { top: 5vh; height: 90vh; max-height: 90vh; }
+  .lk-panel.lk-viewing .lk-inner { position: relative; }
+  .lk-citecard { right: auto; width: min(30rem, calc(100% - 1.5rem)); }
+}
+@media (max-width: 60rem) {
+  .lk-panel.lk-viewing .lk-view { position: absolute; inset: 0; z-index: 2; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); animation: lk-in .38s cubic-bezier(.2, 1, .3, 1); }
+  @keyframes lk-in { from { transform: translateX(100%); } }
+  .lk-vclose { display: none; }
+  .lk-vpage { padding: .6rem; }
+  .lk-citecard { bottom: calc(4.1rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 40rem) { .lk-vtitle { font-size: .86rem; } }
+@media (prefers-reduced-motion: reduce) { .lk-mark, .lk-bar, .lk-sheet.lk-blank, .lk-citecard, .lk-panel.lk-viewing .lk-view { animation: none; } }
+
 .page-organizations .page-head h1 { text-wrap: balance; max-width: 40rem; }
 /* For churches: each section's heading on the left and its points on the right; questions folded. */
 .biz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 1rem 2.5rem; margin: 2.2rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--line-2); }
@@ -1632,3 +1730,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (prefers-reduced-motion: reduce) { .page-setup .by-hand summary svg { transition: none; } }
 .page-setup .app-menus { margin-top: .8rem; }
 .page-setup .apps.picked:not(.chosen) + .app-menus { display: none; }
+
+/* page.html: what a page link is, behind the page itself. */
+.pg-ok .pg-bad-only, .pg-bad .pg-ok-only { display: none; }
+.pg-open { margin-top: .4rem; }
