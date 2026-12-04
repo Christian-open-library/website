@@ -8,6 +8,8 @@ Each quotation from the connector comes with its author, title, year and page, a
 
 MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an email code, Google or GitHub)
 
+In Claude's connector directory: https://claude.ai/directory/connectors/christian-open-library
+
 ## Pages
 
 - [Set it up](https://christianopenlibrary.org/setup.html): how to add the connector to Claude, ChatGPT, Gemini or Grok, and the rules for using it

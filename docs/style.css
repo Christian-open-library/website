@@ -1567,3 +1567,11 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* Where the page is shorter than the screen, the gap takes the paper's own colour. */
 .page-index .sv-page { background: #c09162; }
 .page-check-ai .sv-page { background: #b99d83; }
+
+/* Set-up page: the quick ways first (Claude's directory, a sentence to paste), then the steps by hand. */
+.page-setup .quick-act { margin: .2rem 0 .7rem; }
+.page-setup .quick .btn-hero { background: var(--ink); color: var(--bg); }
+.page-setup .quick h2 { margin-top: 2.4rem; }
+.page-setup .address.say code { display: block; min-width: 0; padding: .8rem 3.2rem .8rem .9rem; font: 1rem/1.55 var(--sans); overflow-wrap: break-word; user-select: text; }
+.page-setup .by-hand { margin: 2.6rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--line-2); color: var(--muted); font-weight: 600; }
+.page-setup .by-hand + h2 { margin-top: 1rem; }
