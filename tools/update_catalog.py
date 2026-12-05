@@ -17,7 +17,8 @@ Also written:
 - each work's tradition, for the Browse filter (see work_tradition below), and each author's year of death, so
   the Browse page can put a later edition or translation in its writer's century.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
-- docs/scans.json: the archive.org scans of the library's works, the only ones a page link opens.
+- docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the books
+  repo's work_scans.csv), the only ones a page link opens.
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
 
@@ -65,6 +66,21 @@ def fetch_work_traditions():
         return {}
     return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
             if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
+
+WORK_SCANS = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
+              "repos/Christian-open-library/books/contents/work_scans.csv"]
+
+def fetch_work_scans():
+    """The archive.org scans of printed editions that typed-up works were found in, word for word (the books repo's
+    work_scans.csv, Scans column), as a set of ids; empty if the list can't be read. Other sites' ids are left out."""
+    try:
+        out = subprocess.run(WORK_SCANS, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+    except Exception:
+        return set()
+    if not out.startswith("File,"):
+        return set()
+    return {i for r in csv.DictReader(io.StringIO(out)) for i in (r.get("Scans") or "").split()
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}", i)}
 
 def work_tradition(r, by_file, authors):
     f = (r.get("File") or "").strip()
@@ -213,6 +229,8 @@ def main():
     ids = sorted({m.group(1) for w in works
                   if (m := re.fullmatch(r"https://archive\.org/details/([A-Za-z0-9][A-Za-z0-9._-]{0,150})/?", w[4]))})
     if ids:
+        # and the scans typed-up works were found in, which their page links open (the connector's Format::scanIds)
+        ids = sorted(set(ids) | fetch_work_scans())
         SCANS.write_text(json.dumps({"ids": ids}, separators=(",", ":")), encoding="utf-8")
         print(f"wrote {SCANS.relative_to(SCANS.parent.parent)}: {len(ids)} scans")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
