@@ -175,6 +175,9 @@
       .then(function (f) { if (!f) say.why = 'no words to ask'; return f; }, function () { say.why = 'no words to ask'; return null; });
     var near = words(String(text).replace(/\[\[|\]\]/g, ''));
     var i = 0;
+    // A scan where the runs found can't be laid out as the sentence (a common phrase met by chance, as in another
+    // volume of the work): on to the work's next scan.
+    function placed(f) { return Promise.resolve(f).then(function (got) { return got || next(); }); }
     function next() {
       if (i >= ids.length) { say.why = t.err ? 'archive error' : t.seen ? 'not proof' : 'not found'; return Promise.resolve(null); }
       var id = ids[i++];
@@ -203,12 +206,12 @@
         var hs = [], said = false;
         Object.keys(best.runs).forEach(function (k) { best.runs[k].forEach(function (os) { os.forEach(function (o) { hs.push(o.b.b - o.b.t); if (o.lines) said = true; }); }); });
         hs.sort(function (a, b) { return a - b; });
-        if (said || (hs[hs.length - 1] > hs[0] * 1.5 && hs[Math.floor(hs.length / 4)] <= hs[0] * 1.5)) return place(id, best, asks, span, ends, say);
+        if (said || (hs[hs.length - 1] > hs[0] * 1.5 && hs[Math.floor(hs.length / 4)] <= hs[0] * 1.5)) return placed(place(id, best, asks, span, ends, say));
         var cal = [asks[0].split(' ').slice(0, 2).join(' '), asks[asks.length - 1].split(' ').slice(-2).join(' ')];
         return Promise.all(cal.map(function (q) { return inside(id, q, t); })).then(function (short) {
           best.short = [];
           short.forEach(function (list) { list.forEach(function (x) { if (x.par[0].page === best.p.page) x.par[0].boxes.forEach(function (b) { best.short.push(b.b - b.t); }); }); });
-          return place(id, best, asks, span, ends, say);
+          return placed(place(id, best, asks, span, ends, say));
         });
       });
     }
