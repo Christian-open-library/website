@@ -151,7 +151,7 @@
 <h2 id="how-it-searches">How it searches</h2>
 
 <p>Each search runs two ways at once. A keyword search finds passages that contain your words. It matches old spellings automatically. A meaning search finds passages about what you described. The meaning search uses embedding models from Voyage AI. The books are indexed with voyage-4-lite. Your question is read by the larger voyage-4-large. A third Voyage model, rerank-3, puts the combined results in order.</p>
-<p>To do this, Voyage sees your search words and the passages it is ranking. It keeps nothing (see <a href="privacy.html">Privacy</a>). The scores on this page were measured on exactly this setup. The code is <a href="https://github.com/Christian-open-library/Connector">public</a>.</p>
+<p>To do this, Voyage sees your search words and the passages it is ranking. It keeps nothing (see <a href="privacy.html">Privacy</a>). The scores on this page were measured on exactly this setup. The code that sends your words to Voyage is <a href="https://github.com/Christian-open-library/Connector/blob/main/plugin/col-library-connector/src/Voyage.php">public</a>.</p>
 
 <h2 id="what-isnt-measured">What isn't measured</h2>
 <ul class="points">
@@ -161,13 +161,13 @@
 </ul>
 
 <h2 id="the-questions-are-public">The questions are public</h2>
-<p>The 75 questions, the 20 searches the library can't answer (<code>unanswerable.jsonl</code>) and the test itself are in the connector's code: <a href="https://github.com/Christian-open-library/Connector/tree/main/tests/eval"><code>tests/eval</code></a>. When someone reports a missed book or a bad quotation, it becomes a new question in the set.</p>
+<p>The 75 questions, the 20 searches the library can't answer (<code>unanswerable.jsonl</code>) and the test itself are public: <a href="https://github.com/Christian-open-library/Connector/tree/main/tests/eval"><code>tests/eval</code></a>. When someone reports a missed book or a bad quotation, it becomes a new question in the set.</p>
 
 <h2 id="where-to-look-further">Where to look further</h2>
 <ul class="points">
   <li><a href="corrections.html">Corrections log</a>: every error found and fixed.</li>
   <li><a href="privacy.html">What happens to your question</a>: who sees it. The connector keeps no copy of your conversations and doesn't log what you search for.</li>
-  <li>The <a href="https://github.com/Christian-open-library/Connector">connector's code</a> and its <a href="https://github.com/Christian-open-library/Connector/blob/main/docs/security-review.md">security review</a> are public. The review was carried out with Claude, Anthropic's AI. No outside firm has audited it.</li>
+  <li>The <a href="https://github.com/Christian-open-library/Connector">parts of the connector that handle your questions</a> (sign-in, logging, limits and what is sent to Voyage) and its <a href="https://github.com/Christian-open-library/Connector/blob/main/docs/security-review.md">security review</a> are public. The review was carried out with Claude, Anthropic's AI. No outside firm has audited it.</li>
 </ul>
 </div>
 </div>

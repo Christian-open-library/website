@@ -23,6 +23,6 @@ In Claude's connector directory: https://claude.ai/directory/connectors/christia
 
 ## Optional
 
-- [Source code and books on GitHub](https://github.com/Christian-open-library)
+- [The library on GitHub](https://github.com/Christian-open-library)
 - [Give](https://christianopenlibrary.org/support.html)
 - Contact: hello@christianopenlibrary.org
