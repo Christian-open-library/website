@@ -67,6 +67,24 @@ def fetch_work_traditions():
     return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
             if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
 
+WORK_SUBJ = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
+             "repos/Christian-open-library/books/contents/work_subjects.csv"]
+# Each work's subject, for the Browse page's Subject chips: the books repo's work_subjects.csv (one row per work).
+SUBJECTS = ["Sermons", "Theology", "Bible commentary", "Devotion and prayer", "Church history and lives",
+            "Controversy and apologetics", "Christian life and society", "Hymns and poetry", "Creeds and catechisms",
+            "Church records and order", "Bibles and study helps", "Literature and philosophy", "Other"]
+
+def fetch_work_subjects():
+    """File path -> subject from the books repo's work_subjects.csv, or {} if it can't be read."""
+    try:
+        out = subprocess.run(WORK_SUBJ, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+    except Exception:
+        return {}
+    if not out.startswith("File,"):
+        return {}
+    return {r["File"].strip(): r["Subject"].strip() for r in csv.DictReader(io.StringIO(out))
+            if r.get("File") and (r.get("Subject") or "").strip() in SUBJECTS}
+
 WORK_SCANS = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
               "repos/Christian-open-library/books/contents/work_scans.csv"]
 
@@ -200,7 +218,7 @@ def main():
     modern = spelling_modernizer()
     # Names are left in their own spelling: Andrewes stays Andrewes.
     names = {w for r in rows for w in re.findall(r"[^\W\d_]+", r["Author"])}
-    authors, by_file = fetch_authors(), fetch_work_traditions()
+    authors, by_file, subj = fetch_authors(), fetch_work_traditions(), fetch_work_subjects()
     works, full = [], []
     for r in rows:
         m = re.match(r"https?://[^\s)]+", (r.get("Source") or "").strip())
@@ -212,13 +230,14 @@ def main():
         if modern and old_spelling(year, src):
             short = modern_title(short, modern, names)
         works.append([r["Author"].strip(), title, year, r["Type"].strip(), src, lic,
-                      "" if short == title else short, work_tradition(r, by_file, authors)])
+                      "" if short == title else short, work_tradition(r, by_file, authors),
+                      subj.get((r.get("File") or "").strip(), "")])
         full.append("" if ft == title else ft)
     held = {w[0] for w in works}
     # Sent to the page: dates, note and the year the author died (for the century filter).
     authors = {k: [v[0], v[1], v[3]] for k, v in sorted(authors.items()) if k in held and (v[0] or v[1])}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
-    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition"],
+    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject"],
                                "titles": version, "works": works, "authors": authors},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
@@ -235,7 +254,8 @@ def main():
         print(f"wrote {SCANS.relative_to(SCANS.parent.parent)}: {len(ids)} scans")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
           f"{sum(1 for w in works if w[6])} short titles, "
-          f"{sum(1 for w in works if w[7])} with a tradition, from the {origin}")
+          f"{sum(1 for w in works if w[7])} with a tradition, {sum(1 for w in works if w[8])} with a subject, "
+          f"from the {origin}")
 
 if __name__ == "__main__":
     main()

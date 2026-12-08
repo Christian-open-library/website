@@ -32,6 +32,11 @@
     'Pentecostal', 'Restorationist', 'Brethren', 'Unitarian', 'Other Christian', 'Jewish', 'Philosophy and classics', 'Other'];
   var MAIN_TRADS = ['Church Fathers', 'Roman Catholic', 'Lutheran', 'Reformed', 'Anglican', 'Puritan', 'Presbyterian', 'Baptist',
     'Methodist'];
+  // Each work's subject as the catalog gives it. The eight largest show; the rest wait behind "More".
+  var SUBJS = ['Sermons', 'Theology', 'Bible commentary', 'Devotion and prayer', 'Church history and lives',
+    'Controversy and apologetics', 'Christian life and society', 'Hymns and poetry', 'Creeds and catechisms',
+    'Church records and order', 'Bibles and study helps', 'Literature and philosophy', 'Other'];
+  var MAIN_SUBJS = SUBJS.slice(0, 8);
   var SPRING = 'cubic-bezier(.25, .9, .3, 1)', EASE = 'cubic-bezier(.22, .9, .25, 1)';
   var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -47,7 +52,7 @@
   var vocab = {}, vocabList = [];   // folded word -> { n, word }, for "did you mean"
   var matches = [], items = [], shown = 0, words = [], scores = null;
   var authorFilter = '', sortChosen = false, corrected = '';
-  var sortV = 'author', typeV = '', periodV = '', tradV = '';
+  var sortV = 'author', typeV = '', periodV = '', tradV = '', subjV = '';
 
   // A light tap on phones that have one. Android: a short vibration (ms; longer is firmer). iPhone (Safari 18+): the
   // tick a switch gives when it flips; one hidden switch is kept and flipped, so a fast drag down the letters can
@@ -159,6 +164,7 @@
       var titles = u.ed.map(function (i) { return shownTitle(i) + ' ' + works[i][1]; }).join(' ');
       var died = (authorNotes[u.author] || [])[2];
       u.trad = works[u.ed[0]][7] || '';
+      u.subj = works[u.ed[0]][8] || '';
       u.ed.forEach(function (i) {
         var y = parseInt(works[i][2], 10);
         u.years.push(y);
@@ -695,10 +701,11 @@
   }
   function inPeriod(u, pd) { return !pd || units[u].periods[pd]; }
   function inTrad(u, t) { return !t || units[u].trad === t; }
+  function inSubj(u, s) { return !s || units[u].subj === s; }
   function defaultSort() { return words.length ? 'best' : 'author'; }
 
   // ---------- the menu: order, kind and period as chips ----------
-  var chipsSort = $('c-sort'), chipsType = $('c-type'), chipsPeriod = $('c-period'), chipsTrad = $('c-trad');
+  var chipsSort = $('c-sort'), chipsType = $('c-type'), chipsPeriod = $('c-period'), chipsTrad = $('c-trad'), chipsSubj = $('c-subj');
   function chip(label, n, on, off, act) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -711,15 +718,17 @@
     return b;
   }
   // Counts beside each kind, period and tradition, so a choice never leads to an empty list.
-  var lastHits = [], tradMore = false;
+  var lastHits = [], tradMore = false, subjMore = false;
   function drawMenu(hits) {
     lastHits = hits;
-    var tc = {}, pc = {}, rc = {};
+    var tc = {}, pc = {}, rc = {}, sc = {};
     hits.forEach(function (u) {
-      var okType = !typeV || units[u].type === typeV, okPeriod = inPeriod(u, periodV), okTrad = inTrad(u, tradV);
-      if (okPeriod && okTrad) tc[units[u].type] = (tc[units[u].type] || 0) + 1;
-      if (okType && okTrad) Object.keys(units[u].periods).forEach(function (p) { pc[p] = (pc[p] || 0) + 1; });
-      if (okType && okPeriod && units[u].trad) rc[units[u].trad] = (rc[units[u].trad] || 0) + 1;
+      var okType = !typeV || units[u].type === typeV, okPeriod = inPeriod(u, periodV), okTrad = inTrad(u, tradV),
+        okSubj = inSubj(u, subjV);
+      if (okPeriod && okTrad && okSubj) tc[units[u].type] = (tc[units[u].type] || 0) + 1;
+      if (okType && okTrad && okSubj) Object.keys(units[u].periods).forEach(function (p) { pc[p] = (pc[p] || 0) + 1; });
+      if (okType && okPeriod && okSubj && units[u].trad) rc[units[u].trad] = (rc[units[u].trad] || 0) + 1;
+      if (okType && okPeriod && okTrad && units[u].subj) sc[units[u].subj] = (sc[units[u].subj] || 0) + 1;
     });
     chipsSort.textContent = '';
     SORTS.forEach(function (s) {
@@ -731,6 +740,18 @@
       if (!typesSeen[k]) return;
       chipsType.appendChild(chip(TYPES[k], tc[k] || 0, typeV === k, !tc[k] && typeV !== k, function () { typeV = typeV === k ? '' : k; update(); }));
     });
+    chipsSubj.textContent = '';
+    SUBJS.forEach(function (s) {
+      if (!subjsSeen[s] || (!subjMore && MAIN_SUBJS.indexOf(s) < 0 && subjV !== s)) return;
+      chipsSubj.appendChild(chip(s, sc[s] || 0, subjV === s, !sc[s] && subjV !== s, function () { subjV = subjV === s ? '' : s; update(); }));
+    });
+    if (SUBJS.some(function (s) { return subjsSeen[s] && MAIN_SUBJS.indexOf(s) < 0; })) {
+      var moreS = chip(subjMore ? 'Fewer' : 'More', null, false, false, function () { subjMore = !subjMore; drawMenu(lastHits); });
+      moreS.classList.add('fd-chip-more');
+      moreS.setAttribute('aria-expanded', subjMore ? 'true' : 'false');
+      chipsSubj.appendChild(moreS);
+    }
+    chipsSubj.hidden = !chipsSubj.firstChild;
     chipsPeriod.textContent = '';
     PERIODS.forEach(function (p) {
       // "No year" only shows while some work in the library has no year.
@@ -755,6 +776,7 @@
     var on = [];
     if (typeV) on.push([TYPES[typeV], function () { typeV = ''; }]);
     if (periodV) on.push([PERIODS.filter(function (p) { return p[0] === periodV; })[0][1], function () { periodV = ''; }]);
+    if (subjV) on.push([subjV, function () { subjV = ''; }]);
     if (tradV) on.push([tradV, function () { tradV = ''; }]);
     on.forEach(function (o) {
       var b = document.createElement('button');
@@ -812,7 +834,7 @@
     scores = null;
     if (words.length) { scores = {}; hits.forEach(function (u) { scores[u] = score(units[u], words); }); }
     drawMenu(hits);
-    matches = sorted(hits.filter(function (u) { return (!typeV || units[u].type === typeV) && inPeriod(u, periodV) && inTrad(u, tradV); }));
+    matches = sorted(hits.filter(function (u) { return (!typeV || units[u].type === typeV) && inPeriod(u, periodV) && inTrad(u, tradV) && inSubj(u, subjV); }));
     items = [];
     var last = null, lastA = null, g = grouped(), sh = shelves();
     matches.forEach(function (u) {
@@ -848,7 +870,7 @@
     notice.hidden = !corrected;
     showCards(words);
 
-    var filtered = words.length || typeV || periodV || tradV || authorFilter;
+    var filtered = words.length || typeV || periodV || tradV || subjV || authorFilter;
     var total = units.length;
     if (!filtered) count.textContent = plural(total, 'title', 'titles');
     else if (!matches.length) count.textContent = 'No titles match';
@@ -861,7 +883,7 @@
     saveState();
     setPinned();
     placeIndex();
-    var active = (typeV ? 1 : 0) + (periodV ? 1 : 0) + (tradV ? 1 : 0) + (sortV !== defaultSort() ? 1 : 0);
+    var active = (typeV ? 1 : 0) + (periodV ? 1 : 0) + (tradV ? 1 : 0) + (subjV ? 1 : 0) + (sortV !== defaultSort() ? 1 : 0);
     var n = toggle.querySelector('.opts-n');
     if (n.textContent !== String(active || '')) { n.textContent = active || ''; n.hidden = !active; }
     toggle.setAttribute('aria-label', active ? 'Order and filters, ' + active + ' on' : 'Order and filters');
@@ -1314,6 +1336,7 @@
     if (sortV !== defaultSort()) p.set('sort', sortV);
     if (typeV) p.set('type', typeV);
     if (periodV) p.set('period', periodV);
+    if (subjV) p.set('subject', subjV);
     if (tradV) p.set('tradition', tradV);
     var qs = p.toString();
     history.replaceState(history.state, '', qs ? '?' + qs : location.pathname);
@@ -1327,6 +1350,7 @@
     if (TYPES[p.get('type')]) typeV = p.get('type');
     if (PERIODS.some(function (o) { return o[0] === p.get('period'); })) periodV = p.get('period');
     if (TRADS.indexOf(p.get('tradition')) >= 0) tradV = p.get('tradition');
+    if (SUBJS.indexOf(p.get('subject')) >= 0) subjV = p.get('subject');
   }
 
   // ---------- events ----------
@@ -1341,7 +1365,7 @@
   input.addEventListener('blur', function () { setTimeout(closeSuggest, 100); });
   clearBtn.addEventListener('click', function () { input.value = ''; closeSuggest(); hideBooks(); update(); input.focus(); });
   function resetAll() {
-    input.value = ''; typeV = ''; periodV = ''; tradV = ''; authorFilter = ''; sortChosen = false; sortV = 'author';
+    input.value = ''; typeV = ''; periodV = ''; tradV = ''; subjV = ''; authorFilter = ''; sortChosen = false; sortV = 'author';
     hideBooks(); update(); input.focus();
   }
   $('empty-clear').addEventListener('click', resetAll);
@@ -1368,11 +1392,11 @@
   });
 
   // ---------- start ----------
-  var typesSeen = {}, tradsSeen = {};
+  var typesSeen = {}, tradsSeen = {}, subjsSeen = {};
   fetch('catalog.json').then(function (r) { return r.json(); }).then(function (data) {
     build(data);
     works.forEach(function (w) { typesSeen[w[3]] = true; });
-    units.forEach(function (u) { if (u.trad) tradsSeen[u.trad] = true; });
+    units.forEach(function (u) { if (u.trad) tradsSeen[u.trad] = true; if (u.subj) subjsSeen[u.subj] = true; });
     loadState();
     update(true);
     // A link with words in it looks in the books by itself, but not inside another site's frame or in a window
