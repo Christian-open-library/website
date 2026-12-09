@@ -17,8 +17,8 @@ Also written:
 - each work's tradition, for the Browse filter (see work_tradition below), and each author's year of death, so
   the Browse page can put a later edition or translation in its writer's century.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
-- docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the books
-  repo's work_scans.csv), the only ones a page link opens.
+- docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the private
+  scan-pages repo's work_scans.csv), the only ones a page link opens.
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
 
@@ -85,18 +85,26 @@ def fetch_work_subjects():
     return {r["File"].strip(): r["Subject"].strip() for r in csv.DictReader(io.StringIO(out))
             if r.get("File") and (r.get("Subject") or "").strip() in SUBJECTS}
 
+# The scan lists live in Matt's private repo mattm4444/scan-pages since 2026-12-09 (out of the books repo, which every
+# library member can read): read from its clone on homebox, else through gh.
+SCAN_CLONE = pathlib.Path(os.environ.get("COL_SCANS", str(pathlib.Path.home() / "library-work/scan-pages")))
 WORK_SCANS = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
-              "repos/Christian-open-library/books/contents/work_scans.csv"]
+              "repos/mattm4444/scan-pages/contents/work_scans.csv"]
 
 def fetch_work_scans():
-    """The archive.org scans of printed editions that typed-up works were found in, word for word (the books repo's
-    work_scans.csv, Scans column), as a set of ids; empty if the list can't be read. Other sites' ids are left out."""
+    """The archive.org scans of printed editions that typed-up works were found in, word for word (the scan-pages
+    repo's work_scans.csv, Scans column), as a set of ids; None if the list can't be read (the page keeps the ids it
+    has, so page links never stop because the list was out of reach). Other sites' ids are left out."""
+    out = ""
     try:
-        out = subprocess.run(WORK_SCANS, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
-    except Exception:
-        return set()
+        out = (SCAN_CLONE / "work_scans.csv").read_text(encoding="utf-8")
+    except OSError:
+        try:
+            out = subprocess.run(WORK_SCANS, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+        except Exception:
+            return None
     if not out.startswith("File,"):
-        return set()
+        return None
     return {i for r in csv.DictReader(io.StringIO(out)) for i in (r.get("Scans") or "").split()
             if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}", i)}
 
@@ -249,7 +257,14 @@ def main():
                   if (m := re.fullmatch(r"https://archive\.org/details/([A-Za-z0-9][A-Za-z0-9._-]{0,150})/?", w[4]))})
     if ids:
         # and the scans typed-up works were found in, which their page links open (the connector's Format::scanIds)
-        ids = sorted(set(ids) | fetch_work_scans())
+        found = fetch_work_scans()
+        if found is None:
+            try:
+                found = set(json.loads(SCANS.read_text(encoding="utf-8"))["ids"])
+            except (OSError, ValueError, KeyError, TypeError):
+                found = set()
+            print("warning: scan list not readable; kept the scans already listed", file=sys.stderr)
+        ids = sorted(set(ids) | found)
         SCANS.write_text(json.dumps({"ids": ids}, separators=(",", ":")), encoding="utf-8")
         print(f"wrote {SCANS.relative_to(SCANS.parent.parent)}: {len(ids)} scans")
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
