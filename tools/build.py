@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "src", ROOT / "docs"
 
 NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("download", "Download"), ("organizations", "For organizations"),
-       ("privacy", "Privacy"), ("accuracy", "Accuracy"), ("check-ai", "Is your AI right?"), ("corrections", "Corrections"), ("support", "Give")]
+       ("privacy", "Privacy"), ("terms", "Terms"), ("accuracy", "Accuracy"), ("check-ai", "Is your AI right?"), ("corrections", "Corrections"), ("support", "Give")]
 # The menu at the top shows only these; the footer lists every page.
 TOP = ("index", "setup", "browse", "download", "organizations", "support")
 
