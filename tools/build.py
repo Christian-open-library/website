@@ -166,7 +166,7 @@ def build():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     print("wrote docs/sitemap.xml")
     # llms.txt: a plain-text guide for AI tools (llmstxt.org). The works count is taken from the home page's description.
-    count = re.search(r"Over ([\d,]+)", (SRC / "index.html").read_text(encoding="utf-8")).group(0).lower()
+    count = re.search(r"desc: ((?:Over )?[\d,]+)", (SRC / "index.html").read_text(encoding="utf-8")).group(1).lower()
     (OUT / "llms.txt").write_text((SRC / "llms.txt").read_text(encoding="utf-8").replace("{count}", count), encoding="utf-8")
     print("wrote docs/llms.txt")
 
