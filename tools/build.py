@@ -114,7 +114,17 @@ def asset_version(name):
     """Short hash of a file, added to its link so browsers fetch a changed file at once."""
     return hashlib.sha256((OUT / name).read_bytes()).hexdigest()[:8]
 
+def stamp_scanpage():
+    """lookup.js loads scanpage.js when a page is first opened: name its version there too, so a browser holding an
+    older scanpage.js fetches the new one with the new lookup.js."""
+    lk = OUT / "lookup.js"
+    text = lk.read_text(encoding="utf-8")
+    new = re.sub(r"'scanpage\.js(?:\?v=[0-9a-f]{8})?'", "'scanpage.js?v=" + asset_version("scanpage.js") + "'", text)
+    if new != text:
+        lk.write_text(new, encoding="utf-8")
+
 def build():
+    stamp_scanpage()
     for key, _ in NAV:
         assert (SRC / f"{key}.html").exists(), key
     for src in sorted(SRC.glob("*.html")):
