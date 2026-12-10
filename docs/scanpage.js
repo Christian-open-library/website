@@ -19,7 +19,7 @@
 //   ScanPage.refine(img, marks) and ScanPage.column(img, marks) then read the loaded picture (see below).
 //   ScanPage.about(id) and ScanPage.printed(id, leaf) give the archive's own title, author, year and volume for a scan,
 //   and the number printed on one of its pages ('' if it hasn't one it is sure of).
-//   ScanPage.edition(b, a, opts) and ScanPage.cite(b) make a citation of the page (see cite() below).
+//   ScanPage.edition(b, a, opts), ScanPage.cite(b) and ScanPage.citeAll([b, ...]) make citations (see cite() below).
 //
 //   ids     the work's Internet Archive items, the one its link names first (a work in volumes lists every volume)
 //   text    the passage as the search gave it, with [[ ]] around the sentence to mark
@@ -666,7 +666,9 @@
   function cite(b) {
     var no = String(b.no || ''), first = (/^\d+/.exec(no) || [''])[0];
     // The scan at this page: at its printed number where that is known, otherwise at the scan's own page.
-    var link = 'https://archive.org/details/' + b.id + (first ? '/page/' + first : b.leaf ? '/page/leaf' + b.leaf : '');
+    // A work with no scan: the address it was copied from, or a document used by permission: its official copy.
+    var link = b.id ? 'https://archive.org/details/' + b.id + (first ? '/page/' + first : b.leaf ? '/page/leaf' + b.leaf : '') : String(b.url || '');
+    var where = b.id ? 'Scan: ' : b.official ? 'Official copy: ' : 'Online: ';
     // Break a long address only after a slash.
     var linkHtml = esc(link).replace(/\//g, '/<wbr>');
     var year = (/\d{4}/.exec(b.year) || [''])[0];
@@ -682,8 +684,8 @@
     var ppl = people(b.author);
     // The page link carries the marked sentence (w), which the page finder needs, and five of its words (q).
     var mw = /\[\[([\s\S]+?)\]\]/.exec(String(b.text || '')), sent = (mw ? mw[1] : '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 400);
-    var here = 'https://christianopenlibrary.org/page.html#id=' + encodeURIComponent(b.id) +
-      (sent ? '&w=' + encodeURIComponent(sent) : '') + (b.phrase ? '&q=' + encodeURIComponent(b.phrase) : '');
+    var here = b.id ? 'https://christianopenlibrary.org/page.html#id=' + encodeURIComponent(b.id) +
+      (sent ? '&w=' + encodeURIComponent(sent) : '') + (b.phrase ? '&q=' + encodeURIComponent(b.phrase) : '') : '';
     var lead = ppl.list[0] || {}, surname = lead.last || lead.whole || 'book';
     var key = surname.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 20) + (b.printed || year || 'nd') +
       ((String(title).toLowerCase().match(/[a-z]{4,}/) || [''])[0]);
@@ -703,19 +705,46 @@
     };
     // A reference manager keeps a book's page count where a page would go (Zotero reads pages as "# of Pages"), and
     // the page cited is given when citing. So the page goes in the note, and the scan link opens at it.
-    var firstPub = (no ? (/[–-]/.test(no) ? 'Pages cited: ' : 'Page cited: ') + no + '. ' : '') +
+    var firstPub = (no ? (/[–,-]/.test(no) ? 'Pages cited: ' : 'Page cited: ') + no + '. ' : '') +
       (b.printed && year ? 'First published ' + year + '. ' : '');
     var bib = '@book{' + key + ',' + bibField('author', bibNames('author'), true) + bibField('editor', bibNames('editor'), true) +
       bibField('title', title) + bibField('volume', b.vol) + bibField('year', b.printed || year) +
-      bibField('url', link.replace(/[{}\\\s]/g, ''), true) + bibField('note', firstPub + 'Scan at the Internet Archive.') + '\n}';
+      bibField('url', link.replace(/[{}\\\s]/g, ''), true) + bibField('note', (firstPub + (b.id ? 'Scan at the Internet Archive.' : b.official ? 'Official copy.' : '')).trim()) + '\n}';
     var risLine = function (k, v) { return v ? k + '  - ' + String(v).replace(/\s+/g, ' ') + '\n' : ''; };
     // RIS reads "Last, First" as a person; a name with no comma is kept whole, as a body.
     var risNames = ppl.list.map(function (p) {
       return risLine(p.role === 'editor' ? 'ED' : 'AU', p.whole ? p.whole.replace(/,\s*/g, ' ') : p.last + ', ' + p.first);
     }).join('');
     var ris = 'TY  - BOOK\n' + risNames + risLine('TI', title) + risLine('VL', b.vol) + risLine('PY', b.printed || year) +
-      risLine('UR', link) + risLine('DB', 'Internet Archive') + risLine('N1', firstPub.trim()) + 'ER  - \n';
-    return { text: note + ' Scan: ' + link, html: noteHtml + ' Scan: <span class="lk-url">' + linkHtml + '</span>', bib: bib, ris: ris, here: here };
+      risLine('UR', link) + risLine('DB', b.id ? 'Internet Archive' : '') + risLine('N1', firstPub.trim()) + 'ER  - \n';
+    return { text: note + (link ? ' ' + where + link : ''), html: noteHtml + (link ? ' ' + where + '<span class="lk-url">' + linkHtml + '</span>' : ''),
+      bib: bib, ris: ris, here: here, key: key };
+  }
+  // Several passages cited together (the AI apps' page view, when an answer quotes several): numbered footnotes, one
+  // for each passage, and one BibTeX or RIS record for each book, with every page cited from it, under its own key.
+  function citeAll(list) {
+    var notes = list.map(cite), books = [], at = {};
+    list.forEach(function (b) {
+      var k = [b.id || b.url || '', b.title, b.vol || '', b.author].join('|');
+      if (!(k in at)) { at[k] = books.length; books.push({ b: b, pages: [] }); }
+      var g = books[at[k]];
+      if (b.no && g.pages.indexOf(String(b.no)) < 0) g.pages.push(String(b.no));
+    });
+    var used = {}, bib = [], ris = [];
+    books.forEach(function (g) {
+      var c = cite(Object.assign({}, g.b, { no: g.pages.join(', ') }));
+      // Two books by one writer in one year whose titles start alike would share a key: the second gets b, and so on.
+      var key = c.key, n = 1;
+      while (used[key]) key = c.key + 'abcdefghijklmnopqrstuvwxyz'.charAt(n++);
+      used[key] = 1;
+      bib.push(c.bib.replace('@book{' + c.key + ',', '@book{' + key + ','));
+      ris.push(c.ris);
+    });
+    return {
+      text: notes.map(function (c, i) { return (i + 1) + '. ' + c.text; }).join('\n'),
+      html: '<ol>' + notes.map(function (c) { return '<li>' + c.html + '</li>'; }).join('') + '</ol>',
+      bib: bib.join('\n\n'), ris: ris.join('\n'), notes: notes
+    };
   }
   // The writers as a reference manager wants them: a person as last name and first names, and a body (a church, an
   // assembly), a one-name writer (Ovid) or a name with "of" (Clement of Alexandria) whole. "and others" is left off,
@@ -759,5 +788,5 @@
   }
 
   window.ScanPage = { find: find, picture: picture, refine: refine, column: column, windows: windows, about: about, printed: printed,
-    edition: edition, cite: cite };
+    edition: edition, cite: cite, citeAll: citeAll };
 })();
