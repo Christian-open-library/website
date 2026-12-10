@@ -268,7 +268,7 @@
   function needScan() {
     if (window.ScanPage) return Promise.resolve();
     if (!scanJs) scanJs = new Promise(function (ok, no) {
-      var t = el('script'); t.src = 'scanpage.js?v=37835eb8'; t.onload = ok; t.onerror = no; document.head.appendChild(t);
+      var t = el('script'); t.src = 'scanpage.js?v=03509bfe'; t.onload = ok; t.onerror = no; document.head.appendChild(t);
     });
     return scanJs;
   }
@@ -383,9 +383,13 @@
     if (old) old.parentNode.removeChild(old);
     if (b && b.title && f) {
       var first = (/^\d+/.exec(String(b.no || '')) || [''])[0], year = (/\d{4}/.exec(b.printed || b.year) || [''])[0];
-      var kv = [['ctx_ver', 'Z39.88-2004'], ['rft_val_fmt', 'info:ofi/fmt:kev:mtx:book'], ['rft.genre', 'book'], ['rft.btitle', b.title],
-        ['rft.au', b.author], ['rft.date', year], ['rft.volume', b.vol],
+      var kv = [['ctx_ver', 'Z39.88-2004'], ['rft_val_fmt', 'info:ofi/fmt:kev:mtx:book'], ['rft.genre', 'book'], ['rft.btitle', String(b.title).replace(/\s+/g, ' ')],
+        ['rft.date', year], ['rft.volume', b.vol],
         ['rft_id', 'https://archive.org/details/' + f.id + (first ? '/page/' + first : f.leaf ? '/page/leaf' + f.leaf : '')]];
+      // The writers as Cite names them: a person as "Last, First", a body (an assembly, a church) whole.
+      ScanPage.people(b.author).list.forEach(function (p) {
+        kv.push(p.whole ? ['rft.aucorp', p.whole] : ['rft.au', p.last + (p.first ? ', ' + p.first : '')]);
+      });
       var span = el('span', 'Z3988');
       span.id = 'lk-coins';
       span.title = kv.filter(function (x) { return x[1]; }).map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); }).join('&');

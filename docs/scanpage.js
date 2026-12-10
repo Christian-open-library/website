@@ -19,7 +19,8 @@
 //   ScanPage.refine(img, marks) and ScanPage.column(img, marks) then read the loaded picture (see below).
 //   ScanPage.about(id) and ScanPage.printed(id, leaf) give the archive's own title, author, year and volume for a scan,
 //   and the number printed on one of its pages ('' if it hasn't one it is sure of).
-//   ScanPage.edition(b, a, opts), ScanPage.cite(b) and ScanPage.citeAll([b, ...]) make citations (see cite() below).
+//   ScanPage.edition(b, a, opts), ScanPage.cite(b) and ScanPage.citeAll([b, ...]) make citations (see cite() below);
+//   ScanPage.people(author) gives the writers as cite() names them (a person by last and first names, a body whole).
 //
 //   ids     the work's Internet Archive items, the one its link names first (a work in volumes lists every volume)
 //   text    the passage as the search gave it, with [[ ]] around the sentence to mark
@@ -788,5 +789,5 @@
   }
 
   window.ScanPage = { find: find, picture: picture, refine: refine, column: column, windows: windows, about: about, printed: printed,
-    edition: edition, cite: cite, citeAll: citeAll };
+    edition: edition, cite: cite, citeAll: citeAll, people: people };
 })();
