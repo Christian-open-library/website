@@ -983,6 +983,10 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 .lk-cnote { margin: .55rem 0 0; font-size: .84rem; color: var(--muted); }
 .lk-ccopy { margin-top: .85rem; height: 2.5rem; padding: 0 1.1rem; border: 0; border-radius: 9px; background: var(--btn); color: var(--on-btn); font: 600 .9rem/1 var(--sans); cursor: pointer; }
 .lk-ccopy:active { transform: scale(.96); }
+.lk-cbtns { display: flex; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 0; }
+.lk-cbtns .lk-ccopy { margin-top: 0; }
+.lk-cmore { height: 2.5rem; padding: 0 .9rem; border: 1px solid var(--line-2); border-radius: 9px; background: transparent; color: var(--text); font: 600 .9rem/1 var(--sans); cursor: pointer; }
+.lk-cmore:active { transform: scale(.96); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lk-sheet { --paper: #b9b0a0; }
   :root:not([data-theme="light"]) .lk-sheet img { filter: brightness(.88); }

@@ -570,7 +570,7 @@
   function about(id) {
     if (!abouts[id]) abouts[id] = json('https://archive.org/metadata/' + encodeURIComponent(id) + '/metadata').then(function (d) {
       var m = d.result || {}, one = function (v) { return [].concat(v || '')[0] + ''; };
-      return { title: one(m.title), creator: one(m.creator), date: one(m.date), volume: one(m.volume) };
+      return { title: one(m.title), creator: one(m.creator), date: one(m.date), volume: one(m.volume), year: one(m.year) };
     }, function () { return null; });
     return abouts[id];
   }
