@@ -363,44 +363,14 @@
     var jobs = [ScanPage.about(f.id), b.no ? null : ScanPage.printed(f.id, f.leaf)];
     Promise.all(jobs).then(function (got) {
       if (mine !== ask) return;
-      var a = got[0];
-      if (a && h.solo) { b.title = shortTitle(tidy(a.title)); b.author = byName(tidy(a.creator)); b.year = (/\d{4}/.exec(a.date) || [''])[0]; }
-      // The scan may be a later printing than the year the library gives (Baxter's Rest of 1650, scanned from an 1831
-      // printing), and its page numbers are that printing's. Named only where the archive's record gives one year.
-      var ys = a ? ((a.date + ' ' + a.year).match(/\b1[4-9]\d\d\b/g) || []).filter(function (y, i, all) { return all.indexOf(y) === i; }) : [];
-      b.printed = ys.length === 1 && +ys[0] > +(/\d{4}/.exec(b.year) || [9999])[0] + 1 ? ys[0] : '';
-      // The volume, where the library's own record isn't for this scan (a page link, or the words found in another
-      // volume): named in the title where the title names one, otherwise after it.
-      var v = a && a.volume && (h.solo || !same) ? a.volume.replace(/[^\w .-]/g, '').trim() : '', named = /\b(vol\.?|volume)\s*[\w]+/i;
-      if (v && (v === b.year || v === (/\d{4}/.exec(a.date) || [''])[0])) v = '';   // a yearly volume is named by its year
-      if (v && named.test(b.title)) b.title = b.title.replace(named, function (x, w) { return w + ' ' + v; });
-      else if (v) b.vol = v;
+      // The book from the archive's record: for a page link, all of it; otherwise a later printing the scan is of, and
+      // the volume where the library's own record isn't for this scan (the words found in another volume).
+      ScanPage.edition(b, got[0], { solo: h.solo, volume: !same });
       if (got[1]) b.no = got[1];
       var n = (/^\d+/.exec(b.no) || [''])[0];
       if (n) vIa.href = 'https://archive.org/details/' + f.id + '/page/' + n + '/mode/1up?q=' + encodeURIComponent('"' + f.phrase + '"');
       heading();
       if (!vCite.hidden) fillCite();
-    });
-  }
-  // The archive's record names a writer "Baxter, Richard, 1615-1691": a footnote wants "Richard Baxter".
-  function byName(c) {
-    var p = people(c).list;
-    return p.length === 1 && p[0].last ? p[0].first + ' ' + p[0].last : String(c || '').replace(/,?\s*\d{3,4}\??[-–\d?. ]*$/, '');
-  }
-  // The archive's titles run on ("The Catholic encyclopedia ; an international work of reference on ..."): a
-  // footnote takes the title up to its subtitle.
-  function shortTitle(t) {
-    t = String(t || '');
-    var cut = /\s*(?:\s;|:|\s\/)\s/.exec(t);
-    return cut && cut.index > 8 ? t.slice(0, cut.index) : t;
-  }
-  // A record written all in capitals ("THE DOCTRINES AND DISCIPLINE") or all in small letters ("the catholic
-  // encyclopedia") is set in ordinary title case.
-  function tidy(t) {
-    t = String(t || '').trim();
-    if (!(/[A-Z]{4}/.test(t) && !/[a-z]/.test(t)) && !(/[a-z]{4}/.test(t) && !/[A-Z]/.test(t))) return t;
-    return t.toLowerCase().replace(/\S+/g, function (w, i) {
-      return i && /^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
     });
   }
   // How wide the page is drawn. Where the page covers the results it opens with its printed column across the
@@ -460,96 +430,13 @@
   view.querySelector('.lk-back').addEventListener('click', hidePage);
   view.querySelector('.lk-vclose').addEventListener('click', hidePage);
 
-  // Cite: the book as a footnote would give it, with a link to the scanned page. No page number is made up: one is
-  // given only when the library's copy or the Internet Archive's record of the scan has it.
+  // Cite: the book as a footnote would give it, with a link to the scanned page, and BibTeX, RIS and this page's link
+  // (ScanPage.cite, the same as the AI apps' page card). No page number is made up: one is given only when the
+  // library's copy or the Internet Archive's record of the scan has it.
   function citation(h) {
-    var f = viewing && viewing.found, b = viewing.book, no = b.no;
-    var first = (/^\d+/.exec(no) || [''])[0];
-    // The scan at this page: at its printed number where that is known, otherwise at the scan's own page.
-    var link = 'https://archive.org/details/' + (f ? f.id : scanIds(h)[0]) + (first ? '/page/' + first : f ? '/page/leaf' + f.leaf : '');
-    // Break a long address only after a slash.
-    var linkHtml = esc(link).replace(/\//g, '/<wbr>');
-    var year = (/\d{4}/.exec(b.year) || [''])[0];
-    // A title that ends with its own year ("Book of Church Order (1925)") isn't followed by the year again.
-    var title = year ? String(b.title).replace(new RegExp('\\s*\\(' + year + '\\)$'), '') : b.title;
-    var who = b.author ? b.author + ', ' : '', vol = b.vol ? ', vol. ' + b.vol : '';
-    var when = (b.year || 'n.d.') + (b.printed ? '; repr., ' + b.printed : '');
-    var note = who + title + vol + ' (' + when + ')' + (no ? ', ' + no : '') + '.';
-    var noteHtml = esc(who) + '<i>' + esc(title) + '</i>' + esc(vol) + ' (' + esc(when) + ')' + (no ? ', ' + esc(no) : '') + '.';
-    // The same book for a reference manager (Zotero, EndNote, Mendeley: Import from Clipboard), and a link to this
-    // page in the library that opens it with the words marked. Only what the records give; nothing is filled in.
-    var id = f ? f.id : scanIds(h)[0], ppl = people(b.author);
-    // The page link carries the marked sentence (w), which the page finder needs, and five of its words (q).
-    var mw = /\[\[([\s\S]+?)\]\]/.exec(String(h.text || '')), sent = (mw ? mw[1] : '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 400);
-    var here = 'https://christianopenlibrary.org/page.html#id=' + encodeURIComponent(id) +
-      (sent ? '&w=' + encodeURIComponent(sent) : '') + (f && f.phrase ? '&q=' + encodeURIComponent(f.phrase) : '');
-    var lead = ppl.list[0] || {}, surname = lead.last || lead.whole || 'book';
-    var key = surname.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 20) + (b.printed || year || 'nd') +
-      ((String(title).toLowerCase().match(/[a-z]{4,}/) || [''])[0]);
-    var clean = function (v) { return String(v).replace(/[{}\\]/g, ''); };
-    // Names come cleaned, with their own braces round a body's name; other fields lose any braces or backslashes.
-    var bibField = function (k, v, own) { return v ? '\n  ' + k + ' = {' + (own ? v : clean(v)) + '},' : ''; };
-    // A body or a one-name writer goes in braces, so it isn't split into a first and last name.
-    var bibNames = function (role) {
-      return ppl.list.filter(function (p) { return (p.role || 'author') === role; }).map(function (p) {
-        return p.whole ? '{' + clean(p.whole) + '}' : clean(p.last) + ', ' + clean(p.first);
-      }).join(' and ');
-    };
-    // A reference manager keeps a book's page count where a page would go (Zotero reads pages as "# of Pages"), and
-    // the page cited is given when citing. So the page goes in the note, and the scan link opens at it.
-    var firstPub = (no ? (/[–-]/.test(no) ? 'Pages cited: ' : 'Page cited: ') + no + '. ' : '') +
-      (b.printed && year ? 'First published ' + year + '. ' : '');
-    var bib = '@book{' + key + ',' + bibField('author', bibNames('author'), true) + bibField('editor', bibNames('editor'), true) +
-      bibField('title', title) + bibField('volume', b.vol) + bibField('year', b.printed || year) +
-      bibField('url', link) + bibField('note', firstPub + 'Scan at the Internet Archive. Library page: ' + here) + '\n}';
-    var risLine = function (k, v) { return v ? k + '  - ' + String(v).replace(/\s+/g, ' ') + '\n' : ''; };
-    // RIS reads "Last, First" as a person; a name with no comma is kept whole, as a body.
-    var risNames = ppl.list.map(function (p) {
-      return risLine(p.role === 'editor' ? 'ED' : 'AU', p.whole ? p.whole.replace(/,\s*/g, ' ') : p.last + ', ' + p.first);
-    }).join('');
-    var ris = 'TY  - BOOK\n' + risNames + risLine('TI', title) + risLine('VL', b.vol) + risLine('PY', b.printed || year) +
-      risLine('UR', link) + risLine('DB', 'Internet Archive') + risLine('N1', firstPub + 'Library page: ' + here) + 'ER  - \n';
-    return { text: note + ' Scan: ' + link, html: noteHtml + ' Scan: <span class="lk-url">' + linkHtml + '</span>', bib: bib, ris: ris, here: here };
-  }
-  // The writers as a reference manager wants them: a person as last name and first names, and a body (a church, an
-  // assembly), a one-name writer (Ovid) or a name with "of" (Clement of Alexandria) whole. "and others" is left off,
-  // "(ed.)" makes an editor, and initials with the name in brackets ("D. B. (Daniel Baker)") take the name.
-  function people(author) {
-    var s = String(author || '').replace(/,?\s*(?:\d{3,4}\??|ca\.|d\.|b\.|fl\.)[-–\d?. ]*$/i, '').trim(), eds = false;
-    s = s.replace(/\s*,?\s*(?:\band others|et al\.?)$/i, '').replace(/\s*\(eds?\.\)$/i, function () { eds = true; return ''; }).trim();
-    if (!s || /^(various|anonymous|unknown)$/i.test(s)) return { list: [] };
-    var body = /\b(church(es)?|assembly|conference|synod|society|council|committee|board|convention|association|union|presbytery|commission|congregation|missions?|brethren|parliament|university|college|seminary|bureau|publication|press|fathers|divines|ministers|confession|catechism|switzerland|england|wales|scotland)\b/i;
-    if (body.test(s)) return { list: [{ whole: s }] };
-    var saint = /^([^,]+),\s*(saint|st\.|bishop|archbishop|pope)\b/i.exec(s);
-    if (saint) return { list: [{ whole: saint[1] }] };
-    // The archive writes one person as "Baxter, Richard".
-    var inv = /^([^,]+),\s*([^,]+)$/.exec(s);
-    if (inv && !/\band\b|&/.test(s) && !/^(jr|sr)\.?$/i.test(inv[2])) return { list: [{ last: inv[1], first: inv[2], role: 'author' }] };
-    var list = [], ed = /\s*\(ed\.\s+([^)]+)\)$/.exec(s);
-    if (ed) s = s.slice(0, ed.index);
-    s.split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s*;\s*/).forEach(function (n) {
-      n = n.trim();
-      if (/^(jr|sr)\.?$/i.test(n) && list.length) { list[list.length - 1].first += ', ' + n; return; }
-      var one = /^(.*?)\s*\(ed\.\)$/i.exec(n), role = eds || one ? 'editor' : 'author';
-      if (one) n = one[1];
-      // Initials with the name in brackets take the name; other brackets ("of Camborne", "the Younger") are left off.
-      var full = /^(?:(?:[A-Z]|St)\.\s*)+\(([^)]+)\)$/.exec(n);
-      n = full ? full[1] : n.replace(/\s*\([^)]*\)$/, '');
-      if (n) list.push(person(n, role));
-    });
-    if (ed) list.push(person(ed[1], 'editor'));
-    return { list: list };
-  }
-  function person(n, role) {
-    var w = n.split(/\s+/), suf = '';
-    if (w.length > 2 && /^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w[w.length - 1])) suf = ', ' + w.pop();
-    // One name, initials only, a name with "of" or "the", a saint or king, or a numbered name stays whole.
-    if (w.length < 2 || w.every(function (x) { return /^[A-Z]\.$/.test(x); }) || /\b(of|the)\b/i.test(n) ||
-        /^(st\.?|saint|pope|king|queen|brother|sister|mother|father)$/i.test(w[0]) || /^[IVXL]+$/.test(w[w.length - 1])) return { whole: n, role: role };
-    var last = w.pop();
-    // A capitalised particle belongs to the last name (Du Bois, Van Dyke); a small one stays with the first (Michel de).
-    while (w.length > 1 && /^(Du|De|Van|Von|La|Le|Da|Di|Del|Della|Ten|Ter|Vander|St\.?)$/.test(w[w.length - 1])) last = w.pop() + ' ' + last;
-    return { last: last, first: w.join(' ') + suf, role: role };
+    var f = viewing && viewing.found, b = viewing.book;
+    return ScanPage.cite({ author: b.author, title: b.title, year: b.year, vol: b.vol, no: b.no, printed: b.printed,
+      id: f ? f.id : scanIds(h)[0], leaf: f ? f.leaf : 0, phrase: f ? f.phrase : '', text: h.text });
   }
   // Copy plain text, and say so on the button for a moment.
   function copyText(b, text, label) {
