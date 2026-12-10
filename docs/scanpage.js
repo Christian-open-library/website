@@ -687,8 +687,13 @@
     var lead = ppl.list[0] || {}, surname = lead.last || lead.whole || 'book';
     var key = surname.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 20) + (b.printed || year || 'nd') +
       ((String(title).toLowerCase().match(/[a-z]{4,}/) || [''])[0]);
-    var clean = function (v) { return String(v).replace(/[{}\\]/g, ''); };
-    // Names come cleaned, with their own braces round a body's name; other fields lose any braces or backslashes.
+    // A LaTeX run reads BibTeX fields as LaTeX: & % $ # _ stop it ("Keil & Delitzsch"), and ^^5c is a backslash to
+    // TeX, so a record could slip a command in. Braces and backslashes go; the rest are escaped, as Zotero reads them.
+    var clean = function (v) {
+      return String(v).replace(/[{}\\]/g, '').replace(/\s+/g, ' ').replace(/[&%$#_]/g, '\\$&').replace(/\^/g, '\\^{}').replace(/~/g, '\\~{}');
+    };
+    // Names come cleaned, with their own braces round a body's name; other fields lose any braces or backslashes and
+    // have LaTeX's own characters escaped. The url field is left as it is (a scan's ID may hold an underscore).
     var bibField = function (k, v, own) { return v ? '\n  ' + k + ' = {' + (own ? v : clean(v)) + '},' : ''; };
     // A body or a one-name writer goes in braces, so it isn't split into a first and last name.
     var bibNames = function (role) {
@@ -702,7 +707,7 @@
       (b.printed && year ? 'First published ' + year + '. ' : '');
     var bib = '@book{' + key + ',' + bibField('author', bibNames('author'), true) + bibField('editor', bibNames('editor'), true) +
       bibField('title', title) + bibField('volume', b.vol) + bibField('year', b.printed || year) +
-      bibField('url', link) + bibField('note', firstPub + 'Scan at the Internet Archive.') + '\n}';
+      bibField('url', link.replace(/[{}\\\s]/g, ''), true) + bibField('note', firstPub + 'Scan at the Internet Archive.') + '\n}';
     var risLine = function (k, v) { return v ? k + '  - ' + String(v).replace(/\s+/g, ' ') + '\n' : ''; };
     // RIS reads "Last, First" as a person; a name with no comma is kept whole, as a body.
     var risNames = ppl.list.map(function (p) {
