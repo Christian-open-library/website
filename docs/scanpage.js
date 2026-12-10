@@ -677,7 +677,8 @@
     var note = who + title + vol + ' (' + when + ')' + (no ? ', ' + no : '') + '.';
     var noteHtml = esc(who) + '<i>' + esc(title) + '</i>' + esc(vol) + ' (' + esc(when) + ')' + (no ? ', ' + esc(no) : '') + '.';
     // The same book for a reference manager (Zotero, EndNote, Mendeley: Import from Clipboard), and a link to this
-    // page in the library that opens it with the words marked.
+    // page in the library that opens it with the words marked. That link carries the sentence, so it runs long: it is
+    // its own button, and the records carry only the scan's short link.
     var ppl = people(b.author);
     // The page link carries the marked sentence (w), which the page finder needs, and five of its words (q).
     var mw = /\[\[([\s\S]+?)\]\]/.exec(String(b.text || '')), sent = (mw ? mw[1] : '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 400);
@@ -701,14 +702,14 @@
       (b.printed && year ? 'First published ' + year + '. ' : '');
     var bib = '@book{' + key + ',' + bibField('author', bibNames('author'), true) + bibField('editor', bibNames('editor'), true) +
       bibField('title', title) + bibField('volume', b.vol) + bibField('year', b.printed || year) +
-      bibField('url', link) + bibField('note', firstPub + 'Scan at the Internet Archive. Library page: ' + here) + '\n}';
+      bibField('url', link) + bibField('note', firstPub + 'Scan at the Internet Archive.') + '\n}';
     var risLine = function (k, v) { return v ? k + '  - ' + String(v).replace(/\s+/g, ' ') + '\n' : ''; };
     // RIS reads "Last, First" as a person; a name with no comma is kept whole, as a body.
     var risNames = ppl.list.map(function (p) {
       return risLine(p.role === 'editor' ? 'ED' : 'AU', p.whole ? p.whole.replace(/,\s*/g, ' ') : p.last + ', ' + p.first);
     }).join('');
     var ris = 'TY  - BOOK\n' + risNames + risLine('TI', title) + risLine('VL', b.vol) + risLine('PY', b.printed || year) +
-      risLine('UR', link) + risLine('DB', 'Internet Archive') + risLine('N1', firstPub + 'Library page: ' + here) + 'ER  - \n';
+      risLine('UR', link) + risLine('DB', 'Internet Archive') + risLine('N1', firstPub.trim()) + 'ER  - \n';
     return { text: note + ' Scan: ' + link, html: noteHtml + ' Scan: <span class="lk-url">' + linkHtml + '</span>', bib: bib, ris: ris, here: here };
   }
   // The writers as a reference manager wants them: a person as last name and first names, and a body (a church, an
