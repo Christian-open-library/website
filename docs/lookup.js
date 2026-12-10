@@ -296,6 +296,7 @@
     body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
     if (card) card.classList.add('lk-on');
     var no = scanNo(h);
+    zotero(null);
     heading();
     view.querySelector('.lk-back').setAttribute('aria-label', panel.classList.contains('lk-solo') ? 'Close the page' : 'Back to the results');
     vIa.href = h.link;
@@ -370,8 +371,29 @@
       var n = (/^\d+/.exec(b.no) || [''])[0];
       if (n) vIa.href = 'https://archive.org/details/' + f.id + '/page/' + n + '/mode/1up?q=' + encodeURIComponent('"' + f.phrase + '"');
       heading();
+      zotero(b, f);
       if (!vCite.hidden) fillCite();
     });
+  }
+  // Zotero's browser button saves the book on show: a COinS record of it (the standard Zotero and other reference
+  // managers read from a page), the same book and scan link as Cite gives. The page changes without loading again,
+  // so Zotero is told to look again each time (ZoteroItemUpdated), and the record goes when the page is put away.
+  function zotero(b, f) {
+    var old = document.getElementById('lk-coins');
+    if (old) old.parentNode.removeChild(old);
+    if (b && b.title && f) {
+      var first = (/^\d+/.exec(String(b.no || '')) || [''])[0], year = (/\d{4}/.exec(b.printed || b.year) || [''])[0];
+      var kv = [['ctx_ver', 'Z39.88-2004'], ['rft_val_fmt', 'info:ofi/fmt:kev:mtx:book'], ['rft.genre', 'book'], ['rft.btitle', b.title],
+        ['rft.au', b.author], ['rft.date', year], ['rft.volume', b.vol],
+        ['rft_id', 'https://archive.org/details/' + f.id + (first ? '/page/' + first : f.leaf ? '/page/leaf' + f.leaf : '')]];
+      var span = el('span', 'Z3988');
+      span.id = 'lk-coins';
+      span.title = kv.filter(function (x) { return x[1]; }).map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); }).join('&');
+      document.body.appendChild(span);
+    }
+    if (old || document.getElementById('lk-coins')) {
+      try { document.dispatchEvent(new Event('ZoteroItemUpdated', { bubbles: true, cancelable: true })); } catch (e) { /* an old browser */ }
+    }
   }
   // How wide the page is drawn. Where the page covers the results it opens with its printed column across the
   // screen, so whole lines show; zoomed, half as big again. Beside the results it opens whole; zoomed, 170%.
@@ -423,6 +445,7 @@
   function hidePage() {
     ask++;
     viewing = null;
+    zotero(null);
     if (panel.classList.contains('lk-solo')) { close(); return; }
     body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
     grow(function () { panel.classList.remove('lk-viewing'); });
