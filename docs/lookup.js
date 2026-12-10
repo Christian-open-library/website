@@ -478,8 +478,7 @@
     vCite.innerHTML = '<p class="lk-ctext"></p><p class="lk-cnote lk-nopage">The page number isn&rsquo;t recorded. Add it from the scan.</p>' +
       '<p class="lk-cbtns"><button type="button" class="lk-ccopy">Copy</button>' +
       '<button type="button" class="lk-cmore" data-k="bib">BibTeX</button><button type="button" class="lk-cmore" data-k="ris">RIS</button>' +
-      '<button type="button" class="lk-cmore" data-k="here">Page link</button></p>' +
-      '<p class="lk-cnote">BibTeX and RIS go into Zotero, EndNote or Mendeley with Import from Clipboard. The page link opens this page with the words marked.</p>';
+      '<button type="button" class="lk-cmore" data-k="here">Page link</button></p>';
     fillCite();
     vCite.hidden = false;
     vCiteBtn.setAttribute('aria-expanded', 'true');
