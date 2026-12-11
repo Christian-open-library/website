@@ -10,7 +10,7 @@ MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an e
 
 In Claude's connector directory: https://claude.ai/directory/connectors/christian-open-library
 
-In ChatGPT's app directory: CHATGPT_URL
+In ChatGPT's plugin directory: https://chatgpt.com/plugins/plugin_asdk_app_6b04d36830f88191950b1cfba6b19e55
 
 ## Pages
 
