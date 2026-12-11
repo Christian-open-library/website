@@ -5,7 +5,7 @@
 <h2 id="app">1. Choose your app</h2>
 <nav class="app-cards" aria-label="Your AI app">
   <a href="#claude" data-app="claude"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Claude</span><span class="apc-how">From its connector directory</span></a>
-  <a href="#chatgpt" data-app="chatgpt"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">ChatGPT</span><span class="apc-how">Paid plans, in developer mode</span></a>
+  <a href="#chatgpt" data-app="chatgpt"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">ChatGPT</span><span class="apc-how">From its app directory</span></a>
   <a href="#gemini" data-app="gemini"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Gemini</span><span class="apc-how">As a custom app</span></a>
   <a href="#grok" data-app="grok"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Grok</span><span class="apc-how">As a custom connector</span></a>
   <a href="#other" data-app="other" class="apc-wide"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Another app</span><span class="apc-how">Paste one sentence, or add the address</span></a>
@@ -32,6 +32,12 @@
 </section>
 <section class="app" id="chatgpt" data-app="chatgpt">
 <h3>ChatGPT</h3>
+<div class="app-act">
+<a class="btn btn-hero" href="CHATGPT_URL" target="_blank" rel="noopener">Add to ChatGPT <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<p>Opens the library in ChatGPT's app directory. Choose <strong>Connect</strong>.</p>
+</div>
+<details class="by-hand">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>Or add it by hand</summary>
 <ol class="steps">
   <li>Open <strong>Settings</strong> &rsaquo; <strong>Apps &amp; Connectors</strong>.</li>
   <li>Turn on <strong>Developer mode</strong>, then choose <strong>Create</strong>.</li>
@@ -40,7 +46,8 @@
     <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
   </div></li>
 </ol>
-<p class="note">On paid plans only.</p>
+<p class="note">Adding it by hand needs a paid plan.</p>
+</details>
 </section>
 <section class="app" id="gemini" data-app="gemini">
 <h3>Gemini</h3>

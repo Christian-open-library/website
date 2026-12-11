@@ -10,6 +10,8 @@ MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an e
 
 In Claude's connector directory: https://claude.ai/directory/connectors/christian-open-library
 
+In ChatGPT's app directory: CHATGPT_URL
+
 ## Pages
 
 - [Set it up](https://christianopenlibrary.org/setup.html): how to add the connector to Claude, ChatGPT, Gemini or Grok, and the rules for using it
