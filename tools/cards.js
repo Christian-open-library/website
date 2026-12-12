@@ -166,11 +166,10 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
 .tp .pg { position: absolute; left: 0; top: 0px; transform: scale(.5); transform-origin: 0 0; }
 .tp img { display: block; }`),
 
-  // The title page of the library's scan of The Salt-Cellars (archive.org saltcellars0000chsp), its year marked.
+  // No legal claims on the picture: they live on the page. The title page of the library's scan of The Salt-Cellars (archive.org saltcellars0000chsp), its year marked.
   copyright: page(`
 <div class="two"><div><h1>Copyright</h1>
-<p class="lead">We work to make sure every book here is public domain in the United States, openly licensed or shared with its owner's permission.</p>
-<p class="lead">If you think one of them is yours, tell us. In most cases we take it down while we check.</p></div>
+<p class="lead">What the library holds, and how to tell us if you think a book here is yours.</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/salt-cellars-title-1889.jpg', 'image/jpeg')}"><i class="hl" style="left:388px;top:1290px;width:78px;height:42px"></i></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 356px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }

@@ -100,7 +100,7 @@ OG_ALT = {
     "accuracy": "Accuracy: every quotation comes with a link to its source. A scanned page with the quoted words marked.",
     "privacy": "What happens to your question: who sees it and what each one keeps, on the privacy page.",
     "terms": "Terms of use: the rules for using the library's website, AI connector and book files.",
-    "copyright": "Copyright: every book here is public domain in the United States, openly licensed or shared by permission. The 1889 title page of The Salt-Cellars.",
+    "copyright": "Copyright: what the library holds, and how to tell us if you think a book here is yours. The 1889 title page of The Salt-Cellars.",
     "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages.",
     "support": "Supporting the library: free, with no ads. What gifts pay for.",
 }
