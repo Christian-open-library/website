@@ -38,6 +38,18 @@ function work(author, title, year) {
 }
 const life = a => (catalog.authors[a] || [''])[0];
 
+// Newest corrections: each date heading on the corrections page with the bold first line of the first fix under it.
+function newest(n) {
+  const src = fs.readFileSync(path.join(DOCS, '..', 'src', 'corrections.html'), 'utf8');
+  const out = [];
+  for (const m of src.matchAll(/<h2 class="log-date">([^<]+)<\/h2>[\s\S]*?<strong>([\s\S]*?)<\/strong>/g)) {
+    out.push(`<p class="d">${m[1].trim()}</p><p class="e">${m[2].trim()}</p>`);
+    if (out.length === n) break;
+  }
+  if (out.length < n) throw new Error('could not read the corrections page');
+  return out.join('\n');
+}
+
 const CARDS = {
   // The home page's look with the check-ai page's own example: the snail line, checked, beside its printed page.
   'check-ai': page(`
@@ -110,7 +122,7 @@ ${[['Augustine', ['Confessions of Saint Augustine']], ['Richard Baxter', ['A Cal
 .t { margin: 0; padding: 3px 0 3px 18px; font-size: 22px; display: flex; justify-content: space-between; gap: 20px; }
 .t span { font: 17px Geist, sans-serif; color: #666; }`),
 
-  // The top of a real book file from the books repo, as it opens in a text editor.
+  // The first lines of a real book file from the books repo (StandardEbooks/G. K. Chesterton - Orthodoxy.md); only the long source address is cut.
   download: page(`
 <div class="two"><div><h1>Download the books</h1>
 <p class="lead">One book or the whole library, as plain text files. They open in any text editor and in Obsidian.</p></div>
@@ -119,17 +131,16 @@ type: book
 title: "Orthodoxy"
 author: g-k-chesterton
 date: 1908
-source: https://standardebooks.org/ebooks/
-        g-k-chesterton/orthodoxy
+source: https://standardebooks.org/ebooks/g-k-…
+collection: standard-ebooks
 license: public-domain
+tags: [public-domain-book]
+review: true
 ---
 
 <b># Orthodoxy</b>
 
-<i>*by G. K. Chesterton*</i>
-
-The only possible excuse for this book is
-that it is an answer to a challenge.</pre></div></div>`, `
+<i>*by G. K. Chesterton*</i></pre></div></div>`, `
 .two { grid-template-columns: 420px 1fr; }
 .ed { margin-top: 26px; border: 1.5px solid #d4d4d4; border-radius: 14px; overflow: hidden; height: 600px; }
 .name { margin: 0; padding: 12px 20px; background: #f4f4f1; border-bottom: 1.5px solid #e2e2dc; font-size: 19px; font-weight: 600; color: #333; }
@@ -162,27 +173,27 @@ th + th, td + td { text-align: right; width: 76px; }
 <h1>What happens to your question</h1>
 <table><tr><th>Who</th><th>Sees</th><th>Keeps</th></tr>
 <tr><td>Your AI app</td><td>The whole conversation.</td><td>Whatever its own privacy terms say.</td></tr>
+<tr><td>Cloudflare</td><td>The requests your AI app sends to the connector, in transit.</td><td>Its own traffic records.</td></tr>
+<tr><td>WorkOS (sign-in)</td><td>Your email address and when you signed in.</td><td>Your sign-in account.</td></tr>
 <tr><td>The connector</td><td>The search your AI app sends.</td><td>No search text.</td></tr>
-<tr><td>Voyage AI (search)</td><td>The search words and the passages.</td><td>Nothing.</td></tr>
-<tr><td>WorkOS (sign-in)</td><td>Your email address and when you signed in.</td><td>Your sign-in account.</td></tr></table>`, `
-table { margin-top: 30px; border-collapse: collapse; width: 100%; font-size: 24px; }
-th { text-align: left; font-weight: 500; color: #666; font-size: 19px; padding: 10px 0; border-bottom: 1.5px solid #1a1a1a; }
-td { padding: 15px 24px 15px 0; border-bottom: 1px solid #e2e2dc; vertical-align: top; }
+<tr><td>Voyage AI (search)</td><td>The search words and the library passages.</td><td>Nothing.</td></tr></table>`, `
+table { margin-top: 24px; border-collapse: collapse; width: 100%; font-size: 22px; }
+th { text-align: left; font-weight: 500; color: #666; font-size: 18px; padding: 8px 0; border-bottom: 1.5px solid #1a1a1a; }
+td { padding: 10px 24px 10px 0; border-bottom: 1px solid #e2e2dc; vertical-align: top; line-height: 1.3; }
 td:first-child { font-weight: 650; width: 250px; }
 td:last-child { width: 340px; }`),
 
+  // Whole lines from the terms page, not shortened: these are the rules.
   terms: page(`
 <h1>Terms of use</h1>
 <div class="cols"><div><h2>You may</h2><ul>
-<li>Read, search and quote the library for your own study, teaching, preaching and writing.</li>
-<li>Link to any page of this website.</li>
-<li>Use the AI connector in your own AI app, under its rules.</li></ul></div>
-<div><h2>You may not</h2><ul>
-<li>Copy the library in bulk, by script, bot or hand.</li>
-<li>Use the library's texts to train an AI.</li>
-<li>Put the search box or the connector behind another app.</li></ul></div></div>`, `
+<li>Read, search and quote the library for your own study, teaching, preaching and writing. Give the source when you quote.</li>
+<li>Link to any page of this website.</li></ul></div>
+<div><h2>You may not, unless a book's own license allows it</h2><ul>
+<li>Copy the library in bulk from the website, the search box or the connector, by script, bot or hand.</li>
+<li>Use the library's texts, search results, lists or page matches to train an AI or to build a dataset.</li></ul></div></div>`, `
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 30px; }
-h2 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.02em; }
+h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.02em; min-height: 64px; display: flex; align-items: flex-end; }
 ul { margin: 0; padding: 0; list-style: none; }
 li { font-size: 23px; line-height: 1.38; padding: 12px 0; border-top: 1px solid #e2e2dc; color: #333; }`),
 
@@ -197,18 +208,14 @@ li { font-size: 23px; line-height: 1.38; padding: 12px 0; border-top: 1px solid 
 .tp .pg { position: absolute; width: 900px; left: 0; top: 0; transform: scale(.395); transform-origin: 0 0; }
 .tp img { display: block; width: 900px; }`),
 
-  // Three entries from the log as they read on the page (the log grows; these are examples, not the latest).
+  // The four newest entries, read from the page itself. The nightly redraws this card, so it follows the log.
   corrections: page(`
 <h1>Corrections log</h1>
-<p class="lead">Errors found and fixed in the books, the connector and the library's public pages.</p>
-<div class="log">
-<p class="d">11 December 2026</p><p class="e">Scan links for books in several volumes opened the first volume.</p>
-<p class="d">10 December 2026</p><p class="e">Cite’s BibTeX could stop a LaTeX document from building.</p>
-<p class="d">9 December 2026</p><p class="e">Some microfilm scans linked to an earlier page.</p>
-<p class="d">8 December 2026</p><p class="e">Scan page links opened a page or more late.</p></div>`, `
+<p class="lead">Errors found and fixed in the books, the connector and the library's public pages, newest first.</p>
+<div class="log">${newest(4)}</div>`, `
 .log { margin-top: 30px; display: grid; grid-template-columns: 220px 1fr; row-gap: 0; }
-.log p { margin: 0; padding: 15px 0; border-top: 1px solid #e2e2dc; font-size: 25px; }
-.d { color: #666; font-size: 20px !important; padding-top: 16px !important; }
+.log p { margin: 0; padding: 15px 0; border-top: 1px solid #e2e2dc; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d { color: #666; font-size: 20px !important; padding-top: 18px !important; }
 .e { font-weight: 600; }`),
 
   support: page(`
