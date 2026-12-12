@@ -97,12 +97,12 @@ OG_ALT = {
     "download": "Download the books: the top of a book file, G. K. Chesterton's Orthodoxy, as plain text with its source and license.",
     "organizations": "Your official source in every AI app: a page of the 1925 Book of Church Order with a quotation from it marked.",
     "check-ai": "How do you know your AI is right? A Spurgeon line found word for word, beside page 89 of The Salt-Cellars with the words marked.",
-    "accuracy": "Accuracy: the library's test of 75 questions, by kind of question, and how often it found the right book.",
+    "accuracy": "Accuracy: every quotation comes with a link to its source. A scanned page with the quoted words marked.",
     "privacy": "What happens to your question: who sees what and what each keeps, from your AI app to the library's connector.",
-    "terms": "Terms of use: what you may and may not do with the library.",
+    "terms": "Terms of use: the rules for using the library's website, AI connector and book files.",
     "copyright": "Copyright: every book here is public domain in the United States, openly licensed or shared by permission. The 1889 title page of The Salt-Cellars.",
-    "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages, with dates.",
-    "support": "Supporting the library: free, with no ads. What gifts pay for.",
+    "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages.",
+    "support": "Supporting the library: free, with no ads. What gifts pay for, and how to give through Buy Me a Coffee or with Bitcoin.",
 }
 
 # Long pages with a list of their sections down the side (on a phone, a bar that opens the list).

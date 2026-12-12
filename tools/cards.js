@@ -38,17 +38,6 @@ function work(author, title, year) {
 }
 const life = a => (catalog.authors[a] || [''])[0];
 
-// Newest corrections: each date heading on the corrections page with the bold first line of the first fix under it.
-function newest(n) {
-  const src = fs.readFileSync(path.join(DOCS, '..', 'src', 'corrections.html'), 'utf8');
-  const out = [];
-  for (const m of src.matchAll(/<h2 class="log-date">([^<]+)<\/h2>[\s\S]*?<strong>([\s\S]*?)<\/strong>/g)) {
-    out.push(`<p class="d">${m[1].trim()}</p><p class="e">${m[2].trim()}</p>`);
-    if (out.length === n) break;
-  }
-  if (out.length < n) throw new Error('could not read the corrections page');
-  return out.join('\n');
-}
 
 const CARDS = {
   // The home page's look with the check-ai page's own example: the snail line, checked, beside its printed page.
@@ -147,26 +136,15 @@ review: true
 pre { margin: 0; padding: 18px 22px; font: 19px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; color: #333; }
 pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
 
-  // The accuracy page's own test table.
+  // No test figures on the picture: the page has them. A quotation marked on its printed page (the home page's Spurgeon example).
   accuracy: page(`
 <div class="two"><div><h1>Accuracy</h1>
 <p class="lead">Every quotation comes with a link to its source. Check it before you use it.</p></div>
-<table><caption>Did the library find the right book?</caption>
-<tr><th>Kind of question</th><th>Asked</th><th>Found</th></tr>
-<tr><td>A remembered quotation</td><td>19</td><td>19</td></tr>
-<tr><td>A paraphrase from memory</td><td>16</td><td>14</td></tr>
-<tr><td>A doctrine question</td><td>13</td><td>11</td></tr>
-<tr><td>A question in old spelling</td><td>8</td><td>8</td></tr>
-<tr><td>A search narrowed by author, year or collection</td><td>13</td><td>12</td></tr>
-<tr><td>An exact phrase</td><td>6</td><td>6</td></tr>
-<tr class="all"><td>All</td><td>75</td><td>70</td></tr></table></div>`, `
-.two { grid-template-columns: 380px 1fr; }
-table { margin-top: 30px; border-collapse: collapse; width: 100%; font-size: 21px; }
-caption { text-align: left; font-size: 24px; font-weight: 650; padding-bottom: 12px; }
-th { text-align: left; font-weight: 500; color: #666; font-size: 18px; padding: 8px 0; border-bottom: 1.5px solid #1a1a1a; }
-td { padding: 9px 0; border-bottom: 1px solid #e2e2dc; }
-th + th, td + td { text-align: right; width: 76px; }
-.all td { font-weight: 650; border-bottom: 0; }`),
+<div class="tp"><div class="pg"><img src="${data('img/mtp53-p490-page.jpg', 'image/jpeg')}"><i class="hl" style="left:333px;top:1516px;width:734px;height:32px"></i><i class="hl" style="left:145px;top:1549px;width:352px;height:30px"></i></div></div></div>`, `
+.two { grid-template-columns: 640px 1fr; }
+.tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
+.tp .pg { position: absolute; left: 0; top: -37px; transform: scale(.345); transform-origin: 0 0; }
+.tp img { display: block; }`),
 
   // The privacy page's "Who sees what" table, cut to its first sentences.
   privacy: page(`
@@ -183,19 +161,15 @@ td { padding: 10px 24px 10px 0; border-bottom: 1px solid #e2e2dc; vertical-align
 td:first-child { font-weight: 650; width: 250px; }
 td:last-child { width: 340px; }`),
 
-  // Whole lines from the terms page, not shortened: these are the rules.
+  // No rules on the picture: they live on the page. A plain page of the 1925 Book of Church Order beside the heading.
   terms: page(`
-<h1>Terms of use</h1>
-<div class="cols"><div><h2>You may</h2><ul>
-<li>Read, search and quote the library for your own study, teaching, preaching and writing. Give the source when you quote.</li>
-<li>Link to any page of this website.</li></ul></div>
-<div><h2>You may not, unless a book's own license allows it</h2><ul>
-<li>Copy the library in bulk from the website, the search box or the connector, by script, bot or hand.</li>
-<li>Use the library's texts, search results, lists or page matches to train an AI or to build a dataset.</li></ul></div></div>`, `
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 30px; }
-h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.02em; min-height: 64px; display: flex; align-items: flex-end; }
-ul { margin: 0; padding: 0; list-style: none; }
-li { font-size: 23px; line-height: 1.38; padding: 12px 0; border-top: 1px solid #e2e2dc; color: #333; }`),
+<div class="two"><div><h1>Terms of use</h1>
+<p class="lead">The rules for using the library's website, AI connector and book files.</p></div>
+<div class="tp"><div class="pg"><img src="${data('img/org-scan-pcus-1925-p19.jpg', 'image/jpeg')}"></div></div></div>`, `
+.two { grid-template-columns: 640px 1fr; }
+.tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
+.tp .pg { position: absolute; left: 0; top: 0px; transform: scale(.5); transform-origin: 0 0; }
+.tp img { display: block; }`),
 
   // The title page of the library's scan of The Salt-Cellars (archive.org saltcellars0000chsp), its year marked.
   copyright: page(`
@@ -208,15 +182,16 @@ li { font-size: 23px; line-height: 1.38; padding: 12px 0; border-top: 1px solid 
 .tp .pg { position: absolute; width: 900px; left: 0; top: 0; transform: scale(.395); transform-origin: 0 0; }
 .tp img { display: block; width: 900px; }`),
 
-  // The four newest entries, read from the page itself. The nightly redraws this card, so it follows the log.
+  // No entries on the picture: they live on the page. A plain scanned page beside the heading.
   corrections: page(`
-<h1>Corrections log</h1>
-<p class="lead">Errors found and fixed in the books, the connector and the library's public pages, newest first.</p>
-<div class="log">${newest(4)}</div>`, `
-.log { margin-top: 30px; display: grid; grid-template-columns: 220px 1fr; row-gap: 0; }
-.log p { margin: 0; padding: 15px 0; border-top: 1px solid #e2e2dc; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d { color: #666; font-size: 20px !important; padding-top: 18px !important; }
-.e { font-weight: 600; }`),
+<div class="two"><div><h1>Corrections log</h1>
+<p class="lead">Errors found and fixed in the books, the connector and the library's public pages.</p><p class="mail">To report one: hello@christianopenlibrary.org</p></div>
+<div class="tp"><div class="pg"><img src="${data('img/salt-cellars-p89-page.jpg', 'image/jpeg')}"></div></div></div>`, `
+.two { grid-template-columns: 640px 1fr; }
+.tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
+.tp .pg { position: absolute; left: 0; top: 0px; transform: scale(.345); transform-origin: 0 0; }
+.tp img { display: block; }
+.mail { margin: 26px 0 0; font-size: 22px; color: #444; }`),
 
   support: page(`
 <h1>Supporting the library</h1>
@@ -225,11 +200,14 @@ li { font-size: 23px; line-height: 1.38; padding: 12px 0; border-top: 1px solid 
 <li><b>The collection.</b> Finding, checking and adding books and church records.</li>
 <li><b>Search.</b> Every question and every new book is read by an AI search service.</li>
 <li><b>The server.</b> The computer that runs the library around the clock.</li></ul>
-<p class="give">Give through Buy Me a Coffee</p>`, `
-.give { position: absolute; right: 64px; bottom: 44px; margin: 0; background: #1a1a1a; color: #fff; font-size: 24px; font-weight: 600; border-radius: 12px; padding: 16px 26px; }
+<p class="give"><span class="b1">Give through Buy Me a Coffee</span><span class="b2">Or give with Bitcoin</span></p>`, `
 ul { margin: 22px 0 0; padding: 0; list-style: none; max-width: 980px; }
 li { font-size: 25px; line-height: 1.4; padding: 14px 0; border-top: 1px solid #e2e2dc; color: #444; }
-li b { color: #1a1a1a; }`),
+li b { color: #1a1a1a; }
+.give { position: absolute; right: 64px; bottom: 44px; margin: 0; display: flex; gap: 14px; }
+.give span { font-size: 24px; font-weight: 600; border-radius: 12px; padding: 16px 26px; }
+.b1 { background: #1a1a1a; color: #fff; }
+.b2 { border: 1.5px solid #1a1a1a; color: #1a1a1a; }`),
 };
 
 (async () => {
