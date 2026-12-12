@@ -92,17 +92,17 @@ LAYOUT = """<!doctype html>
 OG_HOME_ALT = ("Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside "
                "the scanned page it came from, with the words highlighted.")
 OG_ALT = {
-    "setup": "Add the library to the AI app you already use: Claude, ChatGPT, Gemini, Grok or another app, with the connector's address.",
-    "browse": "Browse the library: authors with their dates and works, such as Augustine, Richard Baxter, Thomas Brooks and John Bunyan.",
-    "download": "Download the books: the top of a book file, G. K. Chesterton's Orthodoxy, as plain text with its source and license.",
-    "organizations": "Your official source in every AI app: a page of the 1925 Book of Church Order with a quotation from it marked.",
-    "check-ai": "How do you know your AI is right? A Spurgeon line found word for word, beside page 89 of The Salt-Cellars with the words marked.",
-    "accuracy": "Accuracy: every quotation comes with a link to its source. A scanned page with the quoted words marked.",
-    "privacy": "What happens to your question: who sees it and what each one keeps, on the privacy page.",
-    "terms": "Terms of use: the rules for using the library's website, AI connector and book files.",
-    "copyright": "Copyright: what the library holds, and how to tell us if you think a book here is yours. The 1889 title page of The Salt-Cellars.",
-    "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages.",
-    "support": "Supporting the library: free, with no ads. What gifts pay for.",
+    "setup": "Add the library to the AI app you already use. Claude, ChatGPT, Gemini, Grok or another app.",
+    "browse": "Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.",
+    "download": "Download the books. The top of a book file as plain text.",
+    "organizations": "Your official source in every AI app. A page of the 1925 Book of Church Order with a quotation marked.",
+    "check-ai": "How do you know your AI is right? A Spurgeon line found word for word beside the printed page.",
+    "accuracy": "Accuracy. A scanned page with the quoted words marked.",
+    "privacy": "What happens to your question. A plain scanned page.",
+    "terms": "Terms of use. A plain scanned page.",
+    "copyright": "Copyright. The 1889 title page of The Salt-Cellars.",
+    "corrections": "Corrections log. A plain scanned page.",
+    "support": "Supporting the library. What gifts pay for.",
 }
 
 # Long pages with a list of their sections down the side (on a phone, a bar that opens the list).

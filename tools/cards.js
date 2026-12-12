@@ -96,7 +96,7 @@ h1 { max-width: 1000px; }
 
   browse: page(`
 <div class="two"><div><h1>Browse the library</h1>
-<p class="lead">Every work, by author and title. Filter by tradition, century or subject.</p></div>
+<p class="lead">Every work by author and title. Filter by tradition, century or subject.</p></div>
 <div class="list"><p class="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>Authors, titles or a topic</p>
 ${[['Augustine', ['Confessions of Saint Augustine']], ['Richard Baxter', ['A Call to the Unconverted', 'A Christian Directory']],
    ['Thomas Brooks', ["Precious Remedies Against Satan's Devices"]], ['John Bunyan', ['Grace Abounding|1666', "The Pilgrim's Progress"]]].map(([a, ts]) =>
@@ -114,7 +114,7 @@ ${[['Augustine', ['Confessions of Saint Augustine']], ['Richard Baxter', ['A Cal
   // The first lines of a real book file from the books repo (StandardEbooks/G. K. Chesterton - Orthodoxy.md); only the long source address is cut.
   download: page(`
 <div class="two"><div><h1>Download the books</h1>
-<p class="lead">One book or the whole library, as plain text files. They open in any text editor and in Obsidian.</p></div>
+<p class="lead">Get one book or the whole library as plain text files. They open in any text editor.</p></div>
 <div class="ed"><p class="name">G. K. Chesterton - Orthodoxy.md</p><pre>---
 type: book
 title: "Orthodoxy"
@@ -149,7 +149,7 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // No details on the picture: they live on the page. The first page of The Salt-Cellars' preface beside the heading.
   privacy: page(`
 <div class="two"><div><h1>What happens to your question</h1>
-<p class="lead">Who sees your question when you use the library, and what each one keeps.</p></div>
+<p class="lead">Who sees your question and what each one keeps.</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/salt-cellars-preface-v.jpg', 'image/jpeg')}"></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
@@ -159,7 +159,7 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // No rules on the picture: they live on the page. A plain page of the 1925 Book of Church Order beside the heading.
   terms: page(`
 <div class="two"><div><h1>Terms of use</h1>
-<p class="lead">The rules for using the library's website, AI connector and book files.</p></div>
+<p class="lead">The rules for using the library.</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/org-scan-pcus-1925-p19.jpg', 'image/jpeg')}"></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
@@ -169,7 +169,7 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // No legal claims on the picture: they live on the page. The title page of the library's scan of The Salt-Cellars (archive.org saltcellars0000chsp), its year marked.
   copyright: page(`
 <div class="two"><div><h1>Copyright</h1>
-<p class="lead">What the library holds, and how to tell us if you think a book here is yours.</p></div>
+<p class="lead">Think a book here is yours? Tell us.</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/salt-cellars-title-1889.jpg', 'image/jpeg')}"><i class="hl" style="left:388px;top:1290px;width:78px;height:42px"></i></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 356px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
@@ -179,7 +179,7 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // No entries on the picture: they live on the page. A plain scanned page beside the heading.
   corrections: page(`
 <div class="two"><div><h1>Corrections log</h1>
-<p class="lead">Errors found and fixed in the books, the connector and the library's public pages.</p><p class="mail">To report one: hello@christianopenlibrary.org</p></div>
+<p class="lead">Errors we found and fixed.</p><p class="mail">To report one: hello@christianopenlibrary.org</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/salt-cellars-p89-page.jpg', 'image/jpeg')}"></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
@@ -190,7 +190,7 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // How to give isn't on the picture: the ways to give may change.
   support: page(`
 <h1>Supporting the library</h1>
-<p class="lead">Free, with no ads. Gifts pay for:</p>
+<p class="lead">No ads. Gifts pay for:</p>
 <ul>
 <li><b>The collection.</b> Finding, checking and adding books and church records.</li>
 <li><b>Search.</b> Every question and every new book is read by an AI search service.</li>
