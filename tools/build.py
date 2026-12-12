@@ -34,11 +34,13 @@ LAYOUT = """<!doctype html>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://christianopenlibrary.org/img/og.png?v={og_v}">
+<meta property="og:image" content="https://christianopenlibrary.org/img/{og}?v={og_v}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
+<meta property="og:image:alt" content="{og_alt}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://christianopenlibrary.org/img/{og}?v={og_v}">
+<meta name="twitter:image:alt" content="{og_alt}">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v={css_v}">
 </head>
@@ -83,6 +85,25 @@ LAYOUT = """<!doctype html>
 </body>
 </html>
 """
+
+# Link-preview pictures (shown when a page is linked on X, Facebook or in a message). The home page's og.png is drawn by
+# tools/icons.js and redrawn each night with the work count; each other page here has its own og-<page>.png from
+# tools/cards.js. Pages not listed (404, page) use og.png.
+OG_HOME_ALT = ("Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside "
+               "the scanned page it came from, with the words highlighted.")
+OG_ALT = {
+    "setup": "Add the library to the AI app you already use: Claude, ChatGPT, Gemini, Grok or another app, with the connector's address.",
+    "browse": "Browse the library: authors with their dates and works, such as Augustine, Richard Baxter, Thomas Brooks and John Bunyan.",
+    "download": "Download the books: the top of a book file, G. K. Chesterton's Orthodoxy, as plain text with its source and license.",
+    "organizations": "Your official source in every AI app: a page of the 1925 Book of Church Order with a quotation from it marked.",
+    "check-ai": "How do you know your AI is right? A Spurgeon line found word for word, beside page 89 of The Salt-Cellars with the words marked.",
+    "accuracy": "Accuracy: the library's test of 75 questions, by kind of question, and how often it found the right book.",
+    "privacy": "What happens to your question: who sees what and what each keeps, from your AI app to the library's connector.",
+    "terms": "Terms of use: what you may and may not do with the library.",
+    "copyright": "Copyright: every book here is public domain in the United States, openly licensed or shared by permission. The 1889 title page of The Salt-Cellars.",
+    "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages, with dates.",
+    "support": "Supporting the library: free, with no ads. What gifts pay for.",
+}
 
 # Long pages with a list of their sections down the side (on a phone, a bar that opens the list).
 SIDE = ("accuracy",)
@@ -163,7 +184,10 @@ def build():
         if name in ("404", "page"):
             # page.html shows nothing of its own without a page link: not for search engines.
             head_extra = '<meta name="robots" content="noindex">'
-        html = LAYOUT.format(title=full, desc=desc, name=name, url=url, head_extra=head_extra, og_v=asset_version("img/og.png"), nav="\n".join(items),
+        og = f"og-{name}.png" if name in OG_ALT else "og.png"
+        assert (OUT / "img" / og).exists(), f"no preview picture {og}: run tools/cards.js"
+        og_alt = OG_ALT.get(name, OG_HOME_ALT)
+        html = LAYOUT.format(title=full, desc=desc, name=name, url=url, head_extra=head_extra, og=og, og_alt=og_alt, og_v=asset_version("img/" + og), nav="\n".join(items),
                              footnav="\n".join(foot), main=main,
                              css_v=asset_version("style.css"), js_v=asset_version("site.js"), lk_v=asset_version("lookup.js")).replace('src="browse.js"', 'src="browse.js?v=' + asset_version("browse.js") + '"')
         if name == "404":
