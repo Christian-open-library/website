@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Keep the library's public counts in step with the books repo (Matt, 2026-12-12: "Keep all this updated in the
+future as the library grows").
+
+Run:  python3 -I tools/update_counts.py   (tools/nightly.sh runs it after update_catalog.py)
+
+Reads the books repo's main branch from the local clone ($COL_BOOKS, default ~/library-work/books; only fetched,
+never checked out, so the shared clone stays as it is) and rewrites:
+- src/index.html: the works count in the page description and the facts row.
+- src/download.html: works, files, ZIP size and unzipped size. The ZIP size is an estimate: a fixed sample of 600
+  files is compressed the way a ZIP does (deflate, level 6) and the ratio applied to the whole.
+- the .github repo ($COL_FRONT_DOOR, default ~/library-work/front-door): catalog.csv copied from the books repo, and
+  the works count on the profile page. Committed and pushed there when it changed.
+Works come from docs/catalog.json (the Browse list update_catalog.py just made from the same books repo).
+Prints what changed. Changes nothing if the books repo can't be read.
+"""
+import json, os, pathlib, re, subprocess, sys, zlib
+
+SITE = pathlib.Path(__file__).resolve().parent.parent
+BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
+FRONT = pathlib.Path(os.environ.get("COL_FRONT_DOOR", pathlib.Path.home() / "library-work/front-door"))
+SAMPLE = 600
+
+
+def git(repo, *args, text=True):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True, text=text).stdout
+
+
+def books_numbers():
+    git(BOOKS, "fetch", "-q", "origin", "main")
+    rows = git(BOOKS, "ls-tree", "-r", "-l", "-z", "origin/main").split("\0")
+    blobs = []
+    for r in filter(None, rows):
+        meta, _path = r.split("\t", 1)
+        _mode, kind, sha, size = meta.split()
+        if kind == "blob":
+            blobs.append((sha, int(size)))
+    total = sum(s for _, s in blobs)
+    step = max(1, len(blobs) // SAMPLE)
+    raw = packed = 0
+    for sha, _ in blobs[::step][:SAMPLE]:
+        data = git(BOOKS, "cat-file", "blob", sha, text=False)
+        raw += len(data)
+        packed += len(zlib.compress(data, 6))
+    return len(blobs), total, total * packed / raw
+
+
+def gb(n):
+    return n / 1e9
+
+
+def update_download(works, files, total, zipped):
+    p = SITE / "src/download.html"
+    s = p.read_text()
+    files_round = round(files, -2)
+    zip_text = f"About {gb(zipped):.0f} GB" if gb(zipped) >= 2 else f"About {gb(zipped):.1f} GB"
+    new = re.sub(r"<strong>[\d,]+ works in about [\d,]+ files\.</strong>",
+                 f"<strong>{works:,} works in about {files_round:,} files.</strong>", s)
+    new = re.sub(r"<strong>About [\d.]+ GB to download</strong> as a ZIP\. About [\d.]+ GB once unzipped\.",
+                 f"<strong>{zip_text} to download</strong> as a ZIP. About {gb(total):.1f} GB once unzipped.", new)
+    if new == s:
+        return False
+    p.write_text(new)
+    return True
+
+
+def update_home(works):
+    p = SITE / "src/index.html"
+    s = p.read_text()
+    new = re.sub(r"desc: [\d,]+ free works:", f"desc: {works:,} free works:", s, count=1)
+    new = re.sub(r"</svg>[\d,]+ works</li>", f"</svg>{works:,} works</li>", new, count=1)
+    if new == s:
+        return False
+    p.write_text(new)
+    return True
+
+
+def update_front_door(works):
+    git(FRONT, "pull", "-q", "--ff-only", "origin", "main")
+    csv = git(BOOKS, "show", "origin/main:catalog.csv")
+    (FRONT / "catalog.csv").write_text(csv)
+    readme = FRONT / "profile/README.md"
+    s = readme.read_text()
+    readme.write_text(re.sub(r"(\| \*\*The Library\*\* \| )[\d,]+( public-domain)", rf"\g<1>{works:,}\g<2>", s, count=1))
+    if not git(FRONT, "status", "--porcelain", "--", "catalog.csv", "profile/README.md").strip():
+        return False
+    git(FRONT, "add", "catalog.csv", "profile/README.md")
+    git(FRONT, "commit", "-q", "-m", f"Refresh the public catalog: {works:,} works (nightly)")
+    git(FRONT, "push", "-q", "origin", "HEAD:main")
+    return True
+
+
+def main():
+    works = len(json.loads((SITE / "docs/catalog.json").read_text())["works"])
+    try:
+        files, total, zipped = books_numbers()
+    except Exception as e:
+        print(f"counts: books repo not read ({e}); nothing changed")
+        return 0
+    print(f"counts: {works:,} works, {files:,} files, {gb(total):.2f} GB, ZIP about {gb(zipped):.2f} GB")
+    if update_download(works, files, total, zipped):
+        print("counts: download page updated")
+    if update_home(works):
+        print("counts: home page updated")
+    if os.environ.get("COL_NO_FRONT_DOOR") != "1":
+        if git(FRONT, "status", "--porcelain").strip():
+            print(f"counts: {FRONT} has uncommitted changes; GitHub page and catalog skipped")
+        elif update_front_door(works):
+            print("counts: GitHub catalog and profile updated")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
