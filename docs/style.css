@@ -602,9 +602,14 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 
 .give { display: grid; grid-template-columns: 1fr minmax(0, 22rem); gap: 1.5rem; align-items: start; margin: .4rem 0 1rem; }
 .give .actions { margin: .2rem 0 .7rem; }
-/* Give page: the two ways to give as equal buttons. */
-.page-support .actions .btn { flex: 0 0 12rem; }
-@media (max-width: 520px) { .page-support .actions .btn { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; } }
+/* Give page: three equal buttons, each with the logo and name of the service it opens (Buy Me a Coffee x2, GitHub Sponsors). Logos unaltered: BMC cup on its own yellow, GitHub mark in plain black or white. */
+.page-support .actions .btn-give { flex: 1 1 0; justify-content: flex-start; gap: .7rem; min-height: 56px; padding: .5rem .9rem; text-align: left; line-height: 1.15; }
+.btn-give .give-t small { display: block; margin-top: .2rem; font-size: .8rem; font-weight: 500; opacity: .78; }
+.give-ic { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; }
+.give-ic svg { width: 1.35rem; height: 1.35rem; }
+.give-ic.bmc { background: #FFDD00; }
+.give-ic.bmc svg { width: .95rem; height: 1.36rem; }
+@media (max-width: 640px) { .page-support .actions { flex-direction: column; } .page-support .actions .btn-give { flex: none; width: 100%; } }
 .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1.5rem; margin: .3rem 0 .2rem; }
 .more li { margin: 0; padding: .7rem 0 .8rem; border-top: 1px solid var(--line-2); }
 .more a { display: block; font-weight: 650; text-decoration: none; }
