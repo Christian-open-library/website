@@ -193,21 +193,17 @@ td:last-child { width: 340px; }`),
 .tp img { display: block; }
 .mail { margin: 26px 0 0; font-size: 22px; color: #444; }`),
 
+  // How to give isn't on the picture: the ways to give may change.
   support: page(`
 <h1>Supporting the library</h1>
 <p class="lead">Free, with no ads. Gifts pay for:</p>
 <ul>
 <li><b>The collection.</b> Finding, checking and adding books and church records.</li>
 <li><b>Search.</b> Every question and every new book is read by an AI search service.</li>
-<li><b>The server.</b> The computer that runs the library around the clock.</li></ul>
-<p class="give"><span class="b1">Give through Buy Me a Coffee</span><span class="b2">Or give with Bitcoin</span></p>`, `
+<li><b>The server.</b> The computer that runs the library around the clock.</li></ul>`, `
 ul { margin: 22px 0 0; padding: 0; list-style: none; max-width: 980px; }
 li { font-size: 25px; line-height: 1.4; padding: 14px 0; border-top: 1px solid #e2e2dc; color: #444; }
-li b { color: #1a1a1a; }
-.give { position: absolute; right: 64px; bottom: 44px; margin: 0; display: flex; gap: 14px; }
-.give span { font-size: 24px; font-weight: 600; border-radius: 12px; padding: 16px 26px; }
-.b1 { background: #1a1a1a; color: #fff; }
-.b2 { border: 1.5px solid #1a1a1a; color: #1a1a1a; }`),
+li b { color: #1a1a1a; }`),
 };
 
 (async () => {

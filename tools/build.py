@@ -102,7 +102,7 @@ OG_ALT = {
     "terms": "Terms of use: the rules for using the library's website, AI connector and book files.",
     "copyright": "Copyright: every book here is public domain in the United States, openly licensed or shared by permission. The 1889 title page of The Salt-Cellars.",
     "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages.",
-    "support": "Supporting the library: free, with no ads. What gifts pay for, and how to give through Buy Me a Coffee or with Bitcoin.",
+    "support": "Supporting the library: free, with no ads. What gifts pay for.",
 }
 
 # Long pages with a list of their sections down the side (on a phone, a bar that opens the list).
