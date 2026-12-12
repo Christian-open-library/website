@@ -146,20 +146,15 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
 .tp .pg { position: absolute; left: 0; top: -37px; transform: scale(.345); transform-origin: 0 0; }
 .tp img { display: block; }`),
 
-  // The privacy page's "Who sees what" table, cut to its first sentences.
+  // No details on the picture: they live on the page. The first page of The Salt-Cellars' preface beside the heading.
   privacy: page(`
-<h1>What happens to your question</h1>
-<table><tr><th>Who</th><th>Sees</th><th>Keeps</th></tr>
-<tr><td>Your AI app</td><td>The whole conversation.</td><td>Whatever its own privacy terms say.</td></tr>
-<tr><td>Cloudflare</td><td>The requests your AI app sends to the connector, in transit.</td><td>Its own traffic records.</td></tr>
-<tr><td>WorkOS (sign-in)</td><td>Your email address and when you signed in.</td><td>Your sign-in account.</td></tr>
-<tr><td>The connector</td><td>The search your AI app sends.</td><td>No search text.</td></tr>
-<tr><td>Voyage AI (search)</td><td>The search words and the library passages.</td><td>Nothing.</td></tr></table>`, `
-table { margin-top: 24px; border-collapse: collapse; width: 100%; font-size: 22px; }
-th { text-align: left; font-weight: 500; color: #666; font-size: 18px; padding: 8px 0; border-bottom: 1.5px solid #1a1a1a; }
-td { padding: 10px 24px 10px 0; border-bottom: 1px solid #e2e2dc; vertical-align: top; line-height: 1.3; }
-td:first-child { font-weight: 650; width: 250px; }
-td:last-child { width: 340px; }`),
+<div class="two"><div><h1>What happens to your question</h1>
+<p class="lead">Who sees your question when you use the library, and what each one keeps.</p></div>
+<div class="tp"><div class="pg"><img src="${data('img/salt-cellars-preface-v.jpg', 'image/jpeg')}"></div></div></div>`, `
+.two { grid-template-columns: 640px 1fr; }
+.tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
+.tp .pg { position: absolute; left: 0; top: 0; transform: scale(.4222); transform-origin: 0 0; }
+.tp img { display: block; }`),
 
   // No rules on the picture: they live on the page. A plain page of the 1925 Book of Church Order beside the heading.
   terms: page(`

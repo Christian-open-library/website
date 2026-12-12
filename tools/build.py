@@ -98,7 +98,7 @@ OG_ALT = {
     "organizations": "Your official source in every AI app: a page of the 1925 Book of Church Order with a quotation from it marked.",
     "check-ai": "How do you know your AI is right? A Spurgeon line found word for word, beside page 89 of The Salt-Cellars with the words marked.",
     "accuracy": "Accuracy: every quotation comes with a link to its source. A scanned page with the quoted words marked.",
-    "privacy": "What happens to your question: who sees what and what each keeps, from your AI app to the library's connector.",
+    "privacy": "What happens to your question: who sees it and what each one keeps, on the privacy page.",
     "terms": "Terms of use: the rules for using the library's website, AI connector and book files.",
     "copyright": "Copyright: every book here is public domain in the United States, openly licensed or shared by permission. The 1889 title page of The Salt-Cellars.",
     "corrections": "Corrections log: errors found and fixed in the books, the connector and the library's public pages.",
