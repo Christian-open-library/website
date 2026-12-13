@@ -4,7 +4,7 @@
 
 The library holds the Church Fathers, the Reformers and Puritans in their original editions, Spurgeon, Edwards, Owen and Baxter, the historic creeds and confessions, verse-by-verse commentaries (Calvin, Matthew Henry, Gill, Poole, Keil and Delitzsch), sermons, the Princeton Review, Greek and Hebrew lexicons, Bible translations and Bible dictionaries. Church records include constitutions, books of order and discipline, digests and minutes of more than 80 denominations up to 1930. Every work is public domain or openly licensed, apart from church documents shared by their owners' permission. There is no AI-written or AI-translated text.
 
-Each quotation from the connector comes with its author, title, year and page, and a link to the scan or source it was copied from.
+Each quotation from the connector comes with its author and title, the year and page where the source gives them, and a link to the scan or source it was copied from.
 
 MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an email code, Google or GitHub)
 
