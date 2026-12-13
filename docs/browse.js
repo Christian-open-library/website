@@ -687,6 +687,11 @@
         return ((ya - yb) * dir) || (a - b);
       });
     }
+    // Names and titles that don't start with a letter go last, in the "Other" group after Z.
+    if (mode === 'author' || mode === 'title') {
+      var rest = copy.filter(function (u) { return letterOf(u) !== '#'; });
+      copy = rest.concat(copy.filter(function (u) { return letterOf(u) === '#'; }));
+    }
     return copy;
   }
   function textMatches(ws) {
