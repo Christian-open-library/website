@@ -81,7 +81,9 @@ def update_front_door(works):
     (FRONT / "catalog.csv").write_text(csv)
     readme = FRONT / "profile/README.md"
     s = readme.read_text()
-    readme.write_text(re.sub(r"(\| \*\*The Library\*\* \| )[\d,]+( public-domain)", rf"\g<1>{works:,}\g<2>", s, count=1))
+    s = re.sub(r"(\| \*\*The Library\*\* \| )[\d,]+( public-domain)", rf"\g<1>{works:,}\g<2>", s, count=1)
+    s = re.sub(r"(An independent library of )[\d,]+( works)", rf"\g<1>{works:,}\g<2>", s, count=1)
+    readme.write_text(s)
     if not git(FRONT, "status", "--porcelain", "--", "catalog.csv", "profile/README.md").strip():
         return False
     git(FRONT, "add", "catalog.csv", "profile/README.md")
