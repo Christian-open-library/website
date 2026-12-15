@@ -4,8 +4,8 @@
 Run:  python3 tools/update_catalog.py   (tools/nightly.sh runs it and publishes any change)
 
 The books repo rebuilds catalog_full.csv after every merge; it carries each work's source page
-and license, which the Browse page links to. That repo is private, so it is read with the GitHub
-CLI. If that fails, the public catalog.csv in the .github repo is used (no source links then).
+and license, which the Browse page links to. That repo is private, so it is read from the local
+clone ($COL_BOOKS). If that fails, the public catalog.csv in the .github repo is used (no source links then).
 Rows keep the catalog's order (by author's last name).
 
 Also written:
@@ -22,17 +22,20 @@ Also written:
 """
 import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
 
-FULL = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
-        "repos/Christian-open-library/books/contents/catalog_full.csv"]
+# The books repo is read from the local clone's origin/main ($COL_BOOKS, default ~/library-work/books), fetched first.
+BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
+def books_file(name):
+    return ["git", "-C", str(BOOKS), "show", f"origin/main:{name}"]
+FULL = books_file("catalog_full.csv")
 PUBLIC = "https://raw.githubusercontent.com/Christian-open-library/.github/main/catalog.csv"
-AUTHORS = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
-           "repos/Christian-open-library/books/contents/authors.csv"]
+AUTHORS = books_file("authors.csv")
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "catalog.json"
 TITLES = OUT.with_name("titles.json")
 SCANS = OUT.with_name("scans.json")
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
 def fetch():
+    subprocess.run(["git", "-C", str(BOOKS), "fetch", "-q", "origin", "main"], capture_output=True, timeout=600)
     try:
         out = subprocess.run(FULL, capture_output=True, timeout=180, check=True).stdout.decode("utf-8")
         if out.startswith("Author,Title,"):
@@ -41,8 +44,7 @@ def fetch():
         pass
     return urllib.request.urlopen(PUBLIC, timeout=60).read().decode("utf-8"), "public catalog"
 
-WORKS_TRAD = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
-              "repos/Christian-open-library/books/contents/work_traditions.csv"]
+WORKS_TRAD = books_file("work_traditions.csv")
 # Each work's tradition, as the Browse page names it. Taken from, in order: the books repo's work_traditions.csv
 # (one row per work, for "Various", "Anonymous", writers who share a name and authors with no tradition); the
 # church tradition in a church record's folder (Denominations/<tradition>/<body>/); the author's row in authors.csv.
@@ -67,8 +69,7 @@ def fetch_work_traditions():
     return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
             if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
 
-WORK_SUBJ = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
-             "repos/Christian-open-library/books/contents/work_subjects.csv"]
+WORK_SUBJ = books_file("work_subjects.csv")
 # Each work's subject, for the Browse page's Subject chips: the books repo's work_subjects.csv (one row per work).
 SUBJECTS = ["Sermons", "Theology", "Bible commentary", "Devotion and prayer", "Church history and lives",
             "Controversy and apologetics", "Christian life and society", "Hymns and poetry", "Creeds and catechisms",
