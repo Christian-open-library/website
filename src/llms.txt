@@ -16,7 +16,7 @@ In ChatGPT's plugin directory: https://chatgpt.com/plugins/plugin_asdk_app_6b04d
 
 - [Set it up](https://christianopenlibrary.org/setup.html): how to add the connector to Claude, ChatGPT, Gemini or Grok, and the rules for using it
 - [Browse](https://christianopenlibrary.org/browse.html): search the list of every work by title or author
-- [Download](https://christianopenlibrary.org/download.html): the books as plain Markdown files on GitHub
+- [What you may do with the books](https://christianopenlibrary.org/download.html): the rules for quoting and reusing the books
 - [Accuracy](https://christianopenlibrary.org/accuracy.html): how to check a quotation, and test results with the misses
 - [Is your AI right?](https://christianopenlibrary.org/check-ai.html): an AI app could not check a famous Spurgeon line; the library opens the printed page
 - [Corrections](https://christianopenlibrary.org/corrections.html): every error found and fixed

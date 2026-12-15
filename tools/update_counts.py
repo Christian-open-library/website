@@ -9,12 +9,13 @@ never checked out, so the shared clone stays as it is) and rewrites:
 - src/index.html: the works count in the page description and the facts row.
 - src/download.html: works, files, ZIP size and unzipped size. The ZIP size is an estimate: a fixed sample of 600
   files is compressed the way a ZIP does (deflate, level 6) and the ratio applied to the whole.
-- the .github repo ($COL_FRONT_DOOR, default ~/library-work/front-door): catalog.csv copied from the books repo, and
+- the .github repo ($COL_FRONT_DOOR, default ~/library-work/front-door): catalog.csv copied from the books repo
+  without its Folder column, and
   the works count on the profile page. Committed and pushed there when it changed.
 Works come from docs/catalog.json (the Browse list update_catalog.py just made from the same books repo).
 Prints what changed. Changes nothing if the books repo can't be read.
 """
-import json, os, pathlib, re, subprocess, sys, zlib
+import csv, io, json, os, pathlib, re, subprocess, sys, zlib
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
 BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
@@ -75,10 +76,20 @@ def update_home(works):
     return True
 
 
+def public_catalog(text):
+    """The catalog without its Folder column: the public list names works, not where their files sit
+    (Matt, 2026-12-14: "The quieter the better")."""
+    rows = list(csv.reader(io.StringIO(text, newline="")))
+    keep = [i for i, h in enumerate(rows[0] if rows else []) if h != "Folder"]
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows([[r[i] for i in keep if i < len(r)] for r in rows])
+    return out.getvalue()
+
+
 def update_front_door(works):
     git(FRONT, "pull", "-q", "--ff-only", "origin", "main")
-    csv = git(BOOKS, "show", "origin/main:catalog.csv")
-    (FRONT / "catalog.csv").write_text(csv)
+    text = git(BOOKS, "show", "origin/main:catalog.csv")
+    (FRONT / "catalog.csv").write_text(public_catalog(text))
     readme = FRONT / "profile/README.md"
     s = readme.read_text()
     s = re.sub(r"(\| \*\*The Library\*\* \| )[\d,]+( public-domain)", rf"\g<1>{works:,}\g<2>", s, count=1)

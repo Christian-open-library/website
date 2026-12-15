@@ -10,10 +10,10 @@ import hashlib, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "src", ROOT / "docs"
 
-NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("download", "Download"), ("organizations", "For organizations"),
+NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("download", "Using the books"), ("organizations", "For organizations"),
        ("privacy", "Privacy"), ("terms", "Terms"), ("copyright", "Copyright"), ("accuracy", "Accuracy"), ("check-ai", "Is your AI right?"), ("corrections", "Corrections"), ("support", "Give")]
 # The menu at the top shows only these; the footer lists every page.
-TOP = ("index", "setup", "browse", "download", "organizations", "support")
+TOP = ("index", "setup", "browse", "organizations", "support")
 
 LAYOUT = """<!doctype html>
 <html lang="en">
@@ -76,7 +76,7 @@ LAYOUT = """<!doctype html>
       </ul>
     </nav>
     <p>Questions, corrections or a missing book: <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a>.</p>
-    <p>On <a href="https://github.com/Christian-open-library">GitHub</a> (<a href="https://github.com/Christian-open-library/.github/issues/new?template=request-library-access.yml">ask to join</a>), on X as <a href="https://x.com/openlibraryall">@openlibraryall</a> and on <a href="https://www.facebook.com/christianopenlibrary/">Facebook</a>.</p>
+    <p>On <a href="https://github.com/Christian-open-library">GitHub</a>, on X as <a href="https://x.com/openlibraryall">@openlibraryall</a> and on <a href="https://www.facebook.com/christianopenlibrary/">Facebook</a>.</p>
     <p class="foot-small">An independent Christian library. Not a ministry of any church, presbytery or denomination. No ads, trackers or cookies.</p>
   </div>
 </footer>
@@ -94,7 +94,6 @@ OG_HOME_ALT = ("Christian Open Library. Every quotation comes with its source. A
 OG_ALT = {
     "setup": "Add the library to the AI app you already use. Claude, ChatGPT, Gemini, Grok or another app.",
     "browse": "Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.",
-    "download": "Download the books. The top of a book file as plain text.",
     "organizations": "Your official source in every AI app. A page of the 1925 Book of Church Order with a quotation marked.",
     "check-ai": "How do you know your AI is right? A Spurgeon line found word for word beside the printed page.",
     "accuracy": "Accuracy. A scanned page with the quoted words marked.",
