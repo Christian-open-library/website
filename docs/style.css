@@ -1746,3 +1746,13 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* page.html: what a page link is, behind the page itself. */
 .pg-ok .pg-bad-only, .pg-bad .pg-ok-only { display: none; }
 .pg-open { margin-top: .4rem; }
+/* Organizations: church link and app license paths */
+.page-organizations .org-paths { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; margin: .6rem 0 0; }
+.page-organizations .org-paths > div { border-top: 1px solid var(--line-2); padding-top: .2rem; }
+.page-organizations .prose .org-paths h3 { margin: .9rem 0 .5rem; font-size: 1.15rem; }
+.page-organizations .prose .org-paths p { margin: 0 0 .75rem; }
+.page-organizations .prose .org-paths p.org-ask { margin: 1rem 0 0; }
+.page-organizations .org-ask a { font-weight: 650; text-decoration: none; }
+.page-organizations .org-ask a::after { content: " \2192"; }
+.page-organizations .org-ask a:hover { text-decoration: underline; }
+@media (max-width: 48rem) { .page-organizations .org-paths { grid-template-columns: 1fr; gap: 1.6rem; } }
