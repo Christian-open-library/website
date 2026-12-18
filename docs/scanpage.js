@@ -61,6 +61,17 @@
     }
     return meta[id];
   }
+  // The name the item's files go by. Nearly always the item's own id; some items name them otherwise
+  // ("DOUAY RHEIMS BIBLE WITH HAYDOCK COMMENTARY - Reduced Size_djvu.xml"), and then the archive's search and page
+  // numbers answer only to that name. Looked up only when the id was refused.
+  function docOf(m, id) {
+    if (!m.docs) m.docs = json(m.base + 'files').then(function (d) {
+      var want = /^([^\/]+)_(?:djvu\.xml|hocr\.html|page_numbers\.json)$/;
+      for (var i = 0, fs = (d && d.result) || []; i < fs.length; i++) { var x = want.exec(fs[i].name || ''); if (x) return x[1]; }
+      return id;
+    }, function () { m.docs = null; return id; });
+    return m.docs;
+  }
   function others(m) {
     if (!m.more) m.more = Promise.all([json(m.base + 'd1').catch(none), json(m.base + 'd2').catch(none)]).then(function (d) {
       d.forEach(function (x) { if (x && x.result && m.servers.indexOf(x.result) < 0) m.servers.push(x.result); });
@@ -74,8 +85,17 @@
         var s = m.good && tried.indexOf(m.good) < 0 ? m.good : m.servers.filter(function (x) { return tried.indexOf(x) < 0; })[0];
         if (!s) throw new Error('no server answered');
         tried.push(s);
-        return json('https://' + s + '/fulltext/inside.php?item_id=' + encodeURIComponent(id) + '&doc=' + encodeURIComponent(id) +
+        var doc = m.doc || id;
+        return json('https://' + s + '/fulltext/inside.php?item_id=' + encodeURIComponent(id) + '&doc=' + encodeURIComponent(doc) +
           '&path=' + encodeURIComponent(m.dir) + '&q=' + encodeURIComponent('"' + phrase + '"')).then(function (d) {
+          // No OCR under the id: the files may go by another name. Ask again by that name, once.
+          if (d && d.error && !(d.matches && d.matches.length) && doc === id && /hOCR|Abbyy/i.test(d.error)) {
+            return docOf(m, id).then(function (name) {
+              if (name === id) throw new Error('search failed');
+              m.doc = name; tried.pop();
+              return ask();
+            });
+          }
           // An answer with an error and no matches is the archive's own search failing, not "none found".
           if (!d || (d.error && !(d.matches && d.matches.length))) throw new Error('search failed');
           m.good = s;   // this one answers: ask it first from now on
@@ -592,7 +612,10 @@
   }
   function printed(id, leaf) {
     if (!numbers[id]) numbers[id] = item(id).then(function (m) {
-      return json('https://' + (m.good || m.servers[0]) + m.dir + '/' + encodeURIComponent(id) + '_page_numbers.json');
+      var get = function (doc) { return json('https://' + (m.good || m.servers[0]) + m.dir + '/' + encodeURIComponent(doc) + '_page_numbers.json'); };
+      return get(m.doc || id).catch(function (e) {
+        return docOf(m, id).then(function (name) { if (name === (m.doc || id)) throw e; m.doc = name; return get(name); });
+      });
     }).then(function (d) {
       var at = {}, read = [];
       if (d && d.confidence >= 50) (d.pages || []).forEach(function (p, i) {
