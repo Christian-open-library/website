@@ -268,7 +268,7 @@
   function needScan() {
     if (window.ScanPage) return Promise.resolve();
     if (!scanJs) scanJs = new Promise(function (ok, no) {
-      var t = el('script'); t.src = 'scanpage.js?v=03509bfe'; t.onload = ok; t.onerror = no; document.head.appendChild(t);
+      var t = el('script'); t.src = 'scanpage.js?v=d572a96e'; t.onload = ok; t.onerror = no; document.head.appendChild(t);
     });
     return scanJs;
   }
