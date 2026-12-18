@@ -675,10 +675,13 @@
     var year = (/\d{4}/.exec(b.year) || [''])[0];
     // A title that ends with its own year ("Book of Church Order (1925)") isn't followed by the year again.
     var title = year ? String(b.title).replace(new RegExp('\\s*\\(' + year + '\\)$'), '') : String(b.title);
+    // One that names its year last in other words ("..., with Useful Notes, 1885)", "The Millennial Harbinger, 1850")
+    // keeps its title as it is, and the footnote gives no year after it, only a later printing where there is one.
+    var named = year && new RegExp('(^|[\\s,(])' + year + '\\)?\\.?$').test(title);
     var who = b.author ? b.author + ', ' : '', vol = b.vol ? ', vol. ' + b.vol : '';
-    var when = (b.year || 'n.d.') + (b.printed ? '; repr., ' + b.printed : '');
-    var note = who + title + vol + ' (' + when + ')' + (no ? ', ' + no : '') + '.';
-    var noteHtml = esc(who) + '<i>' + esc(title) + '</i>' + esc(vol) + ' (' + esc(when) + ')' + (no ? ', ' + esc(no) : '') + '.';
+    var when = named ? (b.printed ? 'repr., ' + b.printed : '') : (b.year || 'n.d.') + (b.printed ? '; repr., ' + b.printed : '');
+    var note = who + title + vol + (when ? ' (' + when + ')' : '') + (no ? ', ' + no : '') + '.';
+    var noteHtml = esc(who) + '<i>' + esc(title) + '</i>' + esc(vol) + (when ? ' (' + esc(when) + ')' : '') + (no ? ', ' + esc(no) : '') + '.';
     // The same book for a reference manager (Zotero, EndNote, Mendeley: Import from Clipboard), and a link to this
     // page in the library that opens it with the words marked. That link carries the sentence, so it runs long: it is
     // its own button, and the records carry only the scan's short link.
