@@ -27,10 +27,10 @@
     ['none', 'No year', null]
   ];
   // Each work's tradition as the catalog gives it, in rough order of history. Works with none show under no chip.
-  var TRADS = ['Church Fathers', 'Medieval', 'Roman Catholic', 'Orthodox and Eastern', 'Lutheran', 'Reformed', 'Anglican',
+  var TRADS = ['Church Fathers', 'Medieval', 'Catholic', 'Orthodox and Eastern', 'Lutheran', 'Reformed', 'Anglican',
     'Puritan', 'Presbyterian', 'Congregational', 'Baptist', 'Anabaptist', 'Moravian', 'Quaker', 'Methodist', 'Holiness',
     'Pentecostal', 'Restorationist', 'Brethren', 'Unitarian', 'Other Christian', 'Jewish', 'Philosophy and classics', 'Other'];
-  var MAIN_TRADS = ['Church Fathers', 'Roman Catholic', 'Lutheran', 'Reformed', 'Anglican', 'Puritan', 'Presbyterian', 'Baptist',
+  var MAIN_TRADS = ['Church Fathers', 'Catholic', 'Lutheran', 'Reformed', 'Anglican', 'Puritan', 'Presbyterian', 'Baptist',
     'Methodist'];
   // Each work's subject as the catalog gives it. The eight largest show; the rest wait behind "More".
   var SUBJS = ['Sermons', 'Theology', 'Bible commentary', 'Devotion and prayer', 'Church history and lives',
@@ -164,6 +164,7 @@
       var titles = u.ed.map(function (i) { return shownTitle(i) + ' ' + works[i][1]; }).join(' ');
       var died = (authorNotes[u.author] || [])[2];
       u.trad = works[u.ed[0]][7] || '';
+      if (u.trad === 'Roman Catholic') u.trad = 'Catholic'; // a catalog.json cached from before 2026-12-18
       u.subj = works[u.ed[0]][8] || '';
       u.ed.forEach(function (i) {
         var y = parseInt(works[i][2], 10);
@@ -1354,7 +1355,8 @@
     if (s && SORTS.some(function (o) { return o[0] === s; })) { sortV = s; sortChosen = true; }
     if (TYPES[p.get('type')]) typeV = p.get('type');
     if (PERIODS.some(function (o) { return o[0] === p.get('period'); })) periodV = p.get('period');
-    if (TRADS.indexOf(p.get('tradition')) >= 0) tradV = p.get('tradition');
+    var t = p.get('tradition') === 'Roman Catholic' ? 'Catholic' : p.get('tradition'); // links from before 2026-12-18
+    if (TRADS.indexOf(t) >= 0) tradV = t;
     if (SUBJS.indexOf(p.get('subject')) >= 0) subjV = p.get('subject');
   }
 

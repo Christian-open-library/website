@@ -48,8 +48,8 @@ WORKS_TRAD = books_file("work_traditions.csv")
 # Each work's tradition, as the Browse page names it. Taken from, in order: the books repo's work_traditions.csv
 # (one row per work, for "Various", "Anonymous", writers who share a name and authors with no tradition); the
 # church tradition in a church record's folder (Denominations/<tradition>/<body>/); the author's row in authors.csv.
-TRADITIONS = {"Church Father": "Church Fathers", "Medieval": "Medieval", "Roman Catholic": "Roman Catholic",
-              "Catholic": "Roman Catholic", "Eastern Orthodox": "Orthodox and Eastern", "Orthodox": "Orthodox and Eastern",
+TRADITIONS = {"Church Father": "Church Fathers", "Medieval": "Medieval", "Roman Catholic": "Catholic",
+              "Catholic": "Catholic", "Eastern Orthodox": "Orthodox and Eastern", "Orthodox": "Orthodox and Eastern",
               "Lutheran": "Lutheran", "Reformed": "Reformed", "Anglican": "Anglican", "Puritan": "Puritan",
               "Presbyterian": "Presbyterian", "Congregationalist": "Congregational", "Congregational": "Congregational",
               "Baptist": "Baptist", "Anabaptist": "Anabaptist", "Quaker": "Quaker", "Moravian": "Moravian",
