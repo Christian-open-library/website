@@ -6,7 +6,12 @@ Run:  python3 -I tools/update_counts.py   (tools/nightly.sh runs it after update
 
 Reads the books repo's main branch from the local clone ($COL_BOOKS, default ~/library-work/books; only fetched,
 never checked out, so the shared clone stays as it is) and rewrites:
-- src/index.html: the works count in the page description and the facts row.
+- src/index.html: the works count in the page description and the facts row. Since 2026-12-19 this is the
+  library's full live count (Matt, 2026-12-09: the exact live count, permission documents included): the works in
+  the connector's deployed build ($COL_CONNECTOR, default ~/library-connector, data/deployed-office.json), which is
+  the books repo plus the church documents used by permission, less any work the nightly held back. The same number
+  goes in the GitHub profile's opening line. COL_HOME_COUNT=books puts back the books repo count; it is also used
+  when the build can't be read. Browse, the Download page and the profile's "public-domain" row keep the books count.
 - src/download.html: works, files, ZIP size and unzipped size. The ZIP size is an estimate: a fixed sample of 600
   files is compressed the way a ZIP does (deflate, level 6) and the ratio applied to the whole.
 - the .github repo ($COL_FRONT_DOOR, default ~/library-work/front-door): catalog.csv copied from the books repo
@@ -20,7 +25,26 @@ import csv, io, json, os, pathlib, re, subprocess, sys, zlib
 SITE = pathlib.Path(__file__).resolve().parent.parent
 BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
 FRONT = pathlib.Path(os.environ.get("COL_FRONT_DOOR", pathlib.Path.home() / "library-work/front-door"))
+CONNECTOR = pathlib.Path(os.environ.get("COL_CONNECTOR", pathlib.Path.home() / "library-connector"))
 SAMPLE = 600
+
+
+def live_works():
+    """Works in the connector's deployed build, or None (unreadable, or COL_HOME_COUNT=books)."""
+    if os.environ.get("COL_HOME_COUNT") == "books":
+        return None
+    try:
+        import sqlite3
+        build = json.loads((CONNECTOR / "data/deployed-office.json").read_text())["build"]
+        if not re.fullmatch(r"[0-9]{8}-[0-9]{6}", str(build)):
+            return None
+        db = CONNECTOR / "data/build" / build / "library.sqlite"
+        with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as c:
+            n = c.execute("SELECT count(*) FROM works").fetchone()[0]
+        return n if n > 0 else None
+    except Exception as e:
+        print(f"counts: live build not read ({e}); home page keeps the books count")
+        return None
 
 
 def git(repo, *args, text=True):
@@ -86,14 +110,14 @@ def public_catalog(text):
     return out.getvalue()
 
 
-def update_front_door(works):
+def update_front_door(works, live):
     git(FRONT, "pull", "-q", "--ff-only", "origin", "main")
     text = git(BOOKS, "show", "origin/main:catalog.csv")
     (FRONT / "catalog.csv").write_text(public_catalog(text))
     readme = FRONT / "profile/README.md"
     s = readme.read_text()
     s = re.sub(r"(\| \*\*The Library\*\* \| )[\d,]+( public-domain)", rf"\g<1>{works:,}\g<2>", s, count=1)
-    s = re.sub(r"(An independent library of )[\d,]+( works)", rf"\g<1>{works:,}\g<2>", s, count=1)
+    s = re.sub(r"(An independent library of )[\d,]+( works)", rf"\g<1>{live:,}\g<2>", s, count=1)
     readme.write_text(s)
     if not git(FRONT, "status", "--porcelain", "--", "catalog.csv", "profile/README.md").strip():
         return False
@@ -110,15 +134,16 @@ def main():
     except Exception as e:
         print(f"counts: books repo not read ({e}); nothing changed")
         return 0
-    print(f"counts: {works:,} works, {files:,} files, {gb(total):.2f} GB, ZIP about {gb(zipped):.2f} GB")
+    live = live_works() or works
+    print(f"counts: {works:,} works, {files:,} files, {gb(total):.2f} GB, ZIP about {gb(zipped):.2f} GB; live {live:,}")
     if update_download(works, files, total, zipped):
         print("counts: download page updated")
-    if update_home(works):
+    if update_home(live):
         print("counts: home page updated")
     if os.environ.get("COL_NO_FRONT_DOOR") != "1":
         if git(FRONT, "status", "--porcelain").strip():
             print(f"counts: {FRONT} has uncommitted changes; GitHub page and catalog skipped")
-        elif update_front_door(works):
+        elif update_front_door(works, live):
             print("counts: GitHub catalog and profile updated")
     return 0
 
