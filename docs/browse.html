@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browse the library · Christian Open Library</title>
-<meta name="description" content="Every work in the Christian Open Library, by author and title. Search for an author, a title or a word.">
+<meta name="description" content="Find an author or a title in the Christian Open Library, or search inside the books by subject, tradition and century.">
 <link rel="canonical" href="https://christianopenlibrary.org/browse.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Christian Open Library">
 <meta property="og:title" content="Browse the library · Christian Open Library">
-<meta property="og:description" content="Every work in the Christian Open Library, by author and title. Search for an author, a title or a word.">
+<meta property="og:description" content="Find an author or a title in the Christian Open Library, or search inside the books by subject, tradition and century.">
 <meta property="og:url" content="https://christianopenlibrary.org/browse.html">
 <meta property="og:image" content="https://christianopenlibrary.org/img/og-browse.png?v=eda34733">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/og-browse.png?v=eda34733">
 <meta name="twitter:image:alt" content="Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b9ca2a75">
+<link rel="stylesheet" href="style.css?v=77bc92a9">
 </head>
 <body class="page-browse">
 <a class="skip" href="#main">Skip to the page</a>
@@ -59,7 +59,7 @@
 <div class="page-head">
   <div class="wrap">
 <h1>Browse the library</h1>
-<p class="lead">Every work in the library. Old spellings match too: <em>heaven</em> finds <em>Heauen</em>.</p>
+<p class="lead">Find an author or a title, or search inside the books. <span class="lead-2">Old spellings match too: <em>heaven</em> finds <em>Heauen</em>.</span></p>
   </div>
 </div>
 <div class="wrap prose">
@@ -69,7 +69,7 @@
   <div class="fd-box">
     <svg class="fd-mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
     <label for="q" class="sr">Search the library</label>
-    <input id="q" type="search" dir="auto" placeholder="Authors, titles or a topic" autocomplete="off" spellcheck="false" enterkeyhint="search"
+    <input id="q" type="search" dir="auto" placeholder="An author or a title" autocomplete="off" spellcheck="false" enterkeyhint="search"
       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
     <button id="q-clear" class="fd-icon q-clear" type="button" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     <button id="opts-toggle" class="fd-icon fd-opts" type="button" aria-expanded="false" aria-controls="opts" aria-label="Order and filters" title="Order and filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="opts-n" hidden></span></button>
@@ -83,13 +83,66 @@
     <div id="c-trad" class="fd-chips" role="group" aria-label="Tradition" hidden></div>
   </div>
   <div class="fd-line">
+    <div id="mode" class="fd-mode" role="group" aria-label="Where to search">
+      <button type="button" data-mode="titles" aria-pressed="true">Titles</button>
+      <button type="button" data-mode="in" aria-pressed="false">Inside the books</button>
+    </div>
     <p id="count" class="count" aria-live="polite">Loading the list&hellip;</p>
     <span id="on-chips" class="on-chips"></span>
   </div>
 </form>
 </div>
 <p id="notice" class="notice" role="status" hidden></p>
+<div id="start" class="start">
+  <section aria-labelledby="st-books">
+    <div class="st-head"><h2 id="st-books">Open a book</h2><span class="st-turn"><button type="button" class="fd-icon" data-turn="-1" aria-label="Earlier books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="fd-icon" data-turn="1" aria-label="More books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+    <ul id="tp" class="tp" tabindex="0" aria-labelledby="st-books">
+      <li><button type="button" data-book="1498"><img src="img/title-pages/1498.jpg" width="300" height="468" alt=""><span class="tp-t">The Institution of Christian Religion</span><span class="tp-a">John Calvin</span></button></li>
+      <li><button type="button" data-book="84"><img src="img/title-pages/84.jpg" width="300" height="468" alt=""><span class="tp-t">The Religious Affections</span><span class="tp-a">Jonathan Edwards</span></button></li>
+      <li><button type="button" data-book="7344"><img src="img/title-pages/7344.jpg" width="300" height="468" alt=""><span class="tp-t">The Imitation of Christ</span><span class="tp-a">Thomas &agrave; Kempis</span></button></li>
+      <li><button type="button" data-book="3247"><img src="img/title-pages/3247.jpg" width="300" height="468" alt=""><span class="tp-t">Paradise Lost</span><span class="tp-a">John Milton</span></button></li>
+      <li><button type="button" data-book="766"><img src="img/title-pages/766.jpg" width="300" height="468" alt=""><span class="tp-t">The Confessions</span><span class="tp-a">Augustine</span></button></li>
+      <li><button type="button" data-book="6907"><img src="img/title-pages/6907.jpg" width="300" height="468" alt=""><span class="tp-t">Thoughts</span><span class="tp-a">Blaise Pascal</span></button></li>
+      <li><button type="button" data-book="5541"><img src="img/title-pages/5541.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">Commentary on Galatians</span><span class="tp-a">Martin Luther</span></button></li>
+      <li><button type="button" data-book="343"><img src="img/title-pages/343.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">The Life of St. Teresa of Jesus</span><span class="tp-a">Teresa of &Aacute;vila</span></button></li>
+      <li><button type="button" data-book="3103"><img src="img/title-pages/3103.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">Orthodoxy</span><span class="tp-a">G. K. Chesterton</span></button></li>
+      <li><button type="button" data-book="4952"><img src="img/title-pages/4952.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">The Treasury of David, vol. 2</span><span class="tp-a">Charles Spurgeon</span></button></li>
+      <li><button type="button" data-book="9310"><img src="img/title-pages/9310.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">Standard Sermons, vol. 1</span><span class="tp-a">John Wesley</span></button></li>
+      <li><button type="button" data-book="51"><img src="img/title-pages/51.jpg" width="300" height="468" alt="" loading="lazy"><span class="tp-t">Holiness</span><span class="tp-a">J. C. Ryle</span></button></li>
+    </ul>
+  </section>
+  <section aria-labelledby="st-writers">
+    <h2 id="st-writers">Start with a writer</h2>
+    <ul class="st-writers">
+      <li><button type="button" data-author="John Chrysostom">John Chrysostom</button> <span>c. 349&ndash;407</span></li>
+      <li><button type="button" data-author="Augustine">Augustine</button> <span>354&ndash;430</span></li>
+      <li><button type="button" data-author="Thomas Aquinas">Thomas Aquinas</button> <span>c. 1225&ndash;1274</span></li>
+      <li><button type="button" data-author="Martin Luther">Martin Luther</button> <span>1483&ndash;1546</span></li>
+      <li><button type="button" data-author="John Calvin">John Calvin</button> <span>1509&ndash;1564</span></li>
+      <li><button type="button" data-author="Teresa of Avila">Teresa of &Aacute;vila</button> <span>1515&ndash;1582</span></li>
+      <li><button type="button" data-author="Richard Baxter">Richard Baxter</button> <span>1615&ndash;1691</span></li>
+      <li><button type="button" data-author="John Owen">John Owen</button> <span>1616&ndash;1683</span></li>
+      <li><button type="button" data-author="John Bunyan">John Bunyan</button> <span>1628&ndash;1688</span></li>
+      <li><button type="button" data-author="Matthew Henry">Matthew Henry</button> <span>1662&ndash;1714</span></li>
+      <li><button type="button" data-author="Jonathan Edwards">Jonathan Edwards</button> <span>1703&ndash;1758</span></li>
+      <li><button type="button" data-author="John Wesley">John Wesley</button> <span>1703&ndash;1791</span></li>
+      <li><button type="button" data-author="John Henry Newman">John Henry Newman</button> <span>1801&ndash;1890</span></li>
+      <li><button type="button" data-author="J. C. Ryle">J. C. Ryle</button> <span>1816&ndash;1900</span></li>
+      <li><button type="button" data-author="Charles Spurgeon">Charles Spurgeon</button> <span>1834&ndash;1892</span></li>
+      <li><button type="button" data-author="G. K. Chesterton">G. K. Chesterton</button> <span>1874&ndash;1936</span></li>
+    </ul>
+  </section>
+  <div class="doors">
+    <div class="door"><h2 id="d-subject">Subject</h2><ul aria-labelledby="d-subject"><li><button type="button" data-subject="Sermons">Sermons</button></li><li><button type="button" data-subject="Theology">Theology</button></li><li><button type="button" data-subject="Bible commentary">Bible commentary</button></li><li><button type="button" data-subject="Devotion and prayer">Devotion and prayer</button></li><li><button type="button" data-subject="Church history and lives">Church history and lives</button></li><li><button type="button" data-subject="Hymns and poetry">Hymns and poetry</button></li><li><button type="button" data-subject="Creeds and catechisms">Creeds and catechisms</button></li><li><button type="button" data-subject="Church records and order">Church records and order</button></li></ul></div>
+    <div class="door"><h2 id="d-tradition">Tradition</h2><ul aria-labelledby="d-tradition"><li><button type="button" data-tradition="Church Fathers">Church Fathers</button></li><li><button type="button" data-tradition="Catholic">Catholic</button></li><li><button type="button" data-tradition="Lutheran">Lutheran</button></li><li><button type="button" data-tradition="Reformed">Reformed</button></li><li><button type="button" data-tradition="Anglican">Anglican</button></li><li><button type="button" data-tradition="Puritan">Puritan</button></li><li><button type="button" data-tradition="Presbyterian">Presbyterian</button></li><li><button type="button" data-tradition="Baptist">Baptist</button></li><li><button type="button" data-tradition="Methodist">Methodist</button></li></ul></div>
+    <div class="door"><h2 id="d-period">When written</h2><ul aria-labelledby="d-period"><li><button type="button" data-period="ancient">Before 600</button></li><li><button type="button" data-period="medieval">600 to 1500</button></li><li><button type="button" data-period="1500">1500s</button></li><li><button type="button" data-period="1600">1600s</button></li><li><button type="button" data-period="1700">1700s</button></li><li><button type="button" data-period="1800">1800s</button></li><li><button type="button" data-period="1900">1900s</button></li></ul></div>
+  </div>
+  <h2 class="st-all">Every author, A to Z</h2>
+</div>
+<section id="book" class="bk" hidden></section>
+<p id="also" class="also" hidden></p>
 <div id="authors" class="author-cards" hidden></div>
+<div id="when" class="fd-chips when" role="group" aria-label="When written" hidden></div>
 <section id="inbooks" class="inbooks" aria-live="polite" hidden></section>
 <ul id="works" class="works loading" aria-busy="true">
 <li class="skel" aria-hidden="true"><span></span><span></span></li>
@@ -107,7 +160,7 @@
 </ul>
 <nav id="az" class="az" aria-label="Jump to a letter" hidden></nav>
 <div id="empty" class="empty-state" hidden>
-  <p><strong>No titles or authors match.</strong> Try one distinctive word, such as a surname, or <button id="empty-clear" class="linkish" type="button">clear the search</button>.</p>
+  <p><strong>No titles or authors match.</strong> <button id="empty-in" class="linkish" type="button">Look inside the books</button>, or <button id="empty-clear" class="linkish" type="button">clear the search</button>.</p>
   <p class="note">A book missing? Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a>.</p>
 </div>
 <p><button id="more" class="btn btn-secondary" type="button" hidden>Show more</button></p>
@@ -115,7 +168,7 @@
 
 <h2>Reading the books</h2>
 <p>To search inside them from your AI app, <a href="setup.html">add the library to it</a>.</p>
-<script src="browse.js?v=a9c10662" defer></script>
+<script src="browse.js?v=ebaa4f7d" defer></script>
 </div>
 </main>
 <footer class="site">
@@ -143,6 +196,6 @@
   </div>
 </footer>
 <script src="site.js?v=5b4d4c2d" defer></script>
-<script src="lookup.js?v=3d8dbf01" defer></script>
+<script src="lookup.js?v=4773ec3c" defer></script>
 </body>
 </html>

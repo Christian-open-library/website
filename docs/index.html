@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/og.png?v=57e844b8">
 <meta name="twitter:image:alt" content="Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b9ca2a75">
+<link rel="stylesheet" href="style.css?v=77bc92a9">
 </head>
 <body class="page-index">
 <a class="skip" href="#main">Skip to the page</a>
@@ -87,6 +87,12 @@
   </figure>
   <div class="hero-side" id="start">
    <p class="lead">Christian books and historic records from the Church Fathers to the early 1900s. Every book in it was written or translated by people. Free to search.</p>
+   <form class="lk-hero" role="search" action="browse.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+     <label for="lk-hero-q" class="sr">Search the library</label>
+     <input id="lk-hero-q" type="search" dir="auto" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="500" placeholder="Search the library: a topic or a line you remember">
+     <button class="lk-go" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+   </form>
    <p class="hero-how">Add the library to Claude, ChatGPT, Gemini or Grok. It will answer from these books.</p>
    <p class="hero-act"><a class="btn btn-hero" href="setup.html">Set it up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="hero-alt" href="browse.html">Browse the books</a></p>
    <div class="address-box">
@@ -97,22 +103,14 @@
  </div>
 </section>
 <div class="wrap prose">
-<h2>Search the books</h2>
-<form class="lk-hero" role="search" action="browse.html">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
-  <label for="lk-hero-q" class="sr">Search the library</label>
-  <input id="lk-hero-q" type="search" dir="auto" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="500" placeholder="Search the library: a topic or a line you remember">
-  <button class="lk-go" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-</form>
-
 <h2>What's in the library</h2>
 <ul class="cards">
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg></span><h3>Theology and devotion</h3><p>The Church Fathers and medieval writers such as Bernard, Aquinas and Thomas &agrave; Kempis. Catholic writers such as Teresa of &Aacute;vila, Francis de Sales and Newman. The Reformers, the Puritans and Edwards. The historic creeds, confessions and catechisms.</p></li>
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M10 4h4M5 21V12l7-5 7 5v9M10 21v-4a2 2 0 0 1 4 0v4"/></svg></span><h3>Church records</h3><p>Constitutions, disciplines, digests and minutes of more than 80 denominations, up to 1930. For the Catholic Church, the Holy See's Acta (1865&ndash;1930), the 1917 Code of Canon Law and the Trent and Baltimore catechisms.</p></li>
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3zM21 5.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg></span><h3>Commentaries</h3><p>Calvin, Matthew Henry, Gill, Poole, Keil and Delitzsch, and Haydock's notes on the Douay-Rheims. Also Greek and Hebrew lexicons.</p></li>
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span><h3>Sermons</h3><p>Spurgeon, Whitefield, M'Cheyne, Chalmers, and Simeon's 2,500 sermon outlines.</p></li>
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/></svg></span><h3>Journals and reference</h3><p>The Princeton Review (1831&ndash;1929) and the Catholic Encyclopedia (1907&ndash;1912). Bibles such as the Douay-Rheims and the Latin Vulgate. Classic Bible dictionaries.</p></li>
-  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4c-8 0-13 5-13 13v3M6 17c6 0 10-3 11-9"/></svg></span><h3>Poetry, fiction and philosophy</h3><p>Dante, Herbert, Milton, Donne, George MacDonald, Chesterton, Plato, Aristotle and others.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg></span><h3><a href="browse.html?subject=Theology">Theology and devotion</a></h3><p>The Church Fathers and medieval writers such as Bernard, Aquinas and Thomas &agrave; Kempis. Catholic writers such as Teresa of &Aacute;vila, Francis de Sales and Newman. The Reformers, the Puritans and Edwards. The historic creeds, confessions and catechisms.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M10 4h4M5 21V12l7-5 7 5v9M10 21v-4a2 2 0 0 1 4 0v4"/></svg></span><h3><a href="browse.html?subject=Church+records+and+order">Church records</a></h3><p>Constitutions, disciplines, digests and minutes of more than 80 denominations, up to 1930. For the Catholic Church, the Holy See's Acta (1865&ndash;1930), the 1917 Code of Canon Law and the Trent and Baltimore catechisms.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3zM21 5.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg></span><h3><a href="browse.html?subject=Bible+commentary">Commentaries</a></h3><p>Calvin, Matthew Henry, Gill, Poole, Keil and Delitzsch, and Haydock's notes on the Douay-Rheims. Also Greek and Hebrew lexicons.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span><h3><a href="browse.html?subject=Sermons">Sermons</a></h3><p>Spurgeon, Whitefield, M'Cheyne, Chalmers, and Simeon's 2,500 sermon outlines.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/></svg></span><h3><a href="browse.html?subject=Bibles+and+study+helps">Journals and reference</a></h3><p>The Princeton Review (1831&ndash;1929) and the Catholic Encyclopedia (1907&ndash;1912). Bibles such as the Douay-Rheims and the Latin Vulgate. Classic Bible dictionaries.</p></li>
+  <li><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4c-8 0-13 5-13 13v3M6 17c6 0 10-3 11-9"/></svg></span><h3><a href="browse.html?subject=Literature+and+philosophy">Poetry, fiction and philosophy</a></h3><p>Dante, Herbert, Milton, Donne, George MacDonald, Chesterton, Plato, Aristotle and others.</p></li>
 </ul>
 <p>Every work is public domain or openly licensed, apart from church documents shared by their owners' permission. <strong>There is no AI-written or AI-translated text:</strong> every book is the published work of a human author or translator. Some works are in Latin, Greek, Hebrew or Syriac. If your AI app translates one for you, it is told to quote the original and say the translation is its own. <a href="browse.html">Browse the full list</a>.</p>
 
@@ -179,6 +177,6 @@
   </div>
 </footer>
 <script src="site.js?v=5b4d4c2d" defer></script>
-<script src="lookup.js?v=3d8dbf01" defer></script>
+<script src="lookup.js?v=4773ec3c" defer></script>
 </body>
 </html>

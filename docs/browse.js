@@ -8,7 +8,7 @@
   var input = $('q'), toggle = $('opts-toggle'), bar = document.querySelector('.finder-bar'), menu = $('opts');
   var list = $('works'), count = $('count'), more = $('more'), az = $('az'), onChips = $('on-chips');
   var headEls = [], pinnedH = 0;
-  var clearBtn = $('q-clear'), suggest = $('suggest'), cards = $('authors'), notice = $('notice'), inbooks = $('inbooks'), box = document.querySelector('.fd-box');
+  var clearBtn = $('q-clear'), suggest = $('suggest'), cards = $('authors'), notice = $('notice'), inbooks = $('inbooks'), startEl = $('start'), bookEl = $('book'), whenEl = $('when'), also = $('also'), modeEl = $('mode'), box = document.querySelector('.fd-box');
   var PAGE = 150;
   var LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('#');
   var TYPES = { book: 'Books', commentary: 'Commentaries', creed: 'Creeds', confession: 'Confessions', catechism: 'Catechisms', hymnal: 'Hymnals' };
@@ -41,6 +41,7 @@
   var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  var MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
   var BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>';
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -52,6 +53,9 @@
   var vocab = {}, vocabList = [];   // folded word -> { n, word }, for "did you mean"
   var matches = [], items = [], shown = 0, words = [], scores = null;
   var authorFilter = '', sortChosen = false, corrected = '';
+  // Where the words are looked for: 'titles' (this list, in the browser) or 'in' (the text of the books, by the server).
+  // Words that match no title go inside the books by themselves (modeAuto); a tap on the switch settles it.
+  var mode = 'titles', modeAuto = false, bookFilter = -1, bookIds = {}, before = null;
   var sortV = 'author', typeV = '', periodV = '', tradV = '', subjV = '';
 
   // A light tap on phones that have one. Android: a short vibration (ms; longer is firmer). iPhone (Safari 18+): the
@@ -99,7 +103,9 @@
   }
   function num(n) { return n.toLocaleString('en-US'); }
   function plural(n, one, many) { return num(n) + ' ' + (n === 1 ? one : many); }
+  // A name that is only initials ("B. A.") is filed under Other, not at the front of the list.
   function initial(s) {
+    if (/^([^\s.]\.)*[^\s.]\.?$/.test(s)) return '#';
     var c = s.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
     return c >= 'A' && c <= 'Z' ? c : '#';
   }
@@ -160,7 +166,7 @@
       addVocab(w[0] + ' ' + t + ' ' + w[1]);
     });
     vocabList = Object.keys(vocab);
-    units.forEach(function (u) {
+    units.forEach(function (u, ui) {
       var titles = u.ed.map(function (i) { return shownTitle(i) + ' ' + works[i][1]; }).join(' ');
       var died = (authorNotes[u.author] || [])[2];
       u.trad = works[u.ed[0]][7] || '';
@@ -178,6 +184,8 @@
       u.aKey = ' ' + fold(u.author) + ' ';
       u.tKey = ' ' + fold(titles) + ' ';
       u.key = u.aKey + u.tKey + ' ' + fold(u.ed.map(function (i) { return works[i][2]; }).join(' ') + ' ' + u.type) + ' ';
+      u.ids = u.ed.map(function (i) { return works[i][9]; }).filter(Boolean);
+      u.ids.forEach(function (id) { bookIds[id] = ui; });
       u.surname = ' ' + fold(surnameOf(u.author));
       u.letter = initial(surnameOf(u.author));
       u.titleNoArt = noArticle(u.title);
@@ -540,7 +548,7 @@
     box.appendChild(links);
     return box;
   }
-  function details(ui) {
+  function details(ui, whole) {
     var u = units[ui], box = document.createElement('div');
     box.className = 'w-more';
     var note = authorNotes[u.author];
@@ -559,6 +567,15 @@
     var many = u.ed.length > 1;
     u.ed.slice().sort(function (a, b) { return (parseInt(works[a][2], 10) || 9999) - (parseInt(works[b][2], 10) || 9999); })
       .forEach(function (i) { box.appendChild(edition(i, u, many)); });
+    if (!whole && u.ids.length) {
+      var s = document.createElement('button');
+      s.type = 'button';
+      s.className = 'w-src w-in';
+      s.innerHTML = MAG;
+      s.appendChild(document.createTextNode('Search inside this book'));
+      s.addEventListener('click', function (e) { e.stopPropagation(); buzz(); openBook(ui, true); });
+      box.querySelector('.w-links').insertBefore(s, box.querySelector('.w-links').firstChild);
+    }
     return box;
   }
 
@@ -649,15 +666,18 @@
   function showCards(ws) {
     cards.textContent = '';
     if (authorFilter) { cards.appendChild(card(authorFilter, true)); cards.hidden = false; return; }
+    if (inside()) { cards.hidden = true; return; }
     var found = authorsMatching(ws);
     // Only when the search clearly names someone: one, two or three authors, not "john".
     if (!found.length || found.length > 3) { cards.hidden = true; return; }
     found.slice(0, 2).forEach(function (a) { cards.appendChild(card(a, false)); });
     cards.hidden = false;
   }
-  function setAuthor(name) {
+  function setAuthor(name, keep) {
     authorFilter = name;
-    if (name) {
+    bookFilter = -1;
+    if (name && !keep) setMode('titles');
+    if (name && !keep) {
       // The words that found the author have done their work; keep only any that narrow the list.
       input.value = input.value.split(/\s+/).filter(function (p) {
         var w = fold(p).trim();
@@ -666,8 +686,106 @@
     }
     closeSuggest();
     update();
-    scheduleBooks();
-    if (!name) input.focus();
+    if (!name && !inside()) input.focus();
+  }
+
+  // ---------- one book ----------
+  // A book opened from the shelf, a passage or the list: its title page and details at the top, and the box searches
+  // inside it. The cross (or Back) returns to the page as it was.
+  function openBook(ui, focus) {
+    var u = units[ui];
+    if (!u) return;
+    if (bookFilter < 0) {
+      before = { q: input.value, mode: mode, auto: modeAuto, author: authorFilter, type: typeV, period: periodV, trad: tradV, subj: subjV, y: window.scrollY, asked: inside() };
+      try { history.pushState({ book: 1 }, ''); } catch (e) { /* the cross still works */ }
+    }
+    if (!inside()) input.value = '';   // words that found a title say nothing inside it; words asked of the books are kept
+    bookFilter = ui; authorFilter = ''; typeV = periodV = tradV = subjV = '';
+    setMenu(false); closeSuggest();
+    drawBook(ui);
+    update();
+    window.scrollTo(0, 0);
+    if (focus && !matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
+  }
+  function closeBook() {
+    if (bookFilter < 0) return;
+    var b = before || { q: '', mode: 'titles', y: 0 };
+    bookFilter = -1; before = null;
+    input.value = b.q; mode = b.mode; modeAuto = !!b.auto; authorFilter = b.author || ''; typeV = b.type || ''; periodV = b.period || ''; tradV = b.trad || ''; subjV = b.subj || '';
+    update(true);
+    window.scrollTo(0, b.y);
+  }
+  function drawBook(ui) {
+    var u = units[ui];
+    bookEl.textContent = '';
+    var pic = u.ids.map(function (id) { return startEl.querySelector('[data-book="' + id + '"] img'); }).filter(Boolean)[0];
+    if (pic) {
+      var im = document.createElement('img');
+      im.src = pic.src; im.width = 300; im.height = 468; im.className = 'bk-pic'; im.alt = 'Title page';
+      bookEl.appendChild(im);
+    }
+    var text = document.createElement('div');
+    text.className = 'bk-text';
+    var h = document.createElement('h2');
+    h.textContent = u.title.replace(/…$/, '');
+    text.appendChild(h);
+    text.appendChild(details(ui, true));
+    bookEl.appendChild(text);
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'ac-btn'; x.innerHTML = CLOSE; x.title = 'Back to all the books';
+    x.setAttribute('aria-label', 'Back to all the books');
+    x.addEventListener('click', function () { buzz(); if (history.state && history.state.book) history.back(); else closeBook(); });
+    bookEl.appendChild(x);
+    bookEl.dataset.ids = u.ids.join(',');
+  }
+  bookEl.addEventListener('click', function (e) { var who = e.target.closest('[data-author]'); if (who) { buzz(); input.value = ''; setAuthor(who.dataset.author); } });
+  window.addEventListener('popstate', function (e) { if (bookFilter >= 0 && !(e.state && e.state.book)) closeBook(); });
+
+  // ---------- titles, or inside the books ----------
+  function inside() { return mode === 'in' || bookFilter >= 0; }
+  function setMode(m, auto) { mode = m; modeAuto = !!auto; }
+  modeEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]');
+    if (!b || b.dataset.mode === mode) return;
+    buzz(); setMode(b.dataset.mode); closeSuggest(); setMenu(false); update();
+    if (!input.value && !matchMedia('(pointer: coarse)').matches) input.focus();
+  });
+  function drawMode() {
+    var on = inside(), first = authorFilter && authorFilter.length < 28 ? authorFilter : '';
+    Array.prototype.forEach.call(modeEl.children, function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'); });
+    modeEl.hidden = bookFilter >= 0;
+    document.body.classList.toggle('br-book', bookFilter >= 0);
+    input.placeholder = bookFilter >= 0 ? 'Search inside this book' : first ? (on ? 'Search inside ' + first + '’s books' : 'A title by ' + first) : on ? 'A topic or a line you remember' : 'An author or a title';
+    startEl.hidden = on || !!(input.value.trim() || authorFilter || typeV || periodV || tradV || subjV || sortV !== 'author');
+    bookEl.hidden = bookFilter < 0;
+  }
+  // The centuries as a row over the passages: one tap asks the same words of another time.
+  function drawWhen(pc) {
+    whenEl.hidden = !(mode === 'in' && bookFilter < 0 && !authorFilter && input.value.trim().length >= 3);
+    var at = whenEl.scrollLeft;
+    whenEl.textContent = '';
+    if (whenEl.hidden) return;
+    whenEl.appendChild(chip('Any time', null, !periodV, false, function () { periodV = ''; update(); }));
+    PERIODS.forEach(function (p) {
+      if (p[0] === 'none') return;
+      whenEl.appendChild(chip(p[1], null, periodV === p[0], !pc[p[0]] && periodV !== p[0], function () { periodV = p[0]; update(); }));
+    });
+    whenEl.scrollLeft = at;
+  }
+  // With titles found, the same words can still be looked for inside the books: one line above the list.
+  function drawAlso() {
+    var raw = input.value.trim();
+    also.hidden = inside() || raw.length < 3 || !matches.length;
+    also.textContent = '';
+    if (also.hidden) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = BOOK;
+    var t = cell('', 'Look inside the books for ');
+    t.appendChild(cell('sg-q', '“' + raw + '”'));
+    b.appendChild(t);
+    b.addEventListener('click', function () { buzz(); setMode('in'); update(); });
+    also.appendChild(b);
   }
 
   // ---------- filtering ----------
@@ -737,6 +855,10 @@
       if (okType && okPeriod && okTrad && units[u].subj) sc[units[u].subj] = (sc[units[u].subj] || 0) + 1;
     });
     chipsSort.textContent = '';
+    chipsSort.hidden = inside();
+    chipsPeriod.hidden = mode === 'in' && !authorFilter;   // the row over the passages has the centuries
+    toggle.hidden = bookFilter >= 0;
+    drawWhen(pc);
     SORTS.forEach(function (s) {
       if (s[0] === 'best' && !words.length) return;
       chipsSort.appendChild(chip(s[1], null, sortV === s[0], false, function () { sortV = s[0]; sortChosen = true; update(); }));
@@ -781,7 +903,7 @@
     onChips.textContent = '';
     var on = [];
     if (typeV) on.push([TYPES[typeV], function () { typeV = ''; }]);
-    if (periodV) on.push([PERIODS.filter(function (p) { return p[0] === periodV; })[0][1], function () { periodV = ''; }]);
+    if (periodV && whenEl.hidden) on.push([PERIODS.filter(function (p) { return p[0] === periodV; })[0][1], function () { periodV = ''; }]);
     if (subjV) on.push([subjV, function () { subjV = ''; }]);
     if (tradV) on.push([tradV, function () { tradV = ''; }]);
     on.forEach(function (o) {
@@ -818,7 +940,9 @@
   document.addEventListener('pointerdown', function (e) { if (menuOpen && !menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false); });
 
   function update(keepScroll, typing) {
-    words = fold(input.value).split(/\s+/).filter(Boolean);
+    if (modeAuto && typing) setMode('titles');   // the words changed: titles first again
+    // Inside the books the list below only says how many books the search looks in.
+    words = inside() ? [] : fold(input.value).split(/\s+/).filter(Boolean);
     corrected = '';
     var hits = textMatches(words);
     // Nothing at all: try the nearest spelling of each unknown word ("spurgen" -> "spurgeon").
@@ -841,7 +965,15 @@
     if (words.length) { scores = {}; hits.forEach(function (u) { scores[u] = score(units[u], words); }); }
     drawMenu(hits);
     matches = sorted(hits.filter(function (u) { return (!typeV || units[u].type === typeV) && inPeriod(u, periodV) && inTrad(u, tradV) && inSubj(u, subjV); }));
+    // No title has the words: look inside the books.
+    if (!inside() && !matches.length && input.value.trim().length >= 3 && (typing || !settledOnce)) { setMode('in', true); return update(keepScroll); }
+    settledOnce = true;
+    drawMode();
+    drawAlso();
     items = [];
+    if (inside()) return showInside(keepScroll);
+    hideBooks();
+    list.hidden = false;
     var last = null, lastA = null, g = grouped(), sh = shelves();
     matches.forEach(function (u) {
       if (g) {
@@ -882,7 +1014,7 @@
     else if (!matches.length) count.textContent = 'No titles match';
     else count.textContent = plural(matches.length, 'title', 'titles');
     // With no titles, words long enough are looked for in the books; the note shows only if they find nothing too.
-    $('empty').hidden = matches.length > 0 || input.value.trim().length >= 3;
+    $('empty').hidden = matches.length > 0;
     showMore();
     if (!keepScroll) settle(matches.slice(0, 8).join() + '|' + (authorFilter || ''), typing);
     buildIndex();
@@ -893,11 +1025,27 @@
     var n = toggle.querySelector('.opts-n');
     if (n.textContent !== String(active || '')) { n.textContent = active || ''; n.hidden = !active; }
     toggle.setAttribute('aria-label', active ? 'Order and filters, ' + active + ' on' : 'Order and filters');
-    if (!keepScroll) {
-      // If the list has been scrolled, go back to its top, just under the pinned search bar.
-      var anchor = $('list-top').getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(bar).top);
-      if (window.scrollY > anchor) window.scrollTo(0, anchor);
-    }
+    if (!keepScroll) toTop();
+  }
+
+  var settledOnce = false;
+  function showInside(keepScroll) {
+    list.textContent = ''; list.hidden = true; list.classList.remove('loading'); list.removeAttribute('aria-busy');
+    list.style.paddingTop = list.style.paddingBottom = '';
+    shown = start = 0; headEls = []; resetMeasure();
+    notice.hidden = true; more.hidden = true; az.hidden = true; $('empty').hidden = true;
+    showCards([]);
+    count.textContent = bookFilter >= 0 ? '' : authorFilter || typeV || periodV || tradV || subjV ? 'in ' + plural(matches.length, 'title', 'titles') : '';
+    var n = toggle.querySelector('.opts-n'), active = (typeV ? 1 : 0) + (tradV ? 1 : 0) + (subjV ? 1 : 0) + (periodV && whenEl.hidden ? 1 : 0);
+    n.textContent = active || ''; n.hidden = !active;
+    saveState(); setPinned();
+    if (!keepScroll) toTop();
+    scheduleBooks();
+  }
+  // If the page has been scrolled, go back to its top, just under the pinned search bar.
+  function toTop() {
+    var anchor = $('list-top').getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(bar).top);
+    if (window.scrollY > anchor) window.scrollTo(0, anchor);
   }
 
   // After a search or a filter, the first rows rise into place, one after another.
@@ -942,7 +1090,7 @@
   // can land far outside the window, where the watcher on the last row never sees it: then the window starts again
   // where the page now is (or is drawn on, if that is close). A letter drag draws its own rows.
   function fill() {
-    if (dragging || !items.length || !list.firstElementChild) return false;
+    if (dragging || list.hidden || !items.length || !list.firstElementChild) return false;
     // Where the drawn rows begin, from the list's own edge: the first row is often a letter heading, which sticks.
     var first = { top: list.getBoundingClientRect().top + (parseFloat(list.style.paddingTop) || 0) }, last = list.lastElementChild.getBoundingClientRect();
     var far = 400 * avgRow();
@@ -1121,7 +1269,7 @@
     var raw = input.value.trim();
     var ws = words;     // as the list has them, with any spelling correction
 
-    if (raw.length < 2 || !ws.length || document.activeElement !== input) { closeSuggest(); return; }
+    if (raw.length < 2 || !ws.length || inside() || document.activeElement !== input) { closeSuggest(); return; }
     // Authors the words name come first; authors whose names they only begin come after a few titles.
     var strong = authorFilter ? [] : authorsMatching(ws).slice(0, 3);
     var weak = authorFilter ? [] : authorsMatching(ws, true).filter(function (a) { return strong.indexOf(a) < 0; }).slice(0, 2);
@@ -1132,8 +1280,8 @@
     titles.slice(0, 3).forEach(function (u) { picks.push({ unit: u }); });
     weak.forEach(function (a) { if (picks.length < 6) picks.push({ author: a }); });
     titles.slice(3).forEach(function (u) { if (picks.length < 6) picks.push({ unit: u }); });
-    // Last: the same words looked for in the books, unless the page is already doing that by itself.
-    if (window.bookSearch && !wantsBooks(raw)) picks.push({ inside: raw });
+    // Last: the same words looked for in the books.
+    if (window.bookSearch) picks.push({ inside: raw });
     if (!picks.length) { closeSuggest(); return; }
     suggest.textContent = '';
     options = picks;
@@ -1180,81 +1328,107 @@
   function hasWords() { box.classList.toggle('fd-has', input.value.trim() !== ''); }
 
   // ---------- in the books: passages on the page, as you type ----------
-  // One box does both. Words that find authors or titles narrow the list, and nothing is sent anywhere. Words that
-  // find nothing on the list are looked for in the books once typing pauses, and the passages appear on the page.
-  // Enter (or the last suggestion) looks in the books at once for any words. The server allows each visitor a few
-  // searches a minute, so it is asked only after a pause, and never twice for the same words.
-  var inQ = '', inTimer = 0, inGen = 0, inCache = {}, PASSAGES = 3;
+  // The words, and what narrows them (a century, a tradition, a subject, a writer or one book), are asked of the
+  // server once typing pauses, or at once on Enter or a tap. The server allows each visitor a few searches a minute, and
+  // the page never asks twice for the same thing.
+  var inQ = '', inTimer = 0, inGen = 0, inCache = {};
   // After the server says "too many", the page stops asking by itself until the wait is over (for the rest of the
   // visit, if the day's limit is reached); Enter still asks, and shows the server's message.
   var holdUntil = 0;
   var HOLD = { visitor_minute: 60, minute: 60, busy: 5, unavailable: 60, visitor_day: Infinity, day: Infinity };
-  function wantsBooks(raw) { return raw.length >= 3 && !authorFilter && !matches.length; }
+  var bookFull = {};   // books this visitor has searched as often as a day allows
+  function wanted() {
+    var w = {};
+    if (bookFilter >= 0) w.works = units[bookFilter].ids;
+    if (authorFilter) w.author = authorFilter;
+    if (periodV) w.period = periodV;
+    if (tradV) w.tradition = tradV;
+    if (subjV) w.subject = subjV;
+    if (typeV) w.type = typeV;
+    return w;
+  }
   function hideBooks() { clearTimeout(inTimer); inGen++; inQ = ''; inbooks.hidden = true; inbooks.textContent = ''; box.classList.remove('fd-busy'); }
+  var typed = false;   // the last change was a keystroke: wait for the pause
   function scheduleBooks() {
     clearTimeout(inTimer);
-    var raw = input.value.trim();
-    if (raw && raw === inQ) return;   // these words are already being looked for, or shown (Enter asked)
-    if (!raw || !wantsBooks(raw)) { hideBooks(); return; }
-    if (Date.now() < holdUntil) return;   // the server asked for a pause: Enter still asks
+    var raw = input.value.trim(), key = JSON.stringify([raw, wanted()]), wait = typed || modeAuto;
+    typed = false;
+    if (raw.length < 3) { hideBooks(); drawTries(); return; }
+    if (key === inQ) return;   // already being looked for, or shown
+    if (wait && (Date.now() < holdUntil || bookFull[bookFilter])) return;   // the server asked for a pause: Enter still asks
     inbooks.classList.add('stale');
-    inTimer = setTimeout(function () { booksFor(raw); }, 1200);
+    inTimer = setTimeout(booksFor, inCache[key] ? 0 : wait ? 1200 : 60);
   }
-  function booksFor(raw) {
+  function booksFor() {
     clearTimeout(inTimer);
-    if (!raw || !window.bookSearch || !window.bookSearch.find) return;
-    if (raw === inQ && !inbooks.hidden && !inbooks.classList.contains('stale')) return;
-    inQ = raw;
+    var raw = input.value.trim(), w = wanted(), key = JSON.stringify([raw, w]);
+    if (raw.length < 3 || !window.bookSearch || !window.bookSearch.find) return;
+    if (bookFilter >= 0 && !units[bookFilter].ids.length) { inQ = ''; drawBooks({ message: 'This book can\u2019t be searched yet.' }); return; }
+    if (key === inQ && !inbooks.hidden && !inbooks.classList.contains('stale')) return;
+    inQ = key;
     var gen = ++inGen;
-    if (inCache[raw]) { drawBooks(inCache[raw]); return; }
+    if (inCache[key]) { box.classList.remove('fd-busy'); drawBooks(inCache[key]); return; }
     box.classList.add('fd-busy');
-    window.bookSearch.find(raw).then(function (d) {
+    window.bookSearch.find(raw, w).then(function (d) {
       if (gen !== inGen) return;
       box.classList.remove('fd-busy');
-      inCache[raw] = d;
+      inCache[key] = d;
       drawBooks(d);
     }, function (e) {
       if (gen !== inGen) return;
       box.classList.remove('fd-busy');
       inQ = '';
+      if (e && e.limit === 'visitor_book' && bookFilter >= 0) bookFull[bookFilter] = true;
       if (e && HOLD[e.limit]) holdUntil = Date.now() + HOLD[e.limit] * 1000;
       drawBooks({ error: e && e.say ? e.say : 'The books didn\u2019t answer. Try again in a moment.' });
     });
   }
+  // Nothing typed yet: a few searches to start from.
+  var TRIES = ['assurance of salvation', 'why does God seem silent when I pray', 'raising children in the faith', 'facing death without fear'];
+  function tryList(words) {
+    var ul = document.createElement('ul');
+    ul.className = 'ib-try';
+    words.forEach(function (t) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', function () { buzz(); input.value = t; setMode('in'); update(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    return ul;
+  }
+  function drawTries() {
+    if (bookFilter >= 0 || authorFilter) return;
+    inbooks.textContent = '';
+    inbooks.classList.remove('stale');
+    inbooks.appendChild(tryList(TRIES));
+    inbooks.hidden = false;
+  }
+  // On this page a passage's writer and title lead on: the writer to the same words in that writer's books, the title to the book.
+  function lead(a, hit) {
+    var who = a.querySelector('.lk-who'), cite = a.querySelector('.lk-work cite');
+    var ui = bookIds[+String(hit.ref || '').slice(1, -5)];
+    var link = function (el, label, act) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ib-to'; b.setAttribute('aria-label', label);
+      while (el.firstChild) b.appendChild(el.firstChild);
+      b.addEventListener('click', function () { buzz(); act(); });
+      el.appendChild(b);
+    };
+    if (who && authorCount[hit.author] && !authorFilter && bookFilter < 0) link(who, 'Search inside the books of ' + hit.author, function () { periodV = tradV = subjV = typeV = ''; setAuthor(hit.author, true); });
+    if (cite && ui !== undefined && bookFilter < 0) link(cite, 'Open ' + hit.title, function () { openBook(ui); });
+    return a;
+  }
   function drawBooks(d) {
     inbooks.textContent = '';
     inbooks.classList.remove('stale');
-    var h = document.createElement('h2');
-    h.className = 'ib-head';
-    h.textContent = 'In the books';
-    inbooks.appendChild(h);
-    var hits = (d && d.hits) || [];
+    var hits = (d && d.hits) || [], a;
+    if (modeAuto && hits.length) inbooks.appendChild(cell('ib-note', 'No title has these words. They were found inside these books.'));
     if (d && d.error) inbooks.appendChild(cell('ib-msg', d.error));
-    else if (!hits.length) inbooks.appendChild(cell('ib-msg', 'Nothing close in the books.'));
+    else if (!hits.length) inbooks.appendChild(cell('ib-msg', d && d.message ? d.message : 'Nothing close ' + (bookFilter >= 0 ? 'in this book.' : 'in these books.')));
     else if (d.note) inbooks.appendChild(cell('ib-note', d.note));
-    var shownHits = [];
-    hits.forEach(function (hit, k) {
-      var a = window.bookSearch.passage(hit);
-      if (k >= PASSAGES) a.hidden = true;
-      inbooks.appendChild(a);
-      if (k < PASSAGES) shownHits.push(a);
-    });
-    if (hits.length > PASSAGES) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'linkish ib-more';
-      b.textContent = 'More passages (' + (hits.length - PASSAGES) + ')';
-      b.addEventListener('click', function () {
-        buzz();
-        var rest = Array.prototype.filter.call(inbooks.querySelectorAll('.lk-hit'), function (x) { return x.hidden; });
-        rest.forEach(function (x) { x.hidden = false; });
-        b.remove();
-        rise(rest);
-      });
-      inbooks.appendChild(b);
-    }
+    if (d && !hits.length && d['try'] && d['try'].length) inbooks.appendChild(tryList(d['try']));
+    var shownHits = hits.map(function (hit) { a = lead(window.bookSearch.passage(hit), hit); inbooks.appendChild(a); return a; });
     inbooks.hidden = false;
-    $('empty').hidden = hits.length > 0 || matches.length > 0;
     rise(shownHits);
   }
   // Passages rise in one after another, then the found words are marked as with a highlighter.
@@ -1270,7 +1444,7 @@
     var p = options[k];
     closeSuggest();
     if (!p) return;
-    if (p.inside) { booksFor(input.value.trim()); return; }
+    if (p.inside) { setMode('in'); update(); return; }
     if (p.author) { setAuthor(p.author); return; }
     // A title: list it, open it and move to it.
     var u = units[p.unit];
@@ -1300,11 +1474,13 @@
       highlight(active - 1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      // A chosen suggestion opens it; otherwise Enter looks in the books for the words at once.
+      // A chosen suggestion opens it; otherwise Enter shows what the words find at once.
       if (open && active >= 0) choose(active);
       else {
         closeSuggest();
-        if (input.value.trim()) booksFor(input.value.trim());
+        clearTimeout(timer);
+        update();
+        if (inside()) booksFor();
         // On a phone, Enter (Search) puts the keyboard away so the results can be seen.
         if (matchMedia('(pointer: coarse)').matches) input.blur();
       }
@@ -1313,6 +1489,7 @@
       if (open) closeSuggest();
       else if (menuOpen) setMenu(false);
       else if (input.value || authorFilter) { input.value = ''; authorFilter = ''; update(); }
+      else if (bookFilter >= 0) closeBook();
     }
   });
   list.addEventListener('keydown', function (e) {
@@ -1344,13 +1521,17 @@
     if (periodV) p.set('period', periodV);
     if (subjV) p.set('subject', subjV);
     if (tradV) p.set('tradition', tradV);
+    if (mode === 'in' && !modeAuto) p.set('in', 'books');
+    if (bookFilter >= 0 && units[bookFilter].ids.length) p.set('book', units[bookFilter].ids[0]);
     var qs = p.toString();
-    history.replaceState(history.state, '', qs ? '?' + qs : location.pathname);
+    try { history.replaceState(history.state, '', qs ? '?' + qs : location.pathname); } catch (e) { /* the page works without it */ }
   }
   function loadState() {
     var p = new URLSearchParams(location.search);
     input.value = p.get('q') || '';
-    if (p.get('author') && authorCount[p.get('author')]) authorFilter = p.get('author');
+    // A name the list no longer uses ("Jean Calvin", now with John Calvin): its last word finds him.
+    if (authorCount.hasOwnProperty(p.get('author'))) authorFilter = p.get('author');
+    else if (p.get('author') && !input.value) input.value = surnameOf(p.get('author'));
     var s = p.get('sort');
     if (s && SORTS.some(function (o) { return o[0] === s; })) { sortV = s; sortChosen = true; }
     if (TYPES[p.get('type')]) typeV = p.get('type');
@@ -1358,6 +1539,9 @@
     var t = p.get('tradition') === 'Roman Catholic' ? 'Catholic' : p.get('tradition'); // links from before 2026-12-18
     if (TRADS.indexOf(t) >= 0) tradV = t;
     if (SUBJS.indexOf(p.get('subject')) >= 0) subjV = p.get('subject');
+    if (p.get('in') === 'books') mode = 'in';
+    var b = /^\d+$/.test(p.get('book') || '') ? bookIds[p.get('book')] : undefined;
+    if (b !== undefined) { bookFilter = b; drawBook(b); }
   }
 
   // ---------- events ----------
@@ -1366,17 +1550,33 @@
     clearBtn.hidden = !input.value;
     hasWords();
     clearTimeout(timer);
-    timer = setTimeout(function () { update(false, true); openSuggest(); scheduleBooks(); }, 120);
+    timer = setTimeout(function () { typed = true; update(false, true); typed = false; openSuggest(); }, 120);
   });
   input.addEventListener('focus', function () { setMenu(false); if (input.value.trim().length >= 2) openSuggest(); });
   input.addEventListener('blur', function () { setTimeout(closeSuggest, 100); });
-  clearBtn.addEventListener('click', function () { input.value = ''; closeSuggest(); hideBooks(); update(); input.focus(); });
+  clearBtn.addEventListener('click', function () { input.value = ''; closeSuggest(); if (modeAuto) setMode('titles'); update(); input.focus(); });
   function resetAll() {
     input.value = ''; typeV = ''; periodV = ''; tradV = ''; subjV = ''; authorFilter = ''; sortChosen = false; sortV = 'author';
-    hideBooks(); update(); input.focus();
+    setMode('titles'); update(); input.focus();
   }
   $('empty-clear').addEventListener('click', resetAll);
-    more.addEventListener('click', function () { showMore(); });
+  $('empty-in').addEventListener('click', function () { buzz(); setMode('in'); update(); });
+  more.addEventListener('click', function () { showMore(); });
+  // The start of the page: title pages, writers, and doors into the filters.
+  startEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || !units.length) return;
+    var d = b.dataset;
+    if (d.turn) { var tp = $('tp'); tp.scrollBy({ left: d.turn * tp.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' }); return; }
+    buzz();
+    if (d.book) { if (bookIds[d.book] !== undefined) openBook(bookIds[d.book]); return; }
+    if (d.author) { setAuthor(d.author); window.scrollTo(0, 0); return; }
+    if (d.subject) subjV = d.subject;
+    if (d.tradition) tradV = d.tradition;
+    if (d.period) periodV = d.period;
+    update();
+    window.scrollTo(0, 0);
+  });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) { if (entries[0].isIntersecting && !more.hidden) showMore(); }, { rootMargin: '1600px' }).observe(more);
   }
@@ -1406,15 +1606,14 @@
     units.forEach(function (u) { if (u.trad) tradsSeen[u.trad] = true; if (u.subj) subjsSeen[u.subj] = true; });
     loadState();
     update(true);
-    // A link with words in it looks in the books by itself, but not inside another site's frame or in a window
+    // A link with words in it looks in the books by itself (update has asked for it), but not inside another site's frame or in a window
     // another page opened: there the visitor's Enter (or a keystroke) asks, as with lookup.js's shared searches.
     // Otherwise a page could make its visitors run searches against their own daily limit.
     var sent = false;
     try { sent = window.top !== window.self || !!window.opener; } catch (e) { sent = true; }
-    if (!sent) scheduleBooks();
-    // The full printed titles are read while the page is idle, so the first book opened doesn't stall its motion.
-    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
-    idle(function () { loadFullTitles(); }, { timeout: 4000 });
+    if (sent) { clearTimeout(inTimer); inbooks.classList.remove('stale'); }
+    // The full printed titles (a large file) are asked for at the first touch of the list, not by every visitor.
+    list.addEventListener('pointerdown', loadFullTitles, { once: true });
   }).catch(function (err) {
     list.classList.remove('loading');
     list.textContent = '';

@@ -16,17 +16,22 @@ Also written:
 - each author's dates and a one-line note, from the books repo's authors.csv.
 - each work's tradition, for the Browse filter (see work_tradition below), and each author's year of death, so
   the Browse page can put a later edition or translation in its writer's century.
+- one name for a writer the library files under two or three (SAME_WRITER below).
+- each work's id in the live library, so the Browse page can search inside a book, and only the works that are live: the
+  catalog is read as it was when the live build was made (the connector's data/deployed-office.json), so books added to
+  the books repo are listed here once they can be searched and read. The connector's deploy/shelves.py makes the search
+  server's shelves from this file: run it with each batch of new books.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
 - docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the private
   scan-pages repo's work_scans.csv), the only ones a page link opens.
 """
-import csv, hashlib, io, json, os, pathlib, re, subprocess, sys, urllib.request
+import csv, hashlib, io, json, os, pathlib, re, sqlite3, subprocess, sys, urllib.request
 
 # The books repo is read from the local clone's origin/main ($COL_BOOKS, default ~/library-work/books), fetched first.
 BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
-def books_file(name):
-    return ["git", "-C", str(BOOKS), "show", f"origin/main:{name}"]
-FULL = books_file("catalog_full.csv")
+def books_file(name, commit="origin/main"):
+    return ["git", "-C", str(BOOKS), "show", f"{commit}:{name}"]
+CONNECTOR = pathlib.Path(os.environ.get("COL_CONNECTOR", pathlib.Path.home() / "library-connector"))
 PUBLIC = "https://raw.githubusercontent.com/Christian-open-library/.github/main/catalog.csv"
 AUTHORS = books_file("authors.csv")
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "catalog.json"
@@ -34,10 +39,27 @@ TITLES = OUT.with_name("titles.json")
 SCANS = OUT.with_name("scans.json")
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
-def fetch():
-    subprocess.run(["git", "-C", str(BOOKS), "fetch", "-q", "origin", "main"], capture_output=True, timeout=600)
+def live():
+    """(the books repo commit the live build was made from, {file path: work id} of the works in it), or
+    ("origin/main", {}) where the connector's build isn't here."""
     try:
-        out = subprocess.run(FULL, capture_output=True, timeout=180, check=True).stdout.decode("utf-8")
+        d = json.loads((CONNECTOR / "data/deployed-office.json").read_text(encoding="utf-8"))
+        build, commit = d["build"], d["repo_commit"]
+        if not re.fullmatch(r"[0-9]{8}-[0-9]{6}", build) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise ValueError("build or commit")
+        db = sqlite3.connect(f"file:{CONNECTOR / 'data/build' / build / 'library.sqlite'}?mode=ro", uri=True)
+        try:
+            return commit, dict(db.execute("SELECT key, id FROM works"))
+        finally:
+            db.close()
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as e:
+        print(f"note: no live build to match ({type(e).__name__}: {e}); works carry no ids", file=sys.stderr)
+        return "origin/main", {}
+
+def fetch(commit):
+    subprocess.run(["git", "-C", str(BOOKS), "fetch", "-q", "origin"], capture_output=True, timeout=600)
+    try:
+        out = subprocess.run(books_file("catalog_full.csv", commit), capture_output=True, timeout=180, check=True).stdout.decode("utf-8")
         if out.startswith("Author,Title,"):
             return out, "books repo"
     except Exception:
@@ -45,6 +67,48 @@ def fetch():
     return urllib.request.urlopen(PUBLIC, timeout=60).read().decode("utf-8"), "public catalog"
 
 WORKS_TRAD = books_file("work_traditions.csv")
+# Writers the library files under more than one name, each checked to be one person (the same dates in authors.csv, the
+# same surname): the name shown -> the others. The search server answers to and with the shown name (deploy/shelves.py).
+SAME_WRITER = {
+    "Al-Ghazzali": ["Ghazzali"],
+    "Alfred Plummer": ["A. Plummer"],
+    "Ambrose of Milan": ["Ambrose"],
+    "Anselm of Canterbury": ["Anselm"],
+    "Armand Jean du Plessis Richelieu": ["Armand Jean de Plessis Richelieu"],
+    "Charles Spurgeon": ["Charles H. Spurgeon"],
+    "Christina Rossetti": ["Christina Georgina Rossetti"],
+    "E. M. Bounds": ["Edward McKendree Bounds"],
+    "Ellen G. White": ["Ellen Gould Harmon White"],
+    "Ernst Wilhelm Hengstenberg": ["E. W. Hengstenberg"],
+    "Eusebius of Caesarea": ["Eusebius"],
+    "François Fénelon": ["François de Salignac de La Mothe- Fénelon"],
+    "François La Rochefoucauld": ["François duc de La Rochefoucauld"],
+    "Fyodor Dostoevsky": ["Fyodor Dostoyevsky"],
+    "Handley C. G. Moule": ["H. C. G. Moule", "Handley Moule"],
+    "Henry Elias Dosker": ["Henry E. Dosker"],
+    "Jacques-Bénigne Bossuet": ["Jacques Bénigne Bossuet"],
+    "James A. Wylie": ["J. A. Wylie"],
+    "James Barnett Taylor": ["James B. Taylor"],
+    "James Hudson Taylor": ["J. Hudson Taylor"],
+    "James W. Alexander": ["James Waddell Alexander"],
+    "Jean d'Espagne": ["Jean d' Espagne"],
+    "John Amos Comenius": ["Johann Amos Comenius"],
+    "John Calvin": ["Jean Calvin"],
+    "John R. Macduff": ["John Ross Macduff"],
+    "Margaret Fell Fox": ["Margaret Askew Fell Fox"],
+    "Matthew Gregory Lewis": ["M. G. Lewis"],
+    "Robert S. Candlish": ["Robert Candlish"],
+    "Samuel M. Janney": ["Samuel McPherson Janney"],
+    "Sir Hardress Waller": ["Sir Waller Hardress"],
+    "Thomas Browne": ["Sir Thomas Browne"],
+    "Thomas More": ["Sir Thomas More"],
+    "Ulrich Zwingli": ["Huldreich Zwingli"],
+    "Vladimir Soloviev": ["Vladimir Sergeyevich Solovyov"],
+    "W. G. Blaikie": ["W. Garden Blaikie"],
+    "William Hetherington": ["William Maxwell Hetherington"],
+}
+SHOWN = {other: shown for shown, others in SAME_WRITER.items() for other in others}
+
 # Each work's tradition, as the Browse page names it. Taken from, in order: the books repo's work_traditions.csv
 # (one row per work, for "Various", "Anonymous", writers who share a name and authors with no tradition); the
 # church tradition in a church record's folder (Denominations/<tradition>/<body>/); the author's row in authors.csv.
@@ -69,22 +133,25 @@ def fetch_work_traditions():
     return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
             if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
 
-WORK_SUBJ = books_file("work_subjects.csv")
-# Each work's subject, for the Browse page's Subject chips: the books repo's work_subjects.csv (one row per work).
+# Each work's subject, for the Browse page's Subject chips: the books repo's work_subjects.csv (one row per work), and the
+# same file on its browse-subjects branch while that waits to be merged (a change there would start a full build).
+WORK_SUBJ = [books_file("work_subjects.csv", "origin/browse-subjects"), books_file("work_subjects.csv")]
 SUBJECTS = ["Sermons", "Theology", "Bible commentary", "Devotion and prayer", "Church history and lives",
             "Controversy and apologetics", "Christian life and society", "Hymns and poetry", "Creeds and catechisms",
             "Church records and order", "Bibles and study helps", "Literature and philosophy", "Other"]
 
 def fetch_work_subjects():
     """File path -> subject from the books repo's work_subjects.csv, or {} if it can't be read."""
-    try:
-        out = subprocess.run(WORK_SUBJ, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
-    except Exception:
-        return {}
-    if not out.startswith("File,"):
-        return {}
-    return {r["File"].strip(): r["Subject"].strip() for r in csv.DictReader(io.StringIO(out))
-            if r.get("File") and (r.get("Subject") or "").strip() in SUBJECTS}
+    subjects = {}
+    for cmd in WORK_SUBJ:       # main last: a subject corrected there wins
+        try:
+            out = subprocess.run(cmd, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+        except Exception:
+            continue
+        if out.startswith("File,"):
+            subjects.update({r["File"].strip(): r["Subject"].strip() for r in csv.DictReader(io.StringIO(out))
+                             if r.get("File") and (r.get("Subject") or "").strip() in SUBJECTS})
+    return subjects
 
 # The scan lists live in Matt's private repo mattm4444/scan-pages since 2026-12-09 (out of the books repo, which every
 # library member can read): read from its clone on homebox, else through gh.
@@ -137,6 +204,8 @@ def fetch_authors():
     for r in csv.DictReader(io.StringIO(out)):
         name, dates, note = (r.get("Author") or "").strip(), (r.get("Dates") or "").strip(), (r.get("Note") or "").strip()
         trad = (r.get("Tradition") or "").strip()
+        # Said of the tradition, which the page shows only as a filter: nothing about the writer.
+        note = note.replace("Tradition is a best guess.", "").strip()
         if name and (dates or note or trad):
             notes[name] = [dates[:40], note[:160], trad, died(dates)]
     return notes
@@ -183,7 +252,7 @@ def short_title(title, cut_short):
 
 def spelling_modernizer():
     """A function giving a word's modern spelling, or None if the connector's table isn't here."""
-    root = pathlib.Path(os.environ.get("COL_CONNECTOR", pathlib.Path.home() / "library-connector"))
+    root = CONNECTOR
     try:
         sys.path.insert(0, str(root))
         from indexer import modernize as M
@@ -222,7 +291,8 @@ def old_spelling(year, source):
     return "umich.edu" in source or (y is not None and int(y.group(0)) < 1700)
 
 def main():
-    text, origin = fetch()
+    commit, ids = live()
+    text, origin = fetch(commit)
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Title")]
     modern = spelling_modernizer()
     # Names are left in their own spelling: Andrewes stays Andrewes.
@@ -238,15 +308,26 @@ def main():
         short = short_title(title, len(title) >= 60 and was_cut(title, ft))
         if modern and old_spelling(year, src):
             short = modern_title(short, modern, names)
-        works.append([r["Author"].strip(), title, year, r["Type"].strip(), src, lic,
+        writer = r["Author"].strip()
+        works.append([SHOWN.get(writer, writer), title, year, r["Type"].strip(), src, lic,
                       "" if short == title else short, work_tradition(r, by_file, authors),
-                      subj.get((r.get("File") or "").strip(), "")])
+                      subj.get((r.get("File") or "").strip(), ""), ids.get((r.get("File") or "").strip(), 0)])
         full.append("" if ft == title else ft)
+    for shown, others in SAME_WRITER.items():   # the fullest note any of his names has
+        notes = [authors[n] for n in (shown, *others) if n in authors]
+        if notes:
+            authors[shown] = max(notes, key=lambda a: (bool(a[0]), len(a[1])))
+    # A renamed writer's works move in among the works under the shown name (the list is in order of writers, then titles).
+    first = {}
+    for i, w in enumerate(works):
+        first.setdefault(w[0], i)
+    order = sorted(range(len(works)), key=lambda i: (first[works[i][0]], works[i][1].lower() if works[i][0] in SAME_WRITER else "", i))
+    works, full = [works[i] for i in order], [full[i] for i in order]
     held = {w[0] for w in works}
     # Sent to the page: dates, note and the year the author died (for the century filter).
     authors = {k: [v[0], v[1], v[3]] for k, v in sorted(authors.items()) if k in held and (v[0] or v[1])}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
-    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject"],
+    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject", "id"],
                                "titles": version, "works": works, "authors": authors},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
@@ -271,6 +352,7 @@ def main():
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
           f"{sum(1 for w in works if w[6])} short titles, "
           f"{sum(1 for w in works if w[7])} with a tradition, {sum(1 for w in works if w[8])} with a subject, "
+          f"{sum(1 for w in works if w[9])} with an id in the live library, "
           f"from the {origin}")
 
 if __name__ == "__main__":

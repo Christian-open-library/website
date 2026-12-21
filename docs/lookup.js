@@ -88,7 +88,7 @@
   var hero = document.querySelector('form.lk-hero');
   var heroInput = hero && hero.querySelector('input');
   // Phones get a shorter hint, so it isn't cut off.
-  function hints() { var t = phone.matches ? 'Search the library' : HINT; input.placeholder = t; if (heroInput) heroInput.placeholder = t; }
+  function hints() { var t = phone.matches ? 'Search the library' : HINT; input.placeholder = t; if (heroInput) heroInput.placeholder = 'Search inside the books'; }
   hints();
   if (phone.addEventListener) phone.addEventListener('change', hints);
   var isOpen = false, busy = false, from = null, lastQ = '', hidden = null;
@@ -166,12 +166,13 @@
 
   // The library's server answers (POST /search). Plain text, so the browser sends it without asking first; the
   // server answers this website only.
-  function search(q) {
+  // more: what narrows it, from the browse page (period, tradition, subject, type, author, works).
+  function search(q, more) {
     // Give up after 30 seconds if the server stalls.
     var stop = window.AbortController ? new AbortController() : null;
     var timer = stop ? setTimeout(function () { stop.abort(); }, 30000) : 0;
     return fetch('https://mcp.christianopenlibrary.org/search', {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ q: q }),
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(Object.assign({ q: q }, more)),
       signal: stop ? stop.signal : undefined
     }).then(function (r) {
       clearTimeout(timer);
@@ -581,6 +582,8 @@
       var list = el('div', 'lk-hits');
       d.hits.forEach(function (h) { list.appendChild(passage(h)); });
       body.appendChild(list);
+      if (!document.body.classList.contains('page-browse'))
+        body.appendChild(el('p', 'lk-next', 'Narrow these by century, tradition or writer in <a href="browse.html?in=books&amp;q=' + encodeURIComponent(lastQ) + '">Browse</a>.'));
       body.appendChild(el('p', 'lk-next', 'Ask your AI app, with these books behind it. <a href="setup.html">Set it up</a>'));
     });
     body.scrollTop = 0;
@@ -737,7 +740,7 @@
   window.bookSearch = function (q, el) { q = (q || '').trim(); buzz(); open(q, el); if (q) run(q); };
   // The browse page shows passages on the page itself as you type: it asks through here, and builds each passage
   // the way the panel does (share and copy included).
-  window.bookSearch.find = function (q) { lastQ = q; return search(q); };
+  window.bookSearch.find = function (q, more) { lastQ = q; return search(q, more); };
   window.bookSearch.passage = passage;
 
   // A page link: the printed page on its own, from a link that names the scan (id: more than one for a work in
