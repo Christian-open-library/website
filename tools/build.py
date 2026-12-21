@@ -183,6 +183,8 @@ def build():
         if name in ("404", "page"):
             # page.html shows nothing of its own without a page link: not for search engines.
             head_extra = '<meta name="robots" content="noindex">'
+        if name == "browse":   # the list is asked for with the page, not after its scripts
+            head_extra += '\n<link rel="preload" href="catalog.json" as="fetch" crossorigin>'
         og = f"og-{name}.png" if name in OG_ALT else "og.png"
         assert (OUT / "img" / og).exists(), f"no preview picture {og}: run tools/cards.js"
         og_alt = OG_ALT.get(name, OG_HOME_ALT)

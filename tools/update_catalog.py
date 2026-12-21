@@ -25,7 +25,7 @@ Also written:
 - docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the private
   scan-pages repo's work_scans.csv), the only ones a page link opens.
 """
-import csv, hashlib, io, json, os, pathlib, re, sqlite3, subprocess, sys, urllib.request
+import collections, csv, hashlib, io, json, os, pathlib, re, sqlite3, subprocess, sys, urllib.request
 
 # The books repo is read from the local clone's origin/main ($COL_BOOKS, default ~/library-work/books), fetched first.
 BOOKS = pathlib.Path(os.environ.get("COL_BOOKS", pathlib.Path.home() / "library-work/books"))
@@ -37,6 +37,7 @@ AUTHORS = books_file("authors.csv")
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "catalog.json"
 TITLES = OUT.with_name("titles.json")
 SCANS = OUT.with_name("scans.json")
+WRITERS = OUT.with_name("writers.json")
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
 def live():
@@ -290,6 +291,18 @@ def old_spelling(year, source):
     y = re.match(r"\d{4}", year or "")
     return "umich.edu" in source or (y is not None and int(y.group(0)) < 1700)
 
+# Under "author" in the catalog, with years, but not people.
+NOT_PEOPLE = re.compile(r"^(England and Wales|Scotland|Ireland|Great Britain)$|\b(Church of|(Catholic|Presbyterian|Moravian|Episcopal|Reformed|Lutheran) Church"
+                        r"|Churches|Assembly|Society|Council|Synod|Parliament)\b")
+
+def write_writers(works, authors):
+    """The search box on every page but Browse shows the way to a writer's books when the words are a writer's name:
+    people with two works or more, the most works first."""
+    n = collections.Counter(w[0] for w in works)
+    WRITERS.write_text(json.dumps([[a, authors[a][0]] for a, k in sorted(n.items(), key=lambda t: (-t[1], t[0]))
+                                   if k > 1 and authors.get(a, [""])[0] and not NOT_PEOPLE.search(a)],
+                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
 def main():
     commit, ids = live()
     text, origin = fetch(commit)
@@ -332,6 +345,7 @@ def main():
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
+    write_writers(works, authors)
     # Page links (page.html#id=...) open only these scans, the library's own archive.org books: a link could name any
     # archive.org item, and the page would mark its words and cite it under the library's name. Left as it was when
     # the catalog came without source links (the public copy), so page links never all stop at once.

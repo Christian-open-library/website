@@ -50,7 +50,7 @@
   var works = [], authorNotes = {}, titlesVersion = '';
   var units = [];
   var authorCount = {}, authorKey = {}, surnameKey = {}, authorNames = [];
-  var vocab = {}, vocabList = [];   // folded word -> { n, word }, for "did you mean"
+  var vocab = Object.create(null), vocabList = [];   // folded word -> { n, word }, for "did you mean"
   var matches = [], items = [], shown = 0, words = [], scores = null;
   var authorFilter = '', sortChosen = false, corrected = '';
   // Where the words are looked for: 'titles' (this list, in the browser) or 'in' (the text of the books, by the server).
@@ -84,12 +84,26 @@
   // ---------- text matching ----------
   // Lower case, no accents, and the usual old-spelling variants folded together:
   // vv = w, v = u, j = i, doubled letters single, and a final e dropped.
+  // Folded a word at a time, and each word only once while the list is prepared: the same words come back in title
+  // after title, and folding whole titles kept a phone busy for seconds before it could show anything.
+  var folded = new Map();
   function fold(s) {
+    var out = '', toks = String(s).split(/\s+/);
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (!t) continue;
+      var f = folded.get(t);
+      if (f === undefined) { f = foldWord(t); folded.set(t, f); }
+      if (f) out += out ? ' ' + f : f;
+    }
+    return out;
+  }
+  function foldWord(s) {
     return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9Ͱ-Ͽ֐-׿]+/g, ' ')
       .replace(/vv/g, 'w').replace(/v/g, 'u').replace(/j/g, 'i')
       .replace(/([a-z])\1+/g, '$1')
-      .replace(/(\w{3,})e\b/g, '$1');
+      .replace(/(\w{3,})e\b/g, '$1').trim();
   }
   // Every word of the query must begin a word of the text ("sin" finds "sinners", not "business").
   function has(key, w) { return key.indexOf(' ' + w) >= 0; }
@@ -116,7 +130,13 @@
     return toks.length ? toks[toks.length - 1] : '';
   }
   function shownTitle(i) { return works[i][6] || works[i][1]; }
-  function letterOf(u) { return sortV === 'title' ? initial(units[u].titleNoArt) : units[u].letter; }
+  function letterOf(u) { return sortV === 'title' ? initial(noArt(units[u])) : units[u].letter; }
+  // The title without its "The" or "A", worked out when first asked for.
+  function noArt(u) { return u.titleNoArt === undefined ? (u.titleNoArt = noArticle(u.title)) : u.titleNoArt; }
+  var byTitle = (function () {
+    var c = window.Intl && Intl.Collator ? new Intl.Collator().compare : function (a, b) { return a.localeCompare(b); };
+    return function (a, b) { return c(noArt(units[a]), noArt(units[b])); };
+  })();
   function periodOfYear(y) {
     for (var k = 0; k < PERIODS.length; k++) {
       if (PERIODS[k][2] === null ? isNaN(y) : (!isNaN(y) && PERIODS[k][2](y))) return PERIODS[k][0];
@@ -139,62 +159,109 @@
   }
 
   // ---------- building the units ----------
+  var vocabSeen = new Map();
   function addVocab(text) {
     text.split(/[^\wÀ-ɏ'-]+/).forEach(function (raw) {
-      var w = raw.replace(/^['-]+|['-]+$/g, '').toLowerCase();
-      if (w.length < 3 || /\d/.test(w)) return;
-      var f = fold(w).trim();
-      if (!f || f.indexOf(' ') >= 0) return;
-      var v = vocab[f] || (vocab[f] = { n: 0, word: w });
-      v.n++;
+      var v = vocabSeen.get(raw);
+      if (v === undefined) {
+        v = null;
+        var w = raw.replace(/^['-]+|['-]+$/g, '').toLowerCase();
+        if (w.length >= 3 && !/\d/.test(w)) {
+          var f = foldWord(w);
+          if (f && f.indexOf(' ') < 0) v = vocab[f] || (vocab[f] = { n: 0, word: w });
+        }
+        vocabSeen.set(raw, v);
+      }
+      if (v) v.n++;
     });
   }
+  // First only what the list needs to be drawn: the editions of a work folded together, its writer, year and letter.
+  // The search words of each work (index) come after, a slice at a time, so the page is on screen and scrolls at once.
   function build(data) {
     works = data.works;
     authorNotes = data.authors || {};
     titlesVersion = data.titles || '';
-    var byKey = {};
-    works.forEach(function (w, i) {
-      var t = shownTitle(i);
-      var k = w[0] + '|' + w[3] + '|' + fold(noArticle(t.replace(/…$/, ''))).trim();
-      var u = byKey[k];
-      if (u === undefined) {
-        u = byKey[k] = units.length;
-        units.push({ ed: [], author: w[0] || 'Unknown author', title: t, type: w[3], years: [], periods: {} });
+    var byKey = new Map(), surnames = {}, letters = {};
+    for (var i = 0; i < works.length; i++) {
+      var w = works[i], t = shownTitle(i);
+      var k = w[0] + '|' + w[3] + '|' + fold(noArticle(t.replace(/…$/, '')));
+      var at = byKey.get(k);
+      if (at === undefined) {
+        byKey.set(k, at = units.length);
+        units.push({ ed: [], author: w[0] || 'Unknown author', title: t, type: w[3], years: [], periods: {}, ids: [] });
       }
-      units[u].ed.push(i);
-      addVocab(w[0] + ' ' + t + ' ' + w[1]);
-    });
-    vocabList = Object.keys(vocab);
+      units[at].ed.push(i);
+    }
     units.forEach(function (u, ui) {
-      var titles = u.ed.map(function (i) { return shownTitle(i) + ' ' + works[i][1]; }).join(' ');
-      var died = (authorNotes[u.author] || [])[2];
+      var died = (authorNotes[u.author] || [])[2], lo = Infinity, hi = -Infinity;
       u.trad = works[u.ed[0]][7] || '';
       if (u.trad === 'Roman Catholic') u.trad = 'Catholic'; // a catalog.json cached from before 2026-12-18
       u.subj = works[u.ed[0]][8] || '';
       u.ed.forEach(function (i) {
-        var y = parseInt(works[i][2], 10);
+        var y = parseInt(works[i][2], 10), id = works[i][9];
         u.years.push(y);
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
         // A later edition, or one with no year, counts in the writer's lifetime.
         u.periods[periodOfYear(typeof died === 'number' && (isNaN(y) || y > died) ? died : y)] = true;
+        if (id) { u.ids.push(id); bookIds[id] = ui; }
       });
-      var ys = u.years.filter(function (y) { return !isNaN(y); });
-      u.year = ys.length ? Math.min.apply(null, ys) : NaN;
-      u.yearText = !ys.length ? '' : (Math.max.apply(null, ys) > u.year ? u.year + '+' : String(u.year));
-      u.aKey = ' ' + fold(u.author) + ' ';
-      u.tKey = ' ' + fold(titles) + ' ';
-      u.key = u.aKey + u.tKey + ' ' + fold(u.ed.map(function (i) { return works[i][2]; }).join(' ') + ' ' + u.type) + ' ';
-      u.ids = u.ed.map(function (i) { return works[i][9]; }).filter(Boolean);
-      u.ids.forEach(function (id) { bookIds[id] = ui; });
-      u.surname = ' ' + fold(surnameOf(u.author));
-      u.letter = initial(surnameOf(u.author));
-      u.titleNoArt = noArticle(u.title);
-      u.titleKey = ' ' + fold(u.titleNoArt) + ' ';
-      authorCount[u.author] = (authorCount[u.author] || 0) + 1;
-      authorKey[u.author] = u.aKey;
-      surnameKey[u.author] = u.surname;
+      u.year = lo === Infinity ? NaN : lo;
+      u.yearText = lo === Infinity ? '' : hi > lo ? lo + '+' : String(lo);
+      if (!authorCount.hasOwnProperty(u.author)) {
+        authorCount[u.author] = 0;
+        letters[u.author] = initial(surnames[u.author] = surnameOf(u.author));
+      }
+      authorCount[u.author]++;
+      u.last = surnames[u.author];
+      u.letter = letters[u.author];
     });
     authorNames = Object.keys(authorCount);
+  }
+  // The words of each work, for searching. Done in slices once the list is on screen; the first search finishes what
+  // is left at once.
+  var indexed = 0, indexTimer = 0;
+  function indexUnit(u) {
+    if (authorKey[u.author] === undefined) {
+      authorKey[u.author] = ' ' + fold(u.author) + ' ';
+      surnameKey[u.author] = ' ' + fold(u.last);
+    }
+    u.aKey = authorKey[u.author];
+    u.surname = surnameKey[u.author];
+    var titles = '', years = '';
+    u.ed.forEach(function (i) { titles += shownTitle(i) + ' ' + works[i][1] + ' '; years += works[i][2] + ' '; });
+    u.tKey = ' ' + fold(titles) + ' ';
+    u.key = u.aKey + u.tKey + ' ' + fold(years + u.type) + ' ';
+    u.titleKey = ' ' + fold(noArt(u)) + ' ';
+  }
+  function index() {
+    if (indexed >= units.length) return;
+    clearTimeout(indexTimer);
+    while (indexed < units.length) indexUnit(units[indexed++]);
+    folded.clear();
+    indexTimer = setTimeout(vocabSlice, 600);
+  }
+  function indexSlice() {
+    if (indexed >= units.length) return;
+    var till = performance.now() + 10;
+    while (indexed < units.length && performance.now() < till) for (var n = 0; n < 40 && indexed < units.length; n++) indexUnit(units[indexed++]);
+    if (indexed >= units.length) { folded.clear(); indexTimer = setTimeout(vocabSlice, 50); return; }
+    indexTimer = setTimeout(indexSlice, 6);
+  }
+  // Every word in the list, for "did you mean": after the index, in slices too; a search that finds nothing before
+  // then finishes it.
+  var worded = 0;
+  function addWork(i) { addVocab(works[i][0] + ' ' + shownTitle(i) + ' ' + works[i][1]); }
+  function vocabDone() { if (!vocabList.length) { vocabList = Object.keys(vocab); vocabSeen = null; } }
+  function vocabSlice() {
+    if (vocabList.length) return;
+    var till = performance.now() + 10;
+    while (worded < works.length && performance.now() < till) for (var n = 0; n < 40 && worded < works.length; n++) addWork(worded++);
+    if (worded >= works.length) vocabDone(); else setTimeout(vocabSlice, 6);
+  }
+  function allWords() {
+    while (worded < works.length) addWork(worded++);
+    vocabDone();
   }
 
   // ---------- scoring ----------
@@ -244,6 +311,7 @@
   // The first try leaves alone any word that begins a known word; the second (strict) try
   // only words that are known words ("mathew henri" -> "mathew henry").
   function correction(raw, strict) {
+    allWords();
     var changed = false;
     var out = raw.trim().split(/\s+/).map(function (part) {
       var w = fold(part).trim();
@@ -515,7 +583,7 @@
     }
     return fullWaiting;
   }
-  function edition(i, u, many) {
+  function edition(i, u, many, whole) {
     var w = works[i], box = document.createElement('div');
     box.className = 'w-ed';
     if (many) box.appendChild(cell('w-ed-year', w[2] || 'No year'));
@@ -540,7 +608,7 @@
       a.className = 'w-src';
       var lab = sourceLabel(src);
       a.innerHTML = OPEN;
-      a.appendChild(document.createTextNode('Read at ' + lab[0]));
+      a.appendChild(document.createTextNode((whole ? 'Read the whole book at ' : 'Read at ') + lab[0]));
       a.title = lab[1];
       links.appendChild(a);
     }
@@ -566,7 +634,7 @@
     box.appendChild(who);
     var many = u.ed.length > 1;
     u.ed.slice().sort(function (a, b) { return (parseInt(works[a][2], 10) || 9999) - (parseInt(works[b][2], 10) || 9999); })
-      .forEach(function (i) { box.appendChild(edition(i, u, many)); });
+      .forEach(function (i) { box.appendChild(edition(i, u, many, whole)); });
     if (!whole && u.ids.length) {
       var s = document.createElement('button');
       s.type = 'button';
@@ -626,6 +694,7 @@
   // Authors the words name ("owen"), or with loose set, whose names the words merely begin ("bax").
   function authorsMatching(ws, loose) {
     if (!ws.length || ws.join('').length < (loose ? 2 : 3)) return [];
+    index();
     return authorNames.filter(function (a) {
       return ws.every(function (w) { return has(authorKey[a], w); }) && (loose || ws.some(function (w) { return names(a, w); }));
     }).sort(function (a, b) { return authorCount[b] - authorCount[a]; });
@@ -674,6 +743,7 @@
     cards.hidden = false;
   }
   function setAuthor(name, keep) {
+    if (name) index();
     authorFilter = name;
     bookFilter = -1;
     if (name && !keep) setMode('titles');
@@ -793,9 +863,9 @@
     var mode = sortV;
     var copy = arr.slice();
     if (mode === 'best' && scores) {
-      copy.sort(function (a, b) { return (scores[b] - scores[a]) || units[a].titleNoArt.localeCompare(units[b].titleNoArt); });
+      copy.sort(function (a, b) { return (scores[b] - scores[a]) || byTitle(a, b); });
     } else if (mode === 'title') {
-      copy.sort(function (a, b) { return units[a].titleNoArt.localeCompare(units[b].titleNoArt); });
+      copy.sort(byTitle);
     } else if (mode === 'year' || mode === 'year-desc') {
       var dir = mode === 'year' ? 1 : -1;
       copy.sort(function (a, b) {
@@ -813,14 +883,24 @@
     }
     return copy;
   }
+  // Typing on ("owe", "owen") only narrows what the letters before found, so only those are looked through.
+  var last = null;
   function textMatches(ws) {
-    var hits = [];
-    for (var u = 0; u < units.length; u++) {
+    var hits = [], from = null, n = units.length;
+    if (ws.length) {
+      index();
+      if (last && last.author === authorFilter && last.ws.length <= ws.length && last.ws.every(function (w, i) { return ws[i].indexOf(w) === 0; })) {
+        from = last.hits; n = from.length;
+      }
+    }
+    for (var i = 0; i < n; i++) {
+      var u = from ? from[i] : i;
       if (authorFilter && units[u].author !== authorFilter) continue;
       var k = units[u].key, ok = true;
       for (var j = 0; j < ws.length; j++) { if (!has(k, ws[j])) { ok = false; break; } }
       if (ok) hits.push(u);
     }
+    if (ws.length) last = { ws: ws, author: authorFilter, hits: hits };
     return hits;
   }
   function inPeriod(u, pd) { return !pd || units[u].periods[pd]; }
@@ -845,6 +925,12 @@
   var lastHits = [], tradMore = false, subjMore = false;
   function drawMenu(hits) {
     lastHits = hits;
+    toggle.hidden = bookFilter >= 0;
+    if (menuOpen || inside()) drawChips(hits); else whenEl.hidden = true;
+    drawOn();
+  }
+  // The chips and their counts: only while the menu is open, or over the passages (the centuries).
+  function drawChips(hits) {
     var tc = {}, pc = {}, rc = {}, sc = {};
     hits.forEach(function (u) {
       var okType = !typeV || units[u].type === typeV, okPeriod = inPeriod(u, periodV), okTrad = inTrad(u, tradV),
@@ -857,7 +943,6 @@
     chipsSort.textContent = '';
     chipsSort.hidden = inside();
     chipsPeriod.hidden = mode === 'in' && !authorFilter;   // the row over the passages has the centuries
-    toggle.hidden = bookFilter >= 0;
     drawWhen(pc);
     SORTS.forEach(function (s) {
       if (s[0] === 'best' && !words.length) return;
@@ -899,7 +984,9 @@
       chipsTrad.appendChild(more);
     }
     chipsTrad.hidden = !chipsTrad.firstChild;
-    // Under the box, what is on, each with a cross to take it off.
+  }
+  // Under the box, what is on, each with a cross to take it off.
+  function drawOn() {
     onChips.textContent = '';
     var on = [];
     if (typeV) on.push([TYPES[typeV], function () { typeV = ''; }]);
@@ -924,6 +1011,7 @@
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     bar.classList.toggle('open', open);
     if (open) {
+      drawChips(lastHits);
       menu.hidden = false;
       if (!calm && menu.animate) {
         // It grows out of the icon.
@@ -1278,8 +1366,9 @@
     // Authors the words name come first; authors whose names they only begin come after a few titles.
     var strong = authorFilter ? [] : authorsMatching(ws).slice(0, 3);
     var weak = authorFilter ? [] : authorsMatching(ws, true).filter(function (a) { return strong.indexOf(a) < 0; }).slice(0, 2);
-    var hits = textMatches(ws);
-    hits.sort(function (a, b) { return (score(units[b], ws) - score(units[a], ws)) || units[a].titleNoArt.localeCompare(units[b].titleNoArt); });
+    var hits = textMatches(ws).slice(), sc = scores || {};
+    hits.forEach(function (u) { if (sc[u] === undefined) sc[u] = score(units[u], ws); });
+    hits.sort(function (a, b) { return (sc[b] - sc[a]) || byTitle(a, b); });
     var titles = hits.slice(0, 6 - strong.length - Math.min(weak.length, 6 - strong.length - Math.min(hits.length, 3)));
     var picks = strong.map(function (a) { return { author: a }; });
     titles.slice(0, 3).forEach(function (u) { picks.push({ unit: u }); });
@@ -1362,7 +1451,15 @@
     if (key === inQ) return;   // already being looked for, or shown
     if (wait && (Date.now() < holdUntil || bookFull[bookFilter])) return;   // the server asked for a pause: Enter still asks
     inbooks.classList.add('stale');
-    inTimer = setTimeout(booksFor, inCache[key] ? 0 : wait ? 1200 : 60);
+    inTimer = setTimeout(booksFor, inCache[key] ? 0 : wait ? pause() : 60);
+  }
+  // How long to wait after the last letter: short, unless this visitor's typing has already asked several times in
+  // the last minute (the server allows 12), so that Enter always has a search left.
+  var asked = [];
+  function pause() {
+    var now = Date.now();
+    asked = asked.filter(function (t) { return now - t < 60000; });
+    return asked.length < 6 ? 650 : 1800;
   }
   function booksFor() {
     clearTimeout(inTimer);
@@ -1374,6 +1471,11 @@
     var gen = ++inGen;
     if (inCache[key]) { box.classList.remove('fd-busy'); drawBooks(inCache[key]); return; }
     box.classList.add('fd-busy');
+    asked.push(Date.now());
+    if (inbooks.hidden || !inbooks.querySelector('.lk-hit')) {   // nothing to look at yet: the shape of what is coming
+      inbooks.textContent = ''; inbooks.classList.remove('stale');
+      inbooks.appendChild(window.bookSearch.waiting()); inbooks.hidden = false;
+    }
     window.bookSearch.find(raw, w).then(function (d) {
       if (gen !== inGen) return;
       box.classList.remove('fd-busy');
@@ -1390,22 +1492,24 @@
   }
   // Nothing typed yet: a few searches to start from.
   var TRIES = ['assurance of salvation', 'why does God seem silent when I pray', 'raising children in the faith', 'facing death without fear'];
+  var BOOK_TRIES = ['prayer', 'suffering', 'the love of God'];
   function tryList(words) {
     var ul = document.createElement('ul');
     ul.className = 'ib-try';
     words.forEach(function (t) {
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.textContent = t;
-      b.addEventListener('click', function () { buzz(); input.value = t; setMode('in'); update(); });
+      b.addEventListener('click', function () { buzz(); input.value = t; if (bookFilter < 0) setMode('in'); update(); });
       li.appendChild(b); ul.appendChild(li);
     });
     return ul;
   }
   function drawTries() {
-    if (bookFilter >= 0 || authorFilter) return;
+    if (authorFilter || (bookFilter >= 0 && !units[bookFilter].ids.length)) return;
     inbooks.textContent = '';
     inbooks.classList.remove('stale');
-    inbooks.appendChild(tryList(TRIES));
+    if (bookFilter >= 0) inbooks.appendChild(cell('ib-note', 'What does this book say about'));
+    inbooks.appendChild(tryList(bookFilter >= 0 ? BOOK_TRIES : TRIES));
     inbooks.hidden = false;
   }
   // On this page a passage's writer and title lead on: the writer to the same words in that writer's books, the title to the book.
@@ -1555,9 +1659,9 @@
     clearBtn.hidden = !input.value;
     hasWords();
     clearTimeout(timer);
-    timer = setTimeout(function () { typed = true; update(false, true); typed = false; openSuggest(); }, 120);
+    timer = setTimeout(function () { typed = true; update(false, true); typed = false; openSuggest(); }, 60);
   });
-  input.addEventListener('focus', function () { setMenu(false); if (input.value.trim().length >= 2) openSuggest(); });
+  input.addEventListener('focus', function () { if (window.bookSearch) window.bookSearch.warm(); setMenu(false); if (input.value.trim().length >= 2) openSuggest(); });
   input.addEventListener('blur', function () { setTimeout(closeSuggest, 100); });
   clearBtn.addEventListener('click', function () { input.value = ''; closeSuggest(); if (modeAuto) setMode('titles'); update(); input.focus(); });
   function resetAll() {
@@ -1611,6 +1715,7 @@
     units.forEach(function (u) { if (u.trad) tradsSeen[u.trad] = true; if (u.subj) subjsSeen[u.subj] = true; });
     loadState();
     update(true);
+    indexTimer = setTimeout(indexSlice, 300);
     // A link with words in it looks in the books by itself (update has asked for it), but not inside another site's frame or in a window
     // another page opened: there the visitor's Enter (or a keystroke) asks, as with lookup.js's shared searches.
     // Otherwise a page could make its visitors run searches against their own daily limit.

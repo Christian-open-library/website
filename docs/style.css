@@ -292,6 +292,7 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 .bk .w-more { display: block; margin-top: .7rem; padding-top: 0; border-top: 0; }
 .bk .ac-btn { color: var(--muted); margin: -.3rem -.4rem 0 0; }
 @media (hover: hover) { .bk .ac-btn:hover { background: var(--tile); } }
+.bk .w-src { white-space: normal; }
 button.w-src { padding: 0; border: 0; background: none; font: 600 .92rem/1.4 var(--sans); cursor: pointer; }
 
 /* The centuries over the passages. */
@@ -299,9 +300,10 @@ button.w-src { padding: 0; border: 0; background: none; font: 600 .92rem/1.4 var
 .when .fd-chip { height: 2.05rem; padding: 0 .8rem; font-size: .88rem; }
 .ib-to { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--dots); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (hover: hover) { .ib-to:hover { text-decoration-color: currentColor; } }
-.prose ul.ib-try { list-style: none; margin: .6rem 0 1rem; padding: 0; }
+.prose ul.ib-try { list-style: none; margin: .6rem 0 .3rem; padding: 0; }
 .ib-try li { margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
 .ib-try li::before { content: none; }
+.ib-try li:last-child { border-bottom: 0; }
 .ib-try button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3rem; padding: .5rem 0; border: 0; background: none; color: var(--ink); font: 400 1.12rem/1.35 var(--serif); text-align: left; cursor: pointer; }
 .ib-try button::before { content: ""; flex: none; width: 1.05rem; height: 1.05rem; background: var(--muted); -webkit-mask: var(--mag) center / contain no-repeat; mask: var(--mag) center / contain no-repeat; }
 @media (hover: hover) { .ib-try button:hover { text-decoration: underline; text-decoration-color: var(--dots); text-underline-offset: .2em; } }
@@ -979,6 +981,25 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 .lk-icon.lk-ok { color: var(--ink); }
 .lk-icon.lk-ok svg { animation: lk-snap .35s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes lk-snap { from { transform: scale(.4); } to { transform: none; } }
+/* While the server looks: passages in outline, shown only if the answer takes a moment. */
+.lk-ph { padding: 0 1.4rem .6rem; animation: lk-ph-in .3s .18s both; }
+.inbooks .lk-ph { padding: 0; }
+.lk-ph div { padding: 1.3rem 0 1.15rem; border-bottom: 1px solid var(--line); }
+.lk-ph div:last-child { border-bottom: 0; }
+.lk-ph i, .lk-ph b { display: block; height: .8rem; margin-bottom: .75rem; border-radius: 4px; background: var(--line); animation: skel 1.4s ease-in-out infinite; }
+.lk-ph i:nth-last-child(2) { width: 58%; }
+.lk-ph b { width: 32%; height: .65rem; margin: .3rem 0 0; }
+@keyframes lk-ph-in { from { opacity: 0; } to { opacity: 1; } }
+/* The words are a writer's name: the way to that writer's books. */
+.lk-writers { padding: 0 1.4rem; border-bottom: 1px solid var(--line); }
+.lk-writer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; padding: .85rem 0; color: var(--ink); text-decoration: none; }
+.lk-writer + .lk-writer { border-top: 1px solid var(--line); }
+.lk-writer .lk-dates { color: var(--muted); font-size: .88rem; }
+.lk-wgo { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; font-size: .92rem; font-weight: 600; }
+.lk-wgo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+@media (hover: hover) { .lk-writer:hover .lk-wgo svg { transform: translateX(3px); } }
+@media (max-width: 40rem) { .lk-ph, .lk-writers { padding-left: 1rem; padding-right: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .lk-ph, .lk-ph i, .lk-ph b { animation: none; } .lk-wgo svg { transition: none; } }
 .lk-next { margin: 0; padding: 1rem 1.4rem 1.2rem; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
 .lk-next a { font-weight: 600; }
 

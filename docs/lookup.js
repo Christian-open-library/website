@@ -14,6 +14,7 @@
   var FB = '<svg viewBox="0 0 24 24" aria-hidden="true" class="lk-fill"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.87.25-1.46 1.5-1.46h1.6V4.46a21 21 0 0 0-2.3-.16c-2.3 0-3.8 1.4-3.8 3.96v2.24H8v3h2.5V21z"/></svg>';
   var MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4.5 6.5L12 12.5l7.5-6"/></svg>';
   var DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   var PAGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16h7"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -186,12 +187,68 @@
     });
   }
 
+  // The connection to the server is opened as soon as someone goes to a search box, so the first search doesn't wait for it.
+  var warmed = false;
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    var l = el('link'); l.rel = 'preconnect'; l.href = 'https://mcp.christianopenlibrary.org'; l.crossOrigin = 'anonymous';
+    document.head.appendChild(l);
+    if (!document.body.classList.contains('page-browse')) loadWriters();
+  }
+  // Three empty passages in the shape of what is coming, faded in only if the answer takes a moment.
+  function waiting() {
+    var w = el('div', 'lk-ph', '<div><i></i><i></i><i></i><b></b></div><div><i></i><i></i><b></b></div><div><i></i><i></i><i></i><b></b></div>');
+    w.setAttribute('aria-hidden', 'true');
+    return w;
+  }
+  // Writers by name, those with the most books first (writers.json, made with the catalog): when the words are a
+  // writer's name, the way to their books shows at once, over the passages.
+  var writers = null, writersAsked = null;
+  function plain(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function loadWriters() {
+    if (!writersAsked) writersAsked = fetch('writers.json').then(function (r) { return r.json(); }).then(function (d) {
+      writers = d.map(function (w) { return { name: w[0], dates: w[1], key: plain(w[0].replace(/\(.*?\)/g, '')).split(' ') }; });
+    }).catch(function () { writersAsked = null; });
+    return writersAsked;
+  }
+  function writersNamed(q) {
+    var ws = plain(q).split(' ').filter(Boolean);
+    if (!writers || !ws.length || ws.length > 5) return [];
+    return writers.filter(function (w) {
+      return ws.indexOf(w.key[w.key.length - 1]) >= 0 && ws.every(function (x) { return w.key.some(function (k) { return k.indexOf(x) === 0; }); });
+    }).slice(0, 2);
+  }
+  function writerRows(q) {
+    var found = document.body.classList.contains('page-browse') ? [] : writersNamed(q), box = el('div', 'lk-writers');
+    found.forEach(function (w) {
+      box.appendChild(el('a', 'lk-writer', '<span class="lk-who">' + esc(w.dates ? w.name.replace(/\s*\([^)]*\d{3}[^)]*\)/, '') : w.name) + '</span>' + (w.dates ? ' <span class="lk-dates">' + esc(w.dates) + '</span>' : '') +
+        '<span class="lk-wgo">See the books' + ARROW + '</span>')).href = 'browse.html?author=' + encodeURIComponent(w.name);
+    });
+    return found.length ? box : null;
+  }
+
+  var turn = 0, answers = {};   // answers already shown on this page: the same words show them again at once
   function run(q) {
     q = (q || '').trim();
-    if (!q || busy) return;
+    if (!q || (busy && q === lastQ)) return;
     lastQ = q;
+    var mine = ++turn;   // new words while the last are still being looked for: only the newest answer is shown
+    if (answers[q]) { setBusy(false); render(answers[q]); return; }
     setBusy(true);
-    search(q).then(function (d) { setBusy(false); render(d); buzz(); }, function (e) {
+    if (viewing || panel.classList.contains('lk-viewing')) { ask++; viewing = null; panel.classList.remove('lk-viewing', 'lk-solo'); }
+    grow(function () {
+      body.innerHTML = '';
+      var rows = writerRows(q);
+      if (rows) body.appendChild(rows);
+      body.appendChild(waiting());
+    });
+    if (!writers && writersAsked) writersAsked.then(function () {
+      var rows = mine === turn && !body.querySelector('.lk-writers') && writerRows(q);
+      if (rows) body.insertBefore(rows, body.firstChild);
+    });
+    search(q).then(function (d) { if (mine !== turn) return; answers[q] = d; setBusy(false); render(d); buzz(); }, function (e) {
+      if (mine !== turn) return;
       setBusy(false);
       var say = e && e.say ? esc(e.say) : 'The search didn&rsquo;t answer. Try again in a moment.';
       grow(function () { body.innerHTML = '<p class="lk-msg">' + say + '</p>'; });
@@ -562,6 +619,8 @@
     if (viewing || panel.classList.contains('lk-viewing')) { ask++; viewing = null; panel.classList.remove('lk-viewing', 'lk-solo'); }
     grow(function () {
       body.innerHTML = '';
+      var rows = writerRows(lastQ);
+      if (rows) body.appendChild(rows);
       if (d.note) body.appendChild(el('p', 'lk-note', esc(d.note)));
       if (!d.hits || !d.hits.length) {
         body.appendChild(el('p', 'lk-msg', d.message ? esc(d.message) : 'Nothing in the books for that. Try other words.'));
@@ -604,6 +663,9 @@
   // As soon as there is something to search, the arrow springs up; it settles back if the box is cleared.
   function has(f, i) { f.classList.toggle('lk-has', i.value.trim() !== ''); }
   input.addEventListener('input', function () { has(form, input); });
+  input.addEventListener('focus', warm);
+  if (heroInput) heroInput.addEventListener('focus', warm);
+  launch.addEventListener('pointerenter', warm);
   if (heroInput) heroInput.addEventListener('input', function () { has(hero, heroInput); });
   form.addEventListener('submit', function (e) { e.preventDefault(); input.blur(); run(input.value); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !phone.matches) { e.preventDefault(); run(input.value); } });
@@ -742,6 +804,8 @@
   // the way the panel does (share and copy included).
   window.bookSearch.find = function (q, more) { lastQ = q; return search(q, more); };
   window.bookSearch.passage = passage;
+  window.bookSearch.warm = warm;
+  window.bookSearch.waiting = waiting;
 
   // A page link: the printed page on its own, from a link that names the scan (id: more than one for a work in
   // volumes), the sentence to mark (w) and five of its words (q). page.html opens one at once; on any other page a

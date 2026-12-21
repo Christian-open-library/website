@@ -6,6 +6,7 @@
 <title>Browse the library · Christian Open Library</title>
 <meta name="description" content="Find an author or a title in the Christian Open Library, or search inside the books by subject, tradition and century.">
 <link rel="canonical" href="https://christianopenlibrary.org/browse.html">
+<link rel="preload" href="catalog.json" as="fetch" crossorigin>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121315">
@@ -25,7 +26,7 @@
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/og-browse.png?v=eda34733">
 <meta name="twitter:image:alt" content="Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=beba86d9">
+<link rel="stylesheet" href="style.css?v=0b0654f0">
 </head>
 <body class="page-browse">
 <a class="skip" href="#main">Skip to the page</a>
@@ -95,7 +96,7 @@
 <p id="notice" class="notice" role="status" hidden></p>
 <div id="start" class="start">
   <section aria-labelledby="st-books">
-    <div class="st-head"><h2 id="st-books">Open a book</h2><span class="st-turn"><button type="button" class="fd-icon" data-turn="-1" aria-label="Earlier books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="fd-icon" data-turn="1" aria-label="More books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+    <div class="st-head"><h2 id="st-books">Search inside a book</h2><span class="st-turn"><button type="button" class="fd-icon" data-turn="-1" aria-label="Earlier books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="fd-icon" data-turn="1" aria-label="More books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
     <ul id="tp" class="tp" tabindex="0" aria-labelledby="st-books">
       <li><button type="button" data-book="1498"><img src="img/title-pages/1498.jpg" width="300" height="468" alt=""><span class="tp-t">The Institution of Christian Religion</span><span class="tp-a">John Calvin</span></button></li>
       <li><button type="button" data-book="84"><img src="img/title-pages/84.jpg" width="300" height="468" alt=""><span class="tp-t">The Religious Affections</span><span class="tp-a">Jonathan Edwards</span></button></li>
@@ -168,7 +169,7 @@
 
 <h2>Reading the books</h2>
 <p>To search inside them from your AI app, <a href="setup.html">add the library to it</a>.</p>
-<script src="browse.js?v=8fea1f11" defer></script>
+<script src="browse.js?v=a391b7cd" defer></script>
 </div>
 </main>
 <footer class="site">
@@ -196,6 +197,6 @@
   </div>
 </footer>
 <script src="site.js?v=b209b9e4" defer></script>
-<script src="lookup.js?v=4773ec3c" defer></script>
+<script src="lookup.js?v=458a8be9" defer></script>
 </body>
 </html>
