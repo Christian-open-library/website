@@ -341,7 +341,7 @@
   // on a fast computer and a whole second on a slow one.
   // Watches the last row drawn; when it nears the screen, the next rows are drawn.
   var ahead = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    if (es[es.length - 1].isIntersecting && shown < items.length) showMore();
+    if (!dragging && es[es.length - 1].isIntersecting && shown < items.length) showMore();
   }, { rootMargin: '2000px 0px' }) : null;
   function grouped() { return sortV === 'title' || (sortV === 'author' && !authorFilter); }
   // The list is drawn as a window: items[start] to items[shown - 1] are on the page; room is kept above and below
@@ -428,12 +428,12 @@
     headEls = Array.prototype.slice.call(list.querySelectorAll('li.letter'));
   }
   // Start the window afresh at item k (a far jump).
-  function rewindow(k) {
+  function rewindow(k, n) {
     k = Math.max(0, k);
     if (headAt[k] >= 0 && k - headAt[k] <= 300) k = headAt[k];   // from its letter, when near, so the letter is pinned
     list.textContent = '';
     start = shown = k;
-    showMore();
+    showMore(n);
     list.style.paddingTop = start > 0 ? Math.round(span(0, start)) + 'px' : '';
   }
   // Rows above the window, drawn as you scroll up to them. The page is moved by any difference between the room
@@ -1128,8 +1128,9 @@
     var idx = -1;
     for (var k = LETTERS.indexOf(L); k < LETTERS.length && idx < 0; k++) idx = items.indexOf(LETTERS[k]);
     if (idx < 0) return;
-    var upTo = Math.min(idx + 80, items.length);
-    if (idx < start || idx > shown + 400) rewindow(idx);   // far away: draw from the letter, not everything before it
+    // Under a moving finger only the screen is drawn; the rest is filled in when the finger lifts.
+    var upTo = Math.min(idx + (dragging ? DRAG_ROWS : 80), items.length);
+    if (idx < start || idx > shown + (dragging ? 0 : 400)) rewindow(idx, dragging ? DRAG_ROWS : 0);   // far away: draw from the letter, not everything before it
     if (shown < upTo) showMore(upTo - shown);
     var head = list.children[idx - start], first = list.children[idx - start + 1];
     if (!head || !first) return;
@@ -1145,7 +1146,7 @@
   bubble.className = 'az-bubble';
   bubble.setAttribute('aria-hidden', 'true');
   document.body.appendChild(bubble);
-  var bubbleTimer, lastL = null, lastY = null, frame = 0, pendingL = null, dragging = false;
+  var bubbleTimer, lastL = null, lastY = null, restTimer = 0, buzzAt = 0, dragging = false;
   // The bar's layout, from the bar itself and the letters' offsets (which the magnifier's transforms don't move).
   // Heights unrounded: offsetHeight gives 17 for 16.8, and by Z that put the magnifier 5px off the pointer.
   function azRows() {
@@ -1214,7 +1215,10 @@
     Array.prototype.forEach.call(az.children, function (b) { b.classList.toggle('touch', b.dataset.letter === L); });
     markLetter(L);
   }
-  // While a finger moves, jump at most once per screen refresh, to the newest letter.
+  // While a finger slides, the letters and the big letter follow it at once, and the list goes to a letter when the
+  // finger rests on it for a moment. Moving the list for every letter passed (27 jumps of up to two million pixels
+  // in half a second, since the library passed 30,000 books) made Safari on an iPhone close the page (2026-12-21).
+  var REST = 90, DRAG_ROWS = 40;
   function pick(y) {
     lastY = y;
     lens(y);
@@ -1222,20 +1226,21 @@
     if (!L || L === lastL) return;
     lastL = L;
     var b = az.querySelector('[data-letter="' + L + '"]');
-    if (b && !b.classList.contains('empty')) buzz(6);
+    if (b && !b.classList.contains('empty') && performance.now() - buzzAt > 40) { buzzAt = performance.now(); buzz(6); }
     show(L);
-    pendingL = L;
-    if (!frame) frame = requestAnimationFrame(function () { frame = 0; if (pendingL) jump(pendingL); pendingL = null; });
+    clearTimeout(restTimer);
+    restTimer = setTimeout(function () { jump(L); }, REST);
   }
   // On release, the letter under the finger wins; check again once the page has settled.
   function release(y, keepLens) {
     if (typeof y !== 'number') y = lastY;
     var L = typeof y === 'number' ? letterAtY(y) : lastL;
-    if (frame) { cancelAnimationFrame(frame); frame = 0; pendingL = null; }
-    if (L) { show(L); jump(L); setTimeout(function () { jump(L); }, 120); }
+    clearTimeout(restTimer);
     if (L && dragging) buzz(14);   // landed: a firmer tap (on iPhone the lift is when Safari allows one for sure)
-    lastL = null; lastY = null;
     dragging = false;
+    if (ahead && list.lastElementChild) { ahead.disconnect(); ahead.observe(list.lastElementChild); }   // it was quiet during the drag
+    if (L) { show(L); jump(L); setTimeout(function () { if (!dragging) jump(L); }, 120); }
+    lastL = null; lastY = null;
     az.classList.remove('held');
     if (keepLens) lens(y); else unlens();
     Array.prototype.forEach.call(az.children, function (b) { b.classList.remove('touch'); });
@@ -1578,7 +1583,7 @@
     window.scrollTo(0, 0);
   });
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) { if (entries[0].isIntersecting && !more.hidden) showMore(); }, { rootMargin: '1600px' }).observe(more);
+    new IntersectionObserver(function (entries) { if (!dragging && entries[0].isIntersecting && !more.hidden) showMore(); }, { rootMargin: '1600px' }).observe(more);
   }
   // Tap or click a book: who wrote it, its full title, its editions and where its text came from.
   // Tap an author's name (on a shelf or in a card): only their works.
