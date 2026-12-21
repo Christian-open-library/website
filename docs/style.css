@@ -315,7 +315,7 @@ button.w-src { padding: 0; border: 0; background: none; font: 600 .92rem/1.4 var
   .tp li { flex-basis: 7.4rem; }
   .st-writers { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: normal; grid-template-rows: repeat(8, auto); gap: 0 1rem; }
   .st-writers button { padding: .5rem 0; white-space: normal; }
-  .st-writers span, .lead-2 { display: none; }
+  .st-writers span { display: none; }
   .door { grid-template-columns: minmax(0, 1fr); padding: .8rem 0 .55rem; }
   .door ul { flex-wrap: nowrap; overflow-x: auto; gap: 1.25rem; margin: 0 -1rem; padding: 0 1rem; scrollbar-width: none; }
   .door ul::-webkit-scrollbar { display: none; }
