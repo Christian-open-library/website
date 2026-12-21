@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/og-setup.png?v=fb8dbc8f">
 <meta name="twitter:image:alt" content="Add the library to the AI app you already use. Claude, ChatGPT, Gemini, Grok or another app.">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=77bc92a9">
+<link rel="stylesheet" href="style.css?v=beba86d9">
 </head>
 <body class="page-setup">
 <a class="skip" href="#main">Skip to the page</a>
@@ -59,11 +59,11 @@
 <div class="page-head">
   <div class="wrap">
 <h1>Set it up</h1>
-<p class="lead">Add the library to the AI app you already use. It's free.</p>
+<p class="lead">Choose the AI app you already use. The library is free to add.</p>
   </div>
 </div>
 <div class="wrap prose">
-<h2 id="app">1. Choose your app</h2>
+<h2 id="app" class="sr">Choose your app</h2>
 <nav class="app-cards" aria-label="Your AI app">
   <a href="#claude" data-app="claude"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">Claude</span><span class="apc-how">From its connector directory</span></a>
   <a href="#chatgpt" data-app="chatgpt"><svg class="apc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="apc-name">ChatGPT</span><span class="apc-how">From its plugin directory</span></a>
@@ -74,7 +74,7 @@
 
 <div class="apps">
 <section class="app" id="claude" data-app="claude">
-<h3>Claude</h3>
+<h2>1. Add it to Claude</h2>
 <div class="app-act">
 <a class="btn btn-hero" href="https://claude.ai/directory/connectors/christian-open-library" target="_blank" rel="noopener">Add to Claude <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <p>Opens the library in Claude's connector directory. Choose <strong>Connect</strong>.</p>
@@ -89,10 +89,11 @@
     <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
   </div></li>
 </ol>
+<p class="note">Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
 </details>
 </section>
 <section class="app" id="chatgpt" data-app="chatgpt">
-<h3>ChatGPT</h3>
+<h2>1. Add it to ChatGPT</h2>
 <div class="app-act">
 <a class="btn btn-hero" href="https://chatgpt.com/plugins/plugin_asdk_app_6b04d36830f88191950b1cfba6b19e55" target="_blank" rel="noopener">Add to ChatGPT <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <p>Opens the library in ChatGPT's plugin directory. Choose <strong>Connect</strong>.</p>
@@ -107,11 +108,11 @@
     <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
   </div></li>
 </ol>
-<p class="note">Adding it by hand needs a paid plan.</p>
+<p class="note">Adding it by hand needs a paid plan. Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
 </details>
 </section>
 <section class="app" id="gemini" data-app="gemini">
-<h3>Gemini</h3>
+<h2>1. Add it to Gemini</h2>
 <ol class="steps">
   <li>Open <strong>Settings</strong> &rsaquo; <strong>Connected Apps</strong>.</li>
   <li>Choose <strong>Add a custom app</strong>.</li>
@@ -120,9 +121,10 @@
     <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
   </div></li>
 </ol>
+<p class="note">Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
 </section>
 <section class="app" id="grok" data-app="grok">
-<h3>Grok</h3>
+<h2>1. Add it to Grok</h2>
 <ol class="steps">
   <li>Go to <strong>grok.com/connectors</strong>.</li>
   <li>Choose <strong>New Connector</strong>, then <strong>Custom</strong>.</li>
@@ -131,9 +133,10 @@
     <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
   </div></li>
 </ol>
+<p class="note">Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
 </section>
 <section class="app" id="other" data-app="other">
-<h3>Another app</h3>
+<h2>1. Add it to another app</h2>
 <p>Some AI apps can add a connector when you ask in a chat. Paste this into a new chat:</p>
 <div class="address-box">
   <div class="address say" data-what="the sentence"><code>Connect to the Christian Open Library MCP server at https://<wbr>mcp.christianopenlibrary.org<wbr>/mcp and sign in when prompted.</code></div>
@@ -144,46 +147,38 @@
 </div>
 </section>
 </div>
-<p class="note app-menus">Menu names change from time to time. If one is missing, look in your app's settings for "connectors" or "MCP".</p>
 
+<div id="after">
 <h2 id="signin">2. Sign in</h2>
-<p>A sign-in page opens. Type your email address. Then choose <strong>Email sign-in code</strong> and type the code we email you. If you made a password, you can type it instead. Or choose <strong>Continue with Google</strong> or <strong>GitHub</strong>.</p>
-<p class="note">Sign-in is handled by WorkOS: see <a href="privacy.html">what happens to your question</a>.</p>
+<p>A sign-in page opens. Type your email address and choose <strong>Email sign-in code</strong>. Then type the code we send you. Google and GitHub work too.</p>
+<p class="note">Signing in means you agree to the library's <a href="terms.html">terms of use</a>. WorkOS handles the sign-in: see <a href="privacy.html">what happens to your question</a>.</p>
 
-<h2 id="permissions">3. Let it search without asking</h2>
+<h2 id="permissions">3. Let it search</h2>
 <p>The library only reads its own books. It can't see your files or change anything in your AI app.</p>
 <ul class="points">
-  <li data-app="claude"><strong>Claude:</strong> When it asks, choose <strong>Always allow</strong>. Or set it ahead of time. Go back to <strong>Connectors</strong>, choose the library and set its tools to <strong>Always allow</strong>. If Claude keeps asking, set it there again.</li>
-  <li data-app="chatgpt"><strong>ChatGPT:</strong> The library's tools are marked read-only. It usually won't ask. If it does, choose <strong>Confirm</strong>.</li>
+  <li data-app="claude"><strong>Claude:</strong> When it asks, choose <strong>Always allow</strong>.</li>
+  <li data-app="chatgpt"><strong>ChatGPT:</strong> It usually won't ask. If it does, choose <strong>Confirm</strong>.</li>
   <li data-app="gemini"><strong>Gemini:</strong> If it asks, choose to allow it.</li>
   <li data-app="grok"><strong>Grok:</strong> If it asks, choose to allow it.</li>
   <li data-app="other"><strong>Another app:</strong> If it asks, choose to allow it.</li>
 </ul>
-<p class="note">To approve each search yourself, leave it on <strong>Needs approval</strong>. <strong>Blocked</strong> or <strong>Never</strong> stops the library answering at all.</p>
 
-<h2>Then ask</h2>
-<p>Start a new chat. If your app has a tools button by the message box, check the library is switched on. Then copy one of these into the chat to try it:</p>
+<h2 id="ask">4. Ask</h2>
+<p>Start a new chat and paste this:</p>
 <div class="address-box">
   <div class="address say" data-what="the question"><code>Search the Christian Open Library: what did J. C. Ryle say true holiness is? Quote him word for word and link the printed page.</code></div>
 </div>
-<div class="address-box">
-  <div class="address say" data-what="the question"><code>Use the Christian Open Library to check: did Chesterton really say &ldquo;Christianity has not been tried and found wanting; it has been found difficult and not tried&rdquo;?</code></div>
+<p>Name the library in your first question. After that, ask in your own words. Your AI app writes the answer, so <a href="accuracy.html#check">check a quotation against its source</a> before you print or use it.</p>
 </div>
-<p>Naming the library in your first question helps. After that, ask in your own words.</p>
 
-<h2 id="terms">Using the connector</h2>
-<p>Signing in means you agree to the library's <a href="terms.html">terms of use</a>.</p>
+<details class="by-hand rules" id="terms">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>The rules for using it</summary>
 <p>It's free for your own study, teaching, preaching and writing. Quote what it finds and give the source.</p>
 <p>Don't run it behind another app, website, bot or AI service. A church or ministry tool needs a written license from us (see <a href="download.html#church">What you may do</a>). Don't share your account. Don't use it to copy texts out in bulk or for AI training. Some documents are here by their owners' permission. Quote only what you need from them and credit the church body. Never copy one whole. You need a written license to use more than 10 books or to use them in something paid. Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a>. <a href="download.html#reuse">All the rules</a>.</p>
 <p class="note">Accounts used against these rules are closed. An account that reads far more of the library than study needs is paused.</p>
-
-<h2>Good to know</h2>
-<ul class="points">
-  <li>Your AI app writes the answer. Check a quotation against its source before you print or use it. <a href="accuracy.html#check">How to check it</a>.</li>
-  <li>Remember only the gist? Try two or three phrasings or one distinctive phrase.</li>
-  <li>Each person has daily limits: one for requests and one for passages read in full.</li>
-  <li id="help">Stuck? Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> and say which app you use.</li>
-</ul>
+<p>Each person has daily limits: one for requests and one for passages read in full.</p>
+</details>
+<p id="help">Stuck? Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> and say which app you use.</p>
 </div>
 </main>
 <footer class="site">
@@ -210,7 +205,7 @@
     <p class="foot-small">An independent Christian library. Not a ministry of any church, presbytery or denomination. No ads, trackers or cookies.</p>
   </div>
 </footer>
-<script src="site.js?v=5b4d4c2d" defer></script>
+<script src="site.js?v=b209b9e4" defer></script>
 <script src="lookup.js?v=4773ec3c" defer></script>
 </body>
 </html>

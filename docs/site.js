@@ -209,6 +209,7 @@
   if (apps && cards.length) {
     var panes = apps.querySelectorAll('.app');
     var notes = document.querySelectorAll('li[data-app]');
+    var after = document.getElementById('after');   // signing in, allowing it, asking: the same for every app
     var tabs = {};
     cards.forEach(function (c) {
       tabs[c.dataset.app] = c;
@@ -220,8 +221,8 @@
       var h0 = apps.offsetHeight;
       panes.forEach(function (p) { p.hidden = !on || p.dataset.app !== app; });
       notes.forEach(function (li) { li.hidden = on && li.dataset.app !== app; });
+      if (after) after.hidden = !on && !after.contains(document.getElementById(location.hash.slice(1)));   // a link straight to one of these steps still works
       document.documentElement.classList.toggle('app-picked', on);
-      apps.classList.toggle('chosen', on && app !== 'other'); // "Another app" already says where to look
       Object.keys(tabs).forEach(function (k) {
         if (k === app) tabs[k].setAttribute('aria-current', 'true'); else tabs[k].removeAttribute('aria-current');
       });
@@ -237,7 +238,15 @@
     var start = location.hash.slice(1);
     choose(start);
     if (tabs[start]) document.getElementById('app').scrollIntoView();
-    window.addEventListener('hashchange', function () { choose(location.hash.slice(1)); });
+    // A link to the rules opens them.
+    var rules = document.getElementById('terms');
+    var openRules = function () { if (rules && location.hash === '#terms') { rules.open = true; rules.scrollIntoView(); } };
+    openRules();
+    window.addEventListener('hashchange', function () {
+      var h = location.hash.slice(1);
+      if (tabs[h] || !h) choose(h);
+      openRules();
+    });
   }
 
   // Close the phone menu with Escape or a click outside it.

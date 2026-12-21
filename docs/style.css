@@ -137,7 +137,6 @@ ol.steps li::before { content: counter(st) "."; position: absolute; left: 0; col
 .app-mark { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--ink); border-radius: 2px; }
 .app-mark.ready { transition: transform .32s var(--ease), width .32s var(--ease); }
 .apps.picked { overflow: hidden; }
-.apps.picked .app h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .apps.picked .app .note { margin-top: -.3rem; }
 /* The permissions step then shows only the chosen app's line, without a bullet or its name. */
 .app-picked ul.points li[data-app] { padding-left: 0; }
@@ -1799,7 +1798,6 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (prefers-reduced-motion: reduce) { .app-cards a { transition: none; } .app-cards a:active { transform: none; } .app-cards .apc-go { transition: none; } }
 .page-setup .apps.picked { overflow: clip; overflow-clip-margin: 12px; }
 /* Without JavaScript every app shows under its own heading. Once an app is chosen its steps sit in one panel under the cards, and the card names the app. */
-.page-setup .app h3 { margin: 2rem 0 .8rem; font-size: 1.15rem; font-weight: 650; }
 .page-setup .apps.picked .app { margin-top: .6rem; padding: 1.3rem 1.4rem 1.35rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--tile); }
 .page-setup .apps.picked .app > :first-child + * { margin-top: 0; }
 .page-setup .apps.picked .app > :last-child, .page-setup .app ol.steps li:last-child { margin-bottom: 0; }
@@ -1833,8 +1831,10 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   .page-setup .app .address:not(.say) code { font-size: .8rem; padding-right: 2.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .page-setup .by-hand summary svg { transition: none; } }
-.page-setup .app-menus { margin-top: .8rem; }
-.page-setup .apps.picked:not(.chosen) + .app-menus { display: none; }
+.page-setup .app h2 { margin: 2rem 0 .8rem; }
+.page-setup .apps.picked .app h2 { margin-top: 0; }
+.page-setup .rules { margin-top: 1.6rem; }
+.page-setup #help { margin-top: .9rem; }
 
 /* page.html: what a page link is, behind the page itself. */
 .pg-ok .pg-bad-only, .pg-bad .pg-ok-only { display: none; }
