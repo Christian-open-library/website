@@ -278,7 +278,7 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 .door { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: baseline; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .door ul { display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
 .door button { font-weight: 450; font-size: .95rem; }
-.prose .start h2.st-all { margin: 2.4rem 0 0; }
+.start { padding-bottom: .9rem; }
 
 /* One line above the titles: the same words, inside the books. */
 .prose .also { margin: .7rem 0 .3rem; }
