@@ -1985,6 +1985,6 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 }
 @media (min-width: 58rem) and (max-width: 66rem) { .front-facts ul.facts { gap: 1.1rem; } }
 @media (max-width: 40rem) { .front-facts .address code { font-size: .74rem; } }
-@media (min-width: 58rem) and (max-width: 63.9rem) {
+@media (min-width: 58rem) and (max-width: 65rem) {
   .front-facts .address-box p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
