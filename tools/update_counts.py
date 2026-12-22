@@ -51,9 +51,23 @@ def git(repo, *args, text=True):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True, text=text).stdout
 
 
+def live_ref():
+    """The books repo commit the live library was built from, so books that are merged but not live yet stay out of
+    the public list and the counts (2026-12-22: 6,313 titles were listed before their build was approved).
+    origin/main when that commit can't be read."""
+    try:
+        sha = json.loads((CONNECTOR / "data/deployed-office.json").read_text())["repo_commit"]
+        if re.fullmatch(r"[0-9a-f]{40}", str(sha)):
+            git(BOOKS, "merge-base", "--is-ancestor", sha, "origin/main")
+            return sha
+    except Exception as e:
+        print(f"counts: live commit not read ({type(e).__name__}); using the books repo's main")
+    return "origin/main"
+
+
 def books_numbers():
     git(BOOKS, "fetch", "-q", "origin", "main")
-    rows = git(BOOKS, "ls-tree", "-r", "-l", "-z", "origin/main").split("\0")
+    rows = git(BOOKS, "ls-tree", "-r", "-l", "-z", live_ref()).split("\0")
     blobs = []
     for r in filter(None, rows):
         meta, _path = r.split("\t", 1)
@@ -112,7 +126,7 @@ def public_catalog(text):
 
 def update_front_door(works, live):
     git(FRONT, "pull", "-q", "--ff-only", "origin", "main")
-    text = git(BOOKS, "show", "origin/main:catalog.csv")
+    text = git(BOOKS, "show", f"{live_ref()}:catalog.csv")
     (FRONT / "catalog.csv").write_text(public_catalog(text))
     readme = FRONT / "profile/README.md"
     s = readme.read_text()
