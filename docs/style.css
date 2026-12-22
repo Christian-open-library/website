@@ -1950,7 +1950,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 .front-show .screen .tool { max-width: 100%; overflow: hidden; font-size: .8em; }
 /* Under it, the facts and the address in one ruled row. */
 .front-facts { max-width: 72rem; margin: 2.75rem auto 0; padding: 0 1.5rem; }
-.front-facts .address-box { max-width: 26rem; margin: 1rem 0 0; }
+.front-facts .address-box { margin: 1rem 0 0; }
 .front-facts .address code { padding-left: .7rem; font-size: .78rem; overflow-wrap: normal; }
 @media (max-width: 23rem) { .front-facts .address code { white-space: normal; overflow-wrap: anywhere; } }
 .page-index .prose { padding-top: 2.5rem; }
@@ -1975,3 +1975,16 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (max-width: 40rem) { .front-in, .front-facts { padding: 0 1rem; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaf img { filter: brightness(.88); } }
 @media (max-width: 22rem) { .door-tabs { gap: .3rem .4rem; } .door-tabs button { gap: .15rem; font-size: .95rem; } .front .lk-hero .lk-go { width: 2.9rem; } .front .lk-hero { gap: .5rem; padding-left: .75rem; } }
+/* With room, the facts and the address share one ruled row. */
+@media (min-width: 58rem) {
+  .front-facts { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: calc(100% - 3rem); max-width: 69rem; box-sizing: border-box; padding: .7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .front-facts ul.facts { flex-wrap: nowrap; padding: 0; border: 0; }
+  .front-facts .address-box { display: flex; align-items: center; gap: .8rem; margin: 0; }
+  .front-facts .address-box p { margin: 0; font-size: .95rem; white-space: nowrap; }
+  .front-facts .address code { min-height: 44px; white-space: nowrap; }
+}
+@media (min-width: 58rem) and (max-width: 66rem) { .front-facts ul.facts { gap: 1.1rem; } }
+@media (max-width: 40rem) { .front-facts .address code { font-size: .74rem; } }
+@media (min-width: 58rem) and (max-width: 63.9rem) {
+  .front-facts .address-box p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
