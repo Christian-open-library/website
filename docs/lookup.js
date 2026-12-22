@@ -694,9 +694,10 @@
   });
 
   // Home page: the big box and the launcher are the same thing. When the box scrolls away it drops into the
-  // corner; scroll back up and it flies back.
+  // corner; scroll back up and it flies back. Not on touch screens: there the page scrolls ahead of any script, so a
+  // box that follows it is always a step behind and shakes. The box stays in the page and the round button fades in.
   if (hero) {
-    var first = true;
+    var first = true, touch = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 40rem)');
     // The box in flight follows where both ends are on every frame, so it lands exactly on the box even while the
     // page is still scrolling. It carries the words, the arrow and the colours of both ends and blends them, so
     // when the real one takes its place in the same frame nothing appears, vanishes or jumps.
@@ -780,7 +781,7 @@
       var seen = es[es.length - 1].isIntersecting;
       if (first) { first = false; launch.classList.toggle('lk-here', !seen); return; }
       // While the launcher is out of the way there is nothing to fly from or to.
-      if (isOpen || launch.classList.contains('lk-band')) { launch.classList.toggle('lk-here', !seen); return; }
+      if (touch.matches || isOpen || launch.classList.contains('lk-band')) { launch.classList.toggle('lk-here', !seen); return; }
       if (!seen && !launch.classList.contains('lk-here')) {
         launch.classList.add('lk-here', 'lk-wait');
         hero.classList.add('lk-wait');
