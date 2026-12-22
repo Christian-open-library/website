@@ -21,7 +21,7 @@ html, body { margin: 0; }
 body { width: 1200px; height: 630px; background: #fff; font-family: "Libre Franklin", sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; }
 header { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
 header img { width: 50px; height: 50px; }
-h1 { font-size: 60px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 24px 0 0; white-space: nowrap; }
+h1 { font-size: 60px; line-height: 1.05; letter-spacing: -.022em; word-spacing: .05em; font-weight: 700; margin: 24px 0 0; white-space: nowrap; }
 .demo { display: grid; grid-template-columns: 50% 1fr; margin-top: 32px; border: 1.5px solid #d4d4d4; border-radius: 18px; overflow: hidden; height: 296px; }
 .a { background: #f4f4f1; padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 .me { align-self: flex-start; margin: 0; background: #1a1a1a; color: #fff; border-radius: 16px 16px 16px 4px; padding: 10px 18px; font-size: 23px; white-space: nowrap; font-weight: 600; }
