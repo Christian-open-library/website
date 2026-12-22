@@ -9,15 +9,15 @@ const fs = require('fs'), path = require('path');
 const DOCS = path.resolve(__dirname, '..', 'docs');
 const data = (f, type) => `data:${type};base64,` + fs.readFileSync(path.join(DOCS, f)).toString('base64');
 const icon = data('img/icon.svg', 'image/svg+xml');
-const font = data('fonts/geist-latin-wght-normal.woff2', 'font/woff2');
+const font = data('fonts/libre-franklin-latin-wght-normal.woff2', 'font/woff2');
 const catalog = JSON.parse(fs.readFileSync(path.join(DOCS, 'catalog.json'), 'utf8'));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // X lays the page title over the picture's bottom left corner, so nothing important sits there.
 const CSS = `
-@font-face { font-family: Geist; src: url(${font}) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Libre Franklin"; src: url(${font}) format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; }
-body { width: 1200px; height: 630px; background: #fff; font-family: Geist, sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; overflow: hidden; }
+body { width: 1200px; height: 630px; background: #fff; font-family: "Libre Franklin", sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; overflow: hidden; }
 header { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
 header img { width: 50px; height: 50px; }
 h1 { font-size: 60px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 26px 0 0; }
@@ -72,7 +72,7 @@ const CARDS = {
 .scan { position: absolute; left: 30px; top: 0; width: 330px; height: 568px; overflow: hidden; border-radius: 6px 6px 0 0; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); }
 .scan img { display: block; width: 100%; }
 .q { position: absolute; right: 0; bottom: 70px; width: 300px; padding: 20px 22px; border-radius: 14px; background: #fbfbf9; border: 1.5px solid #e2e2dc; font-size: 24px; line-height: 1.38; box-shadow: 0 24px 50px -24px rgba(0,0,0,.55); }
-.q small { display: block; margin-top: 10px; font: 16px/1.35 Geist, sans-serif; color: #555; }`),
+.q small { display: block; margin-top: 10px; font: 16px/1.35 "Libre Franklin", sans-serif; color: #555; }`),
 
   // The setup page's first step, as it looks there: five apps by name (no logos: their owners don't allow it).
   setup: page(`
@@ -109,7 +109,7 @@ ${[['Augustine', ['Confessions of Saint Augustine']], ['Richard Baxter', ['A Cal
 .au { margin: 12px 0 3px; font-size: 22px; font-weight: 650; }
 .au span { font-weight: 400; color: #666; font-size: 18px; margin-left: 12px; }
 .t { margin: 0; padding: 3px 0 3px 18px; font-size: 22px; display: flex; justify-content: space-between; gap: 20px; }
-.t span { font: 17px Geist, sans-serif; color: #666; }`),
+.t span { font: 17px "Libre Franklin", sans-serif; color: #666; }`),
 
   // The first lines of a real book file from the books repo (StandardEbooks/G. K. Chesterton - Orthodoxy.md); only the long source address is cut.
   download: page(`

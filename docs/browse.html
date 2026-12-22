@@ -25,8 +25,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/og-browse.png?v=eda34733">
 <meta name="twitter:image:alt" content="Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.">
-<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f79730c5">
+<link rel="preload" href="fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=6b83ff67">
 </head>
 <body class="page-browse">
 <a class="skip" href="#main">Skip to the page</a>
@@ -115,28 +115,21 @@
   <section aria-labelledby="st-writers">
     <h2 id="st-writers">Start with a writer</h2>
     <ul class="st-writers">
-      <li><button type="button" data-author="John Chrysostom">John Chrysostom</button> <span>c. 349&ndash;407</span></li>
-      <li><button type="button" data-author="Augustine">Augustine</button> <span>354&ndash;430</span></li>
-      <li><button type="button" data-author="Thomas Aquinas">Thomas Aquinas</button> <span>c. 1225&ndash;1274</span></li>
-      <li><button type="button" data-author="Martin Luther">Martin Luther</button> <span>1483&ndash;1546</span></li>
-      <li><button type="button" data-author="John Calvin">John Calvin</button> <span>1509&ndash;1564</span></li>
-      <li><button type="button" data-author="Teresa of Avila">Teresa of &Aacute;vila</button> <span>1515&ndash;1582</span></li>
-      <li><button type="button" data-author="Richard Baxter">Richard Baxter</button> <span>1615&ndash;1691</span></li>
-      <li><button type="button" data-author="John Owen">John Owen</button> <span>1616&ndash;1683</span></li>
-      <li><button type="button" data-author="John Bunyan">John Bunyan</button> <span>1628&ndash;1688</span></li>
-      <li><button type="button" data-author="Matthew Henry">Matthew Henry</button> <span>1662&ndash;1714</span></li>
-      <li><button type="button" data-author="Jonathan Edwards">Jonathan Edwards</button> <span>1703&ndash;1758</span></li>
-      <li><button type="button" data-author="John Wesley">John Wesley</button> <span>1703&ndash;1791</span></li>
-      <li><button type="button" data-author="John Henry Newman">John Henry Newman</button> <span>1801&ndash;1890</span></li>
-      <li><button type="button" data-author="J. C. Ryle">J. C. Ryle</button> <span>1816&ndash;1900</span></li>
-      <li><button type="button" data-author="Charles Spurgeon">Charles Spurgeon</button> <span>1834&ndash;1892</span></li>
-      <li><button type="button" data-author="G. K. Chesterton">G. K. Chesterton</button> <span>1874&ndash;1936</span></li>
+      <li><button type="button" data-author="Augustine">Augustine</button></li>
+      <li><button type="button" data-author="Thomas Aquinas">Thomas Aquinas</button></li>
+      <li><button type="button" data-author="Martin Luther">Martin Luther</button></li>
+      <li><button type="button" data-author="John Calvin">John Calvin</button></li>
+      <li><button type="button" data-author="Teresa of Avila">Teresa of &Aacute;vila</button></li>
+      <li><button type="button" data-author="John Bunyan">John Bunyan</button></li>
+      <li><button type="button" data-author="John Wesley">John Wesley</button></li>
+      <li><button type="button" data-author="Charles Spurgeon">Charles Spurgeon</button></li>
     </ul>
   </section>
   <div class="doors">
-    <div class="door"><h2 id="d-subject">Subject</h2><ul aria-labelledby="d-subject"><li><button type="button" data-subject="Sermons">Sermons</button></li><li><button type="button" data-subject="Theology">Theology</button></li><li><button type="button" data-subject="Bible commentary">Bible commentary</button></li><li><button type="button" data-subject="Devotion and prayer">Devotion and prayer</button></li><li><button type="button" data-subject="Church history and lives">Church history and lives</button></li><li><button type="button" data-subject="Hymns and poetry">Hymns and poetry</button></li><li><button type="button" data-subject="Creeds and catechisms">Creeds and catechisms</button></li><li><button type="button" data-subject="Church records and order">Church records and order</button></li></ul></div>
-    <div class="door"><h2 id="d-tradition">Tradition</h2><ul aria-labelledby="d-tradition"><li><button type="button" data-tradition="Church Fathers">Church Fathers</button></li><li><button type="button" data-tradition="Catholic">Catholic</button></li><li><button type="button" data-tradition="Lutheran">Lutheran</button></li><li><button type="button" data-tradition="Reformed">Reformed</button></li><li><button type="button" data-tradition="Anglican">Anglican</button></li><li><button type="button" data-tradition="Puritan">Puritan</button></li><li><button type="button" data-tradition="Presbyterian">Presbyterian</button></li><li><button type="button" data-tradition="Baptist">Baptist</button></li><li><button type="button" data-tradition="Methodist">Methodist</button></li></ul></div>
-    <div class="door"><h2 id="d-period">When written</h2><ul aria-labelledby="d-period"><li><button type="button" data-period="ancient">Before 600</button></li><li><button type="button" data-period="medieval">600 to 1500</button></li><li><button type="button" data-period="1500">1500s</button></li><li><button type="button" data-period="1600">1600s</button></li><li><button type="button" data-period="1700">1700s</button></li><li><button type="button" data-period="1800">1800s</button></li><li><button type="button" data-period="1900">1900s</button></li></ul></div>
+    <div class="door-tabs"><button type="button" id="d-subject" aria-expanded="false" aria-controls="d-subject-list">Subject<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><button type="button" id="d-tradition" aria-expanded="false" aria-controls="d-tradition-list">Tradition<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><button type="button" id="d-period" aria-expanded="false" aria-controls="d-period-list">When written<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
+    <div class="door" id="d-subject-list" hidden><ul aria-labelledby="d-subject"><li><button type="button" data-subject="Sermons">Sermons</button></li><li><button type="button" data-subject="Theology">Theology</button></li><li><button type="button" data-subject="Bible commentary">Bible commentary</button></li><li><button type="button" data-subject="Devotion and prayer">Devotion and prayer</button></li><li><button type="button" data-subject="Church history and lives">Church history and lives</button></li><li><button type="button" data-subject="Hymns and poetry">Hymns and poetry</button></li><li><button type="button" data-subject="Creeds and catechisms">Creeds and catechisms</button></li><li><button type="button" data-subject="Church records and order">Church records and order</button></li></ul></div>
+    <div class="door" id="d-tradition-list" hidden><ul aria-labelledby="d-tradition"><li><button type="button" data-tradition="Church Fathers">Church Fathers</button></li><li><button type="button" data-tradition="Catholic">Catholic</button></li><li><button type="button" data-tradition="Lutheran">Lutheran</button></li><li><button type="button" data-tradition="Reformed">Reformed</button></li><li><button type="button" data-tradition="Anglican">Anglican</button></li><li><button type="button" data-tradition="Puritan">Puritan</button></li><li><button type="button" data-tradition="Presbyterian">Presbyterian</button></li><li><button type="button" data-tradition="Baptist">Baptist</button></li><li><button type="button" data-tradition="Methodist">Methodist</button></li></ul></div>
+    <div class="door" id="d-period-list" hidden><ul aria-labelledby="d-period"><li><button type="button" data-period="ancient">Before 600</button></li><li><button type="button" data-period="medieval">600 to 1500</button></li><li><button type="button" data-period="1500">1500s</button></li><li><button type="button" data-period="1600">1600s</button></li><li><button type="button" data-period="1700">1700s</button></li><li><button type="button" data-period="1800">1800s</button></li><li><button type="button" data-period="1900">1900s</button></li></ul></div>
   </div>
   <h2 class="st-all">Every author, A to Z</h2>
 </div>
@@ -169,7 +162,7 @@
 
 <h2>Reading the books</h2>
 <p>To search inside them from your AI app, <a href="setup.html">add the library to it</a>.</p>
-<script src="browse.js?v=a391b7cd" defer></script>
+<script src="browse.js?v=cc0316eb" defer></script>
 </div>
 </main>
 <footer class="site">
@@ -196,7 +189,7 @@
     <p class="foot-small">An independent Christian library. Not a ministry of any church, presbytery or denomination. No ads, trackers or cookies.</p>
   </div>
 </footer>
-<script src="site.js?v=b209b9e4" defer></script>
+<script src="site.js?v=9103edcc" defer></script>
 <script src="lookup.js?v=458a8be9" defer></script>
 </body>
 </html>

@@ -1672,9 +1672,22 @@
   $('empty-in').addEventListener('click', function () { buzz(); setMode('in'); update(); });
   more.addEventListener('click', function () { showMore(); });
   // The start of the page: title pages, writers, and doors into the filters.
+  // Subject, tradition and when written stay closed until one is opened; opening another closes it.
+  var tabs = Array.prototype.slice.call(startEl.querySelectorAll('.door-tabs button'));
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-expanded') !== 'true';
+      buzz();
+      tabs.forEach(function (t) {
+        var open = on && t === b;
+        t.setAttribute('aria-expanded', String(open));
+        $(t.getAttribute('aria-controls')).hidden = !open;
+      });
+    });
+  });
   startEl.addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (!b || !units.length) return;
+    if (!b || !units.length || b.hasAttribute('aria-expanded')) return;
     var d = b.dataset;
     if (d.turn) { var tp = $('tp'); tp.scrollBy({ left: d.turn * tp.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' }); return; }
     buzz();

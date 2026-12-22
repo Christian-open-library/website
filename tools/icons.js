@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const DOCS = path.resolve(__dirname, '..', 'docs');
 const svg = fs.readFileSync(path.join(DOCS, 'img/icon.svg'), 'utf8');
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
-const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(DOCS, 'fonts/geist-latin-wght-normal.woff2')).toString('base64');
+const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(DOCS, 'fonts/libre-franklin-latin-wght-normal.woff2')).toString('base64');
 
 // Link-preview card in the site's own look: the home page's headline, an example answer next to the scanned page it
 // came from, and the facts row. The work count comes from docs/catalog.json, shown as "Over N" with N the hundred
@@ -16,9 +16,9 @@ const over = (Math.floor((works - 1) / 100) * 100).toLocaleString('en-US');
 const scan = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(DOCS, 'img/mtp53-p490-page.jpg')).toString('base64');
 const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const card = `<!doctype html><style>
-@font-face { font-family: Geist; src: url(${font}) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Libre Franklin"; src: url(${font}) format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; }
-body { width: 1200px; height: 630px; background: #fff; font-family: Geist, sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; }
+body { width: 1200px; height: 630px; background: #fff; font-family: "Libre Franklin", sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; }
 header { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
 header img { width: 50px; height: 50px; }
 h1 { font-size: 60px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 24px 0 0; white-space: nowrap; }

@@ -41,7 +41,7 @@ LAYOUT = """<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://christianopenlibrary.org/img/{og}?v={og_v}">
 <meta name="twitter:image:alt" content="{og_alt}">
-<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v={css_v}">
 </head>
 <body class="page-{name}">
