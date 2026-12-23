@@ -163,8 +163,7 @@ def build():
             if key not in TOP:
                 continue
             cur = ' aria-current="page"' if key == name else ""
-            cls = ' class="nav-give"' if key == "support" else ""
-            items.append(f'        <li{cls}><a href="{key}.html"{cur}>{label}</a></li>')
+            items.append(f'        <li><a href="{key}.html"{cur}>{label}</a></li>')
         foot = [f'        <li><a href="{k}.html">{l}</a></li>' for k, l in NAV]
         if name in ("index", "organizations", "check-ai"):
             # The home page's heading is a full-width band with its own layout (the hero), not the usual page head.

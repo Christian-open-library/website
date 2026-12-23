@@ -581,9 +581,6 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 }
 
 /* Home page (2026-11 redesign) */
-.nav-desktop .nav-give a { margin-left: .4rem; background: var(--btn); color: var(--on-btn); font-weight: 600; }
-@media (hover: hover) { .nav-desktop .nav-give a:hover { background: var(--btn); color: var(--on-btn); opacity: .88; } }
-.nav-desktop .nav-give a[aria-current="page"] { background: var(--btn); color: var(--on-btn); box-shadow: 0 0 0 2px var(--accent); }
 
 /* Home: a dark band with the library at work in a phone. The phone runs past the band onto the page below. */
 .hero { --h-bg: #161719; --h-ink: #f7f7f4; --h-text: #d9d9d3; --h-muted: #a9a9a2; --h-line: #3a3b40; --h-box: #1f2024;
