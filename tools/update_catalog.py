@@ -307,6 +307,8 @@ def main():
     commit, ids = live()
     text, origin = fetch(commit)
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Title")]
+    if ids:     # a book the live build left out (held back, or no number left: 2,273 on 2026-12-22) is not listed
+        rows = [r for r in rows if (r.get("File") or "").strip() in ids]
     modern = spelling_modernizer()
     # Names are left in their own spelling: Andrewes stays Andrewes.
     names = {w for r in rows for w in re.findall(r"[^\W\d_]+", r["Author"])}

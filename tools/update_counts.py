@@ -124,9 +124,33 @@ def public_catalog(text):
     return out.getvalue()
 
 
+def live_only(text, ref):
+    """catalog.csv less the works the live build left out. catalog_full.csv has the same rows in the same order, with
+    each work's file; unchanged when the build can't be read or the two don't line up."""
+    try:
+        import sqlite3
+        build = json.loads((CONNECTOR / "data/deployed-office.json").read_text())["build"]
+        if not re.fullmatch(r"[0-9]{8}-[0-9]{6}", str(build)):
+            return text
+        with sqlite3.connect(f"file:{CONNECTOR / 'data/build' / build / 'library.sqlite'}?mode=ro", uri=True) as c:
+            keys = {k for (k,) in c.execute("SELECT key FROM works")}
+        full = list(csv.DictReader(io.StringIO(git(BOOKS, "show", f"{ref}:catalog_full.csv"), newline="")))
+        rows = list(csv.reader(io.StringIO(text, newline="")))
+        if len(rows) != len(full) + 1 or any(r[:2] != [f["Author"], f["Title"]] for r, f in zip(rows[1:], full)):
+            print("counts: the two catalogs don't line up; the public list keeps every work")
+            return text
+        out = io.StringIO()
+        csv.writer(out, lineterminator="\n").writerows([rows[0]] + [r for r, f in zip(rows[1:], full) if f["File"] in keys])
+        return out.getvalue()
+    except Exception as e:
+        print(f"counts: live works not read ({type(e).__name__}: {e}); the public list keeps every work")
+        return text
+
+
 def update_front_door(works, live):
     git(FRONT, "pull", "-q", "--ff-only", "origin", "main")
-    text = git(BOOKS, "show", f"{live_ref()}:catalog.csv")
+    ref = live_ref()
+    text = live_only(git(BOOKS, "show", f"{ref}:catalog.csv"), ref)
     (FRONT / "catalog.csv").write_text(public_catalog(text))
     readme = FRONT / "profile/README.md"
     s = readme.read_text()
