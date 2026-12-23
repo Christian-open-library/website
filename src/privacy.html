@@ -1,7 +1,7 @@
-<!-- title: Privacy | desc: What the Christian Open Library sees and keeps when you ask a question, and who else handles it. -->
+<!-- title: Privacy | desc: What the Christian Open Library sees and keeps when you ask a question or send a book to your e-reader, and who else handles it. -->
 <h1>Privacy</h1>
-<p class="lead">What the library sees and keeps when you ask a question, and who else handles it.</p>
-<p class="meta">Last checked 21 December 2026.</p>
+<p class="lead">What the library sees and keeps when you ask a question or send a book, and who else handles it.</p>
+<p class="meta">Last checked 23 December 2026.</p>
 <p>"We" and "us" on this page mean the Christian Open Library (Miller Advisory LLC).</p>
 <!-- body -->
 <h2>In short</h2>
@@ -9,8 +9,9 @@
   <li>The connector keeps no copy of your conversations or documents. It doesn't log what you search for.</li>
   <li>It never sees your whole conversation or your files.</li>
   <li>Two outside services are involved: WorkOS for sign-in and Voyage AI for search. Cloudflare carries the traffic.</li>
+  <li>Sending a book to your e-reader keeps a little more. See <a href="#e-reader">Books sent to your e-reader</a>.</li>
   <li>Your AI app holds the conversation itself, under its own privacy terms.</li>
-  <li>No ads, analytics, cookies or tracking on the connector or this website. Nothing is sold or shared for marketing.</li>
+  <li>No ads, analytics or tracking on the connector or this website. The only cookies we set keep you signed in for sending books to your e-reader. Nothing is sold or shared for marketing.</li>
 </ul>
 
 <h2>Who sees what</h2>
@@ -57,6 +58,21 @@
   <li>A page link carries the book and the words after the <code>#</code>, so this website never receives them either.</li>
 </ul>
 
+<h2 id="e-reader">Books sent to your e-reader</h2>
+<p>The books you add to your e-reader’s list stay in your own browser until you press <strong>Send</strong>. Then you sign in with the same library account the AI apps use. After that, while you are signed in, the Browse page asks our server for your list each time you open it. It also gets the title-page pictures of the books you look at from there.</p>
+<ul class="points">
+  <li><strong>What we keep:</strong> your e-reader's email address if it has one, and a list of the books you sent. We use them to send you books, to show you your list and to keep to the daily limits. Nothing else.</li>
+  <li><strong>How we keep it:</strong> encrypted in our storage. Our server holds the key, so it can send your books and show you your list. Your account is kept under a scrambled code, not your name or email.</li>
+  <li><strong>How long:</strong> the list goes after 30 days. The address goes when you delete it, or after a year without use. For a day or two we also keep which books you opened from your page, and whether an email to your e-reader failed.</li>
+  <li><strong>Counts:</strong> how many books you took in the last 30 days, and how many emails an e-reader got in the last day. The e-reader's address is scrambled in that count. On a very busy day we also note how many books went out and to how many people, with nothing about who they were. We keep those notes.</li>
+  <li><strong>Kindle and PocketBook:</strong> the book goes there by email. Amazon or PocketBook then has the book and knows which one it is. Their own terms apply.</li>
+  <li><strong>Any other e-reader:</strong> the book waits for 30 days on your own page at read.christianopenlibrary.org. You open it there.</li>
+  <li><strong>Cloudflare</strong> runs this part and sends the email. It keeps a record of each email for 31 days. The record has your e-reader's address, the subject and whether it arrived. The subject is always "Your book", so it never says which one. It counts how often an IP address asks for a page, for a minute, to stop floods. Its own traffic records can show your IP address and the pages you opened, and a book's page has a number for the book in its address.</li>
+  <li><strong>Your country:</strong> some books can only be sent inside the United States, so we check which country you are in when you send or open one. We don't keep it.</li>
+  <li><strong>Cookies:</strong> one keeps you signed in at read.christianopenlibrary.org for 90 days. Another is there while you sign in, for an hour at most. Your browser also remembers on this website that you have used it, and which books you have added but not sent, for a month at most. We don't see those until you press Send. None of this tracks you. The sign-in page belongs to WorkOS, and it sets cookies of its own.</li>
+</ul>
+<p>To delete your address and your list, open <a href="https://read.christianopenlibrary.org/you">My details</a> and tap Delete. It works at once. Books already on your e-reader stay there. The number of books you took stays until the 30 days are over, without saying which. Cloudflare's backups can hold the encrypted copy for up to 30 days more, and its record of emails already sent to your e-reader goes after its 31 days. When you ask us to delete your account, your e-reader's address and your list go too.</p>
+
 <h2>Email and public forms</h2>
 <p>Email to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> is read by the library's staff. An AI assistant (Claude) sorts new mail first. Nothing in it is shared or used for anything else. The library's forms on GitHub are public. Leave out anything private if you use them.</p>
 
@@ -64,7 +80,9 @@
 <ul>
   <li>Your sign-in account: until you ask us to delete it.</li>
   <li>The request log: deleted after 12 months. It has no email address and no search words.</li>
-  <li>Counts for the daily limits: a week.</li>
+  <li>Counts for the connector's daily limits: a week.</li>
+  <li>Your e-reader's address: until you delete it, or a year without use.</li>
+  <li>The list of books you sent to your e-reader: 30 days.</li>
   <li>An account closed for breaking the rules: its email address stays on the block list. That stops it signing up again.</li>
   <li>Email to the library: kept in the library's mailbox until it is deleted. Ask and we'll delete yours.</li>
 </ul>
@@ -74,12 +92,15 @@
   <li>Stop any time. Remove the library from your AI app's connectors or apps.</li>
   <li>Turn it off for one chat in your AI app's tools menu.</li>
   <li>Have your account deleted. Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> from the email you sign in with. We delete the sign-in account and tell you when it's done.</li>
+  <li>Delete your e-reader's address and your list of books yourself, on <a href="https://read.christianopenlibrary.org/you">My details</a>.</li>
   <li>Ask what we hold about you. Write to the same address.</li>
 </ul>
 
 <h2>Check it yourself</h2>
 <ul class="points">
-  <li>Part of the connector's code is public: <a href="https://github.com/Christian-open-library/Connector">github.com/Christian-open-library/Connector</a>. The logging is in <code>plugin/col-library-connector/src/Log.php</code>, the limits in <code>RateLimit.php</code>, and what is sent to Voyage in <code>Voyage.php</code>. The search code, including this website's search box and page finder, is not published.</li>
+  <li>Part of the connector's code is public: <a href="https://github.com/Christian-open-library/Connector">github.com/Christian-open-library/Connector</a>. The logging is in <code>plugin/col-library-connector/src/Log.php</code>, the limits in <code>RateLimit.php</code>, and what is sent to Voyage in <code>Voyage.php</code>. The search code, including this website's search box and page finder, is not published. Neither is the code that sends books to e-readers.</li>
   <li>The outside services' own terms: <a href="https://workos.com/legal/privacy">WorkOS</a>, <a href="https://www.voyageai.com/privacy">Voyage AI privacy</a> and <a href="https://www.voyageai.com/tos">terms</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>.</li>
 </ul>
+<p>An account is for people 13 and older. If we learn that a child under 13 has one, we delete it.</p>
+<p>We track nobody across websites, so a browser's Do Not Track setting changes nothing here. When this page changes, the date at the top changes.</p>
 <p class="note">If anything here turns out to be wrong, it goes in the <a href="corrections.html">corrections log</a>.</p>
