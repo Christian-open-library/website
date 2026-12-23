@@ -97,7 +97,7 @@ OG_ALT = {
     "organizations": "Your official source in every AI app. A page of the 1925 Book of Church Order with a quotation marked.",
     "check-ai": "How do you know your AI is right? A Spurgeon line found word for word beside the printed page.",
     "accuracy": "Accuracy. A scanned page with the quoted words marked.",
-    "privacy": "What happens to your question. A plain scanned page.",
+    "privacy": "Privacy. A plain scanned page.",
     "terms": "Terms of use. A plain scanned page.",
     "copyright": "Copyright. The 1889 title page of The Salt-Cellars.",
     "corrections": "Corrections log. A plain scanned page.",

@@ -148,8 +148,8 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
 
   // No details on the picture: they live on the page. The first page of The Salt-Cellars' preface beside the heading.
   privacy: page(`
-<div class="two"><div><h1>What happens to your question</h1>
-<p class="lead">Who sees your question and what each one keeps.</p></div>
+<div class="two"><div><h1>Privacy</h1>
+<p class="lead">What the library keeps, and who else handles it.</p></div>
 <div class="tp"><div class="pg"><img src="${data('img/salt-cellars-preface-v.jpg', 'image/jpeg')}"></div></div></div>`, `
 .two { grid-template-columns: 640px 1fr; }
 .tp { position: absolute; right: 64px; top: 30px; width: 380px; height: 575px; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.45); background: #d9c9b3; }
