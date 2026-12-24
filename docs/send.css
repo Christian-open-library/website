@@ -1,0 +1,160 @@
+.w-send.sent { color: var(--muted); }
+.send-note { margin: .5rem 0 0; color: var(--ink); font: 400 .97rem/1.5 var(--sans); }
+.send-note.wrong { color: var(--no, #b3261e); }
+.drop { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .24s ease, opacity .24s ease; cursor: default; }
+.drop:focus { outline: none; }
+.drop.open { grid-template-rows: 1fr; opacity: 1; }
+.drop > div { min-height: 0; overflow: hidden; }
+.drop .in { max-width: 32rem; margin-top: .4rem; padding: 0 3px 3px; color: var(--text); font: 400 .95rem/1.5 var(--sans); }
+.drop [hidden] { display: none; }
+.drop p { margin: .7rem 0 0; }
+.drop b { color: var(--ink); overflow-wrap: anywhere; }
+.drop .other p:first-child { margin-top: 0; }
+.drop .other .btn { margin-top: .9rem; }
+.drop label { display: block; margin-bottom: .35rem; color: var(--ink); font-weight: 600; }
+.drop .line { display: flex; gap: .5rem; }
+.drop input { box-sizing: border-box; flex: 1; min-width: 0; height: 44px; padding: 0 .75rem; border: 1px solid var(--dots); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 400 1rem/1 var(--sans); }
+.drop .err { margin: .5rem 0 0; color: var(--no, #b3261e); }
+.drop .err:empty { display: none; }
+/* The two kinds of e-reader, as the website's setup page names the apps: words with a line under the one that is picked. */
+.seg { display: flex; gap: 1.4rem; margin-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.seg button { min-height: 44px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 500 .95rem/1.2 var(--sans); cursor: pointer; }
+.seg button[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.drop .fine { color: var(--muted); font-size: .875rem; }
+.drop .fine a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
+.drop { scroll-margin: 5.5rem 0 1rem; }
+
+/* The page a link from an AI app opens: one book (worker/src/bookpage.js, sendPage). */
+ul.one { margin: 0; padding: 0; list-style: none; }
+.one li, div.one { box-sizing: border-box; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.1rem 1.25rem; max-width: 42.5rem; margin: 0 auto; padding: 1.75rem 1.25rem; }
+div.one { display: block; }
+.one .cover { align-self: start; }
+.one h1 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.32; font-weight: 650; overflow-wrap: anywhere; }
+.one h1.w-t { display: block; overflow: visible; font: 400 1.3rem/1.32 var(--serif); letter-spacing: 0; }
+.one .what > p { margin: 0; font-size: 1rem; }
+.one .w-auth { color: inherit; font-weight: 400; text-decoration: none; border: 0; }
+.one .do { grid-column: 1 / -1; min-width: 0; }
+.one .w-links { margin-top: 0; }
+.one .w-send { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem 1.15rem; border: 1px solid var(--btn); border-radius: var(--radius); background: var(--btn); color: var(--on-btn); font: 600 1rem/1 var(--sans); text-decoration: none; cursor: pointer; }
+.one .w-send::before { content: none; }
+.one .w-send.sent { border-color: var(--line-2); background: none; color: var(--ink); }
+.one .w-send svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.one .do > .next { margin: 1rem 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 640px) { .one li, div.one { padding: 1.5rem 1rem; } }
+@media (min-width: 600px) { .one li { grid-template-rows: auto 1fr; } .one .cover { grid-row: 1 / 3; } .one .do { grid-column: 2; } }
+
+/* A book's cover: its title page where there is a scan, else its words on plain paper. */
+.cover { position: relative; box-sizing: border-box; display: flex; flex-direction: column; container-type: inline-size; width: 100%; aspect-ratio: 2 / 3; padding: 9%; overflow: hidden; background: #fdfdfb; color: #1a1a1a; border: 1px solid #b9b8b1; border-radius: 2px; font-family: var(--sans); text-align: left; }
+.cover span { display: block; }
+.c-by { max-height: 2.4em; overflow: hidden; font-size: 6.6cqw; line-height: 1.2; }
+.c-t { flex: 1; min-height: 0; margin-top: 13cqw; overflow: hidden; overflow-wrap: anywhere; font-size: 13.5cqw; line-height: 1.12; font-weight: 600; letter-spacing: -.01em; }
+.cover.long .c-t { font-size: 10cqw; }
+.c-y { font-size: 6cqw; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* On the drawn e-reader the pictures are grey, as they are on a real one. */
+.mini-s img, .fly img, .slot img, .er-shelf img { filter: grayscale(1) contrast(1.08); }
+
+/* The bubble sits in the left corner: the A to Z rail, the search button of the other pages and a host's own buttons are on the right. */
+.bubble { position: fixed; z-index: 60; left: max(1.1rem, env(safe-area-inset-left)); bottom: max(1.2rem, env(safe-area-inset-bottom)); display: grid; place-items: center; grid-auto-flow: column; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #2a2b2e; color: #f3f2ee; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 8px 22px -6px rgba(0, 0, 0, .5); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bubble[hidden] { display: none; }
+.bubble.away { visibility: hidden; }
+@media (max-width: 1000px) { .bubble { transition: transform .24s ease; } .bubble.down { transform: translateY(6rem); } }
+.mini { display: block; width: 23px; padding: 2px 2px 5px; border-radius: 3px; background: #a3a5aa; }
+.mini-s { display: block; min-height: 28px; border-radius: 1px; overflow: hidden; background: #e9e8e2; }
+.mini .cover { border: 0; border-radius: 1px; }
+.bubble .n { margin-right: 1.05rem; font: 600 .95rem/1 var(--sans); white-space: nowrap; }
+.bubble .n:not(:empty) { margin-left: -.05rem; }
+.bubble .n:empty { display: none; }
+.bubble .mini { margin: 0 12.5px; }
+.bubble:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+body.has-bubble { padding-bottom: 4.6rem; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.er-shade { position: absolute; z-index: 61; top: 0; left: 0; width: 100%; background: rgba(0, 0, 0, .45); cursor: pointer; touch-action: none; animation: shade .2s ease; }
+@keyframes shade { from { opacity: 0; } }
+body.er-open .bubble { z-index: 63; }
+
+/* The bubble opened. It stands on the bubble, which stays in sight and closes it again. */
+.device { --up: calc(max(1.2rem, env(safe-area-inset-bottom)) + 48px + .8rem); position: fixed; z-index: 62; left: max(1.1rem, env(safe-area-inset-left)); bottom: var(--up); display: flex; flex-direction: column; box-sizing: border-box; width: min(22rem, calc(100vw - 2.2rem)); max-height: calc(100dvh - var(--up) - .8rem); overflow: auto; overscroll-behavior: contain; border-radius: 12px; background: #2a2b2e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 12px 28px -8px rgba(0, 0, 0, .45); color: #f3f2ee; font: 400 .92rem/1.45 var(--sans); transform-origin: 24px calc(100% + 36px); animation: grow .26s cubic-bezier(.2, .9, .3, 1.08); }
+.device[hidden] { display: none; }
+/* The screen is paper whatever the page's colors are, so the website's own colors in it (the setup form) are set to match. */
+.device .er-screen { --bg: #f6f5f0; --ink: #1a1a1a; --text: #2e2e2e; --muted: #55544e; --line: #c9c8c0; --dots: #8f8e86; --btn: #1a1a1a; --on-btn: #fff; --no: #a3271d; color-scheme: light; font-weight: 400; }
+@keyframes grow { from { transform: scale(.2); opacity: 0; } }
+.device .body { display: flex; flex: 0 1 auto; min-height: 0; flex-direction: column; padding: 10px 10px 0; }
+.device .er-screen { box-sizing: border-box; overflow: hidden; padding: .35rem .75rem 0; border-radius: 4px; background: #e9e8e2; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); color: #1a1a1a; }
+.device .er-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.er-x, .er-back { min-height: 44px; border: 0; background: none; color: #1a1a1a; font: 600 .92rem/1 var(--sans); cursor: pointer; }
+.er-x { width: 44px; margin-right: -.75rem; padding: 0; }
+.er-back { display: flex; align-items: center; gap: .15rem; margin-left: -.5rem; padding: 0 .5rem 0 0; }
+.er-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.er-x:focus-visible, .er-back:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
+.er-form { margin: 0 -.75rem; padding: .95rem .9rem 1rem; border-top: 1px solid #c9c8c0; }
+.device .er-form h2 { font-size: 1.15rem; }
+.device .er-now { margin: .25rem 0 0; color: #55544e; overflow-wrap: anywhere; }
+.device h2 { margin: 0; padding: 0; border: 0; color: #1a1a1a; font: 600 .95rem/1.2 var(--sans); }
+.device .er-shelf { position: relative; margin: 0 -.75rem; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #a9a89f transparent; }
+.er-row { display: flex; border-top: 1px solid #c9c8c0; }
+.on-shelf { display: flex; flex: 1; align-items: center; gap: .75rem; box-sizing: border-box; min-width: 0; min-height: 54px; padding: 5px .9rem 5px .75rem; border: 0; background: none; color: #1a1a1a; text-align: left; cursor: pointer; }
+.on-shelf .cover { flex: none; width: 28px; height: 42px; padding: 3px 2px; aspect-ratio: auto; }
+.on-shelf .c-by, .on-shelf .c-y { display: none; }
+.on-shelf .c-t, .on-shelf .long .c-t { margin: 0; font-size: 4.5px; line-height: 1.2; }
+.er-words { flex: 1; min-width: 0; }
+.er-sent { display: flex; flex: none; align-items: center; gap: .2rem; color: #55544e; font: 500 .8rem/1 var(--sans); }
+.er-sent svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.on-shelf[aria-pressed="true"] .er-sent { color: inherit; }
+.er-row .plain { flex: none; padding: 0 .9rem 0 .5rem; }
+.er-row .plain:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
+.er-off { flex: none; width: 44px; padding: 0; border: 0; background: none; color: #55544e; cursor: pointer; }
+.er-off svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }
+.er-off:disabled { visibility: hidden; }
+.er-off:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
+.s-t { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; font: 400 1rem/1.3 var(--serif); overflow-wrap: anywhere; }
+.s-by { display: block; margin-top: 1px; overflow: hidden; color: #55544e; font: 400 .8rem/1.3 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+/* Picked, the way e-ink shows it: turned to black, with the whole title. */
+.on-shelf[aria-pressed="true"] .s-t { -webkit-line-clamp: 6; line-clamp: 6; }
+.on-shelf[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+.on-shelf[aria-pressed="true"] .s-by { color: #d6d5cd; }
+.on-shelf:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
+.on-shelf[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+.device .under { flex: none; padding: .6rem .9rem .35rem; }
+.device .under p { margin: 0; overflow-wrap: anywhere; }
+.device .under a, .device .under b { color: inherit; }
+.er-send { display: block; width: 100%; min-height: 46px; margin: .1rem 0 .6rem; padding: 0 1rem; border: 0; border-radius: var(--radius); background: #f6f5f0; color: #1a1a1a; font: 600 1rem/1 var(--sans); cursor: pointer; }
+.er-send:disabled { opacity: .65; cursor: default; }
+.er-send:focus-visible { outline: 2px solid #f3f2ee; outline-offset: 2px; }
+.device .acts { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+.device .err { color: #ffb4a9; }
+.device .under p + .err { margin-top: .35rem; }
+.device .err:empty { display: none; }
+.plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 .92rem/1 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.device a.plain { display: inline-flex; align-items: center; }
+.device .plain:focus-visible, .device .under a:focus-visible { outline: 2px solid #f3f2ee; outline-offset: 2px; }
+.device .drop .in { margin: .35rem 0 0; padding: 0; }
+.device.changing .body { flex: none; padding-bottom: 10px; }
+.device .drop .err { margin-top: .5rem; color: var(--no); }
+.device .drop { grid-template-columns: minmax(0, 1fr); }
+.device .drop > div { min-width: 0; overflow: visible; }
+.device .seg { justify-content: space-between; gap: .75rem; }
+.device .seg button { font-size: .9rem; white-space: nowrap; }
+@media (max-width: 359px) { .device .seg button { white-space: normal; text-align: left; } }
+.device .drop p { margin-top: .7rem; }
+.device .drop .other p:first-child { margin-top: 0; }
+.device .drop b { color: var(--ink); }
+@media (max-height: 460px) { .device .body { flex: none; } }
+
+/* A book on its way to the e-reader. Its layers are drawn once and only moved. */
+.fly { position: fixed; z-index: 91; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.fly .cover, .slot .cover { container-type: normal; width: 96px; height: 144px; aspect-ratio: auto; padding: 9px; }
+.fly .cover { will-change: transform, opacity; box-shadow: 0 6px 14px rgba(0, 0, 0, .3); }
+.fly .c-by, .slot .c-by { font-size: 7px; }
+.fly .c-t, .slot .c-t { margin-top: 12px; font-size: 13px; }
+.fly .long .c-t, .slot .long .c-t { font-size: 10px; }
+.fly .c-y, .slot .c-y { font-size: 6px; }
+.stage { position: fixed; z-index: 90; left: max(1.1rem, env(safe-area-inset-left)); bottom: max(1.2rem, env(safe-area-inset-bottom)); pointer-events: none; }
+.stage .pad { width: 116px; box-sizing: border-box; padding: 10px 10px 24px; border-radius: 12px; background: #2a2b2e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 30px -8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .25); transform-origin: 24px calc(100% - 24px); will-change: transform; }
+.stage .slot { height: 144px; overflow: hidden; border-radius: 2px; background: #e9e8e2; }
+.stage .slot .cover { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .device, .er-shade { animation: none; } }
+@media print { .bubble, .device, .stage, .fly { display: none !important; } }
+.nowrap { white-space: nowrap; }

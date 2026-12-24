@@ -183,6 +183,7 @@ def build():
             # page.html shows nothing of its own without a page link: not for search engines.
             head_extra = '<meta name="robots" content="noindex">'
         if name == "browse":   # the list is asked for with the page, not after its scripts
+            head_extra += f'\n<link rel="stylesheet" href="send.css?v={asset_version("send.css")}">'
             head_extra += '\n<link rel="preload" href="catalog.json" as="fetch" crossorigin>'
         og = f"og-{name}.png" if name in OG_ALT else "og.png"
         assert (OUT / "img" / og).exists(), f"no preview picture {og}: run tools/cards.js"
@@ -190,6 +191,9 @@ def build():
         html = LAYOUT.format(title=full, desc=desc, name=name, url=url, head_extra=head_extra, og=og, og_alt=og_alt, og_v=asset_version("img/" + og), nav="\n".join(items),
                              footnav="\n".join(foot), main=main,
                              css_v=asset_version("style.css"), js_v=asset_version("site.js"), lk_v=asset_version("lookup.js")).replace('src="browse.js"', 'src="browse.js?v=' + asset_version("browse.js") + '"')
+        if name == "browse":   # "Send to my e-reader"
+            html = html.replace('<body class="page-browse">', '<body class="page-browse" data-send="https://read.christianopenlibrary.org">')
+            html = html.replace('</body>', f'<script src="send.js?v={asset_version("send.js")}" defer></script>\n</body>')
         if name == "404":
             # Served at any missing address, however deep, so links must start from the site root.
             html = re.sub(r'(href|src)="(?![a-z]+:|/|#)', r'\1="/', html)

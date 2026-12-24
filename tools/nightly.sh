@@ -15,9 +15,11 @@ NODE_PATH="$HOME/Projects/node_modules" node tools/icons.js --og >/dev/null
 if ! git diff --quiet -- docs/img/og.png; then
   v=$(sha256sum docs/img/og.png | cut -c1-8); sed -i -E "s#img/og\.png\?v=[0-9a-f]+#img/og.png?v=$v#" docs/*.html
 fi
-if git diff --quiet -- docs/catalog.json docs/titles.json docs/scans.json docs/writers.json docs/img/og.png docs/*.html docs/llms.txt src/download.html src/index.html; then echo "$(date '+%F %T') no change"; exit 0; fi
+mkdir -p docs/readers
+git add docs/readers
+if git diff HEAD --quiet -- docs/readers docs/catalog.json docs/titles.json docs/scans.json docs/writers.json docs/img/og.png docs/*.html docs/llms.txt src/download.html src/index.html; then echo "$(date '+%F %T') no change"; exit 0; fi
 n=$(python3 -c "import json;print(len(json.load(open('docs/catalog.json'))['works']))")
-git add docs/catalog.json docs/titles.json docs/scans.json docs/writers.json docs/img/og.png docs/*.html docs/llms.txt src/download.html src/index.html
+git add docs/readers docs/catalog.json docs/titles.json docs/scans.json docs/writers.json docs/img/og.png docs/*.html docs/llms.txt src/download.html src/index.html
 git commit -qm "Browse list and counts: $n works (nightly refresh)"
 git push -q origin main
 echo "$(date '+%F %T') published: $n works"

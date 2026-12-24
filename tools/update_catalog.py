@@ -22,6 +22,7 @@ Also written:
   the books repo are listed here once they can be searched and read. The connector's deploy/shelves.py makes the search
   server's shelves from this file: run it with each batch of new books.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
+- docs/readers/: the e-book of each work, for "Send to my e-reader".
 - docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the private
   scan-pages repo's work_scans.csv), the only ones a page link opens.
 """
@@ -38,6 +39,8 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "catalog.json"
 TITLES = OUT.with_name("titles.json")
 SCANS = OUT.with_name("scans.json")
 WRITERS = OUT.with_name("writers.json")
+READERS = OUT.with_name("readers")
+READERS_FROM = "https://read.christianopenlibrary.org/books.json"
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
 def live():
@@ -303,6 +306,30 @@ def write_writers(works, authors):
                                    if k > 1 and authors.get(a, [""])[0] and not NOT_PEOPLE.search(a)],
                                   ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+def write_readers(ids):
+    """docs/readers/<thousands>.json: the e-book of each work, for the "Send to my e-reader" link (docs/send.js). The server says which
+    books it has. When it can't be asked, the files stay as they were."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(READERS_FROM, headers={"User-Agent": "library-website"}), timeout=60) as r:
+            made = set(json.load(r))
+        if len(made) < 1000:
+            raise ValueError(f"only {len(made)} books")
+    except (OSError, ValueError) as e:
+        print(f"warning: kept docs/readers as it was ({type(e).__name__}: {e})", file=sys.stderr)
+        return
+    files = collections.defaultdict(dict)
+    for key, n in sorted(ids.items(), key=lambda t: t[1]):
+        book = hashlib.sha256(key.encode()).hexdigest()[:16]
+        if n and book in made:
+            files[n // 1000][n] = book
+    READERS.mkdir(exist_ok=True)
+    for old in READERS.glob("*.json"):
+        if int(old.stem) not in files:
+            old.unlink()
+    for n, some in files.items():
+        (READERS / f"{n}.json").write_text(json.dumps(some, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote docs/readers: {sum(map(len, files.values()))} books to send")
+
 def main():
     commit, ids = live()
     text, origin = fetch(commit)
@@ -348,6 +375,8 @@ def main():
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
     write_writers(works, authors)
+    if ids:
+        write_readers(ids)
     # Page links (page.html#id=...) open only these scans, the library's own archive.org books: a link could name any
     # archive.org item, and the page would mark its words and cite it under the library's name. Left as it was when
     # the catalog came without source links (the public copy), so page links never all stop at once.

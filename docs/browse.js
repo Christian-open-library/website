@@ -586,6 +586,7 @@
   function edition(i, u, many, whole) {
     var w = works[i], box = document.createElement('div');
     box.className = 'w-ed';
+    box.dataset.w = w[9];
     if (many) box.appendChild(cell('w-ed-year', w[2] || 'No year'));
     var full = cell('w-full', '');
     var fill = function () {
