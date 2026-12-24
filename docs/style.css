@@ -1818,6 +1818,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 
 /* Set-up page: one card per app. The chosen app's steps open below the cards. */
 .app-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: .5rem 0 0; }
+.app-cards + .note { margin: 1rem 0 0; }
 .app-cards a { display: flex; flex-direction: column; justify-content: flex-start; gap: .4rem; min-height: 6.2rem; padding: .95rem 1rem 1rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg); color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: border-color .15s, background-color .15s, box-shadow .15s, transform .2s var(--ease); }
 .app-cards .apc-name { font-size: 1.15rem; font-weight: 650; line-height: 1.2; letter-spacing: -.012em; }
 .app-cards .apc-how { font-size: .88rem; line-height: 1.4; color: var(--muted); }

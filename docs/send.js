@@ -184,6 +184,11 @@
   }
   function tell(text) { var e = panel.querySelector('.under .err'); if (e) e.textContent = text; }
   var WAIT = 'The library has sent all the emails it can today. ', KINDLE = '<a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">amazon.com/sendtokindle</a>';
+  // For an emailed book that doesn't show up. Amazon often asks its owner first, by email. Sending it again counts as another book.
+  function lost() {
+    return ' Not there? ' + (/kindle\.com$/.test(me.address) ? 'Amazon may have emailed you to confirm it. If not, check' : 'Check')
+      + ' that you approved books@send.christianopenlibrary.org, then send it again.';
+  }
   // How a downloaded file gets onto the e-reader.
   function place(p, before) {
     var cable = 'copy it to your e-reader with a cable';
@@ -246,7 +251,7 @@
       if (file) place(p, 'Downloaded ' + day + '. ');
       else if (book.how === 'page' && me.to === 'mail') place(p, 'It’s kept at ' + PAGE + ' for a month. ');
       else p.textContent = book.how === 'wait' ? WAIT + 'This one goes out by itself, usually within a day. If you download it, it isn’t emailed too.'
-        : book.how === 'failed' ? 'This one couldn’t be delivered. Check your e-reader’s address, then send it again.' : 'Sent ' + day + '.';
+        : book.how === 'failed' ? 'This one couldn’t be delivered. Check your e-reader’s address, then send it again.' : 'Sent ' + day + '.' + (book.how === 'mail' && me.to === 'mail' && book.at > Date.now() - 3 * 864e5 ? lost() : '');
       all.forEach(function (x) { row.appendChild(x); });
       [p, row, err].forEach(function (x) { u.appendChild(x); });
       return;
@@ -314,7 +319,7 @@
       }, Promise.resolve(false)).then(function () {
         sending = 0;
         var left = cart.length, mail = me.to === 'mail', news = [
-          gone && mail && books(gone) + ' sent to ' + (me.address || 'your e-reader') + '. Give it a few minutes.',
+          gone && mail && books(gone) + ' sent to ' + (me.address || 'your e-reader') + '. Give it a few minutes.' + lost(),
           gone && !mail && books(gone) + (gone === 1 ? ' is' : ' are') + ' waiting at ' + PAGE + '. Open it on your e-reader.',
           late && books(late) + ' too big to email: open ' + PAGE + ' on your e-reader.',
           slow && WAIT + books(slow) + (slow === 1 ? ' goes out by itself' : ' go out by themselves') + ', usually within a day. Can’t wait? Tap a book to download it.'
@@ -657,6 +662,7 @@
         if (r.error) { note(b, r.error, true); return; }
         if (r.waiting) note(b, WAIT + 'This book goes out by itself, usually within a day. Can’t wait? Download it from My books, in the corner.');
         else if (r.big) note(b, big(r));
+        else if (me.to === 'mail') note(b, 'Sent. Give it a few minutes.' + lost());
         say(book.t + (r.waiting ? ' is waiting to be sent.' : me.to === 'mail' && !r.big ? ' was sent to your e-reader.' : ' is waiting on your page.'));
       });
     });
