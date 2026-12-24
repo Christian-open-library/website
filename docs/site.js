@@ -93,34 +93,33 @@
   }
 
   // Organizations page: the desktop window plays one church's real answer at a time. The question types itself,
-  // the search runs, then the two quotes come in. While on screen it moves on to the next church by itself; a tap
-  // on a church stops that. With reduced motion each answer shows finished.
+  // the search runs, then the two quotes come in. It plays the first church once and rests; a tap on a church plays
+  // that one. With reduced motion each answer shows finished.
   var win = document.querySelector('.win');
   if (win) {
     var convos = win.querySelectorAll('.convo'), pickBar = document.createElement('div');
     pickBar.className = 'church-pick';
     pickBar.setAttribute('role', 'group');
     pickBar.setAttribute('aria-label', 'Example churches');
-    var btns = [], timers = [], idx = -1, auto = true, seen = false, stalled = false, DWELL = 9000;
+    var btns = [], timers = [], idx = -1;
     convos.forEach(function (c, i) {
       c.dataset.text = c.querySelector('.me').textContent;
       var b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = c.dataset.label + '<i></i>';
-      b.addEventListener('click', function () { auto = false; play(i); });
+      b.textContent = c.dataset.label;
+      b.addEventListener('click', function () { play(i); });
       btns.push(b);
       pickBar.appendChild(b);
     });
     win.parentNode.insertBefore(pickBar, win);
     convos.forEach(function (c, k) { c.hidden = k !== 0; });
     win.classList.add('live');
-    win.style.setProperty('--dwell', DWELL / 1000 + 's');
     var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
     function play(i) {
       timers.forEach(clearTimeout); timers = [];
       idx = i;
       convos.forEach(function (c, k) { c.hidden = k !== i; c.className = 'convo'; });
-      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); b.classList.remove('timing'); });
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
       var c = convos[i], me = c.querySelector('.me'), text = c.dataset.text;
       if (calm) { me.textContent = text; c.classList.add('s1', 's2', 's3', 's4'); return; }
       me.textContent = '';
@@ -136,18 +135,12 @@
         later(function () { c.classList.add('s2'); }, 1500);
         later(function () { c.classList.add('s3'); }, 2100);
         later(function () { c.classList.add('s4'); }, 2800);
-        if (auto) {
-          later(function () { btns[i].classList.add('timing'); }, 2900);
-          later(function () { if (!auto) return; if (seen) play((i + 1) % convos.length); else stalled = true; }, 2900 + DWELL);
-        }
       })();
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
-          seen = e.isIntersecting;
-          if (seen && idx < 0) play(0);
-          else if (seen && auto && stalled) { stalled = false; play((idx + 1) % convos.length); }
+          if (e.isIntersecting && idx < 0) play(0);
         });
       }, { threshold: 0.35 }).observe(win);
     } else { play(0); }
@@ -309,8 +302,8 @@
   }
 })();
 
-/* Demo phones (home page and the AI page): play the steps by adding classes, rest, then play again.
-   The replay button (AI page) starts it over at once. Reduced motion: no steps, the finished answer shows. */
+/* Demo phones (home page and the AI page): play the steps once, when the phone comes into view, by adding
+   classes, then rest on the finished answer. The replay button (AI page) plays it again. Reduced motion: no steps, the finished answer shows. */
 (function () {
   var p = document.getElementById('phone');
   if (!p || !p.querySelector('.scanview, .pv')) return;
@@ -319,14 +312,18 @@
   var steps = home
     ? [['s1', 200], ['s2', 700], ['s3', 1300], ['s4', 1900], ['s5', 4600], ['s6', 4950], ['s7', 8600], ['s8', 8950], ['done', 14500]]
     : [['s1', 300], ['s2', 1000], ['s3', 9500], ['s4', 10100], ['s5', 10150], ['s6', 13600], ['s7', 14200], ['s8', 15500], ['done', 25400]];
-  var rest = 5000, timers = [], base = p.className.replace(/\b(js|s\d|done)\b/g, '').trim();
+  var timers = [], base = p.className.replace(/\b(js|s\d|done)\b/g, '').trim();
   function play() {
     timers.forEach(clearTimeout); timers = [];
     p.className = base + ' js';
     steps.forEach(function (s) { timers.push(setTimeout(function () { p.classList.add(s[0]); }, s[1])); });
-    timers.push(setTimeout(play, steps[steps.length - 1][1] + rest));
   }
   var r = document.getElementById('replay');
   if (r) r.addEventListener('click', play);
-  play();
+  if (!('IntersectionObserver' in window)) { play(); return; }
+  p.className = base + ' js';
+  var io = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); play(); }
+  }, { threshold: .3 });
+  io.observe(p);
 })();
