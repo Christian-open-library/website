@@ -33,7 +33,7 @@
 <h2>What the connector records</h2>
 <ul class="points">
   <li><strong>A log line for each request:</strong> which tool was used, whether it worked and how long it took. It notes whether the answer found a match or said nothing was found. It notes which settings the search used (an author or a church, say). It never notes which author or church. For the page view, it notes whether the AI asked for a page, whether the page view appeared, and which button you pressed in it (Keep reading, the Bible, another translation), never which page or verse. It also has a made-up ID for the person. The ID is part of a hash of the sign-in ID, not your email address. The words you searched for are not logged. If an ID makes far more requests than study needs, we look at its log lines: when it called and which tools. That is how we spot a program copying the library.</li>
-  <li><strong>Counts for the daily limits:</strong> how many requests each ID made today and this minute, and how many passages it read in full today. Not which passages. Cleared after a week.</li>
+  <li><strong>Counts for the daily limits:</strong> how many requests each ID made today and this minute, how many passages it read in full today, and how many it got from searches inside one book or a few. Not which passages. Cleared after a week.</li>
   <li><strong>Monthly totals:</strong> how much searching cost. These aren't tied to any person.</li>
   <li><strong>Church and ministry links:</strong> requests through a church's own link are logged the same way, with the link's number in place of a person's ID. Never the words searched.</li>
   <li><strong>Daily counts of searches that found nothing:</strong> how many answers said nothing was found. Also how many searches came within two minutes of the same person's last one. We use them to see where the library falls short. They are split by the settings used, so we can tell a missing book from a weak search. They are numbers only, with no IDs and no search words.</li>
@@ -65,9 +65,9 @@
 <p>The books you add to your e-reader’s list stay in your own browser until you press <strong>Send</strong>. Then you sign in with the same library account the AI apps use. After that, while you are signed in, the Browse page asks our server for your list each time you open it. It also gets the title-page pictures of the books you look at or add from there.</p>
 <ul class="points">
   <li><strong>What we keep:</strong> your e-reader's email address if it has one, and a list of the books you sent. We use them to send you books, to show you your list and to keep to the daily limits. Nothing else. On a day when we can't send any more email, your book waits on that list and goes out by itself. Take it off the list and it isn't sent.</li>
-  <li><strong>How we keep it:</strong> encrypted in our storage. Our server holds the key, so it can send your books and show you your list. Your account is kept under a scrambled code, not your name or email.</li>
+  <li><strong>How we keep it:</strong> encrypted in our storage. Our server holds the key, so it can send your books and show you your list. Your account is kept under a scrambled code, not your name or email. A second scrambled code is made from your email address when you sign in. It lets us count two accounts at one address as one person. The email address you sign in with isn't kept here.</li>
   <li><strong>How long:</strong> the list goes after 30 days. The address goes when you delete it, or after a year without use. For a day or two we also keep which books you downloaded, and whether an email to your e-reader failed. If a book that waited couldn't be delivered, your list says so.</li>
-  <li><strong>Counts:</strong> how many books you took in the last 30 days, and how many emails an e-reader got in the last day. The e-reader's address is scrambled in that count. We also add up how many books went out in the past day and week, and to how many people, with nothing about who they were. On a very busy day we keep a note of those totals.</li>
+  <li><strong>Counts:</strong> how many books you took in the last 30 days, and how many emails an e-reader got in the last day. The e-reader's address is scrambled in that count. For one day we also count how many books went to one internet connection, and to people whose email addresses end the same way (not Gmail and the like). Both are kept only as scrambled codes. These counts stop someone copying the library with many accounts. We also add up how many books went out in the past day and week, and to how many people, with nothing about who they were. On a very busy day we keep a note of those totals.</li>
   <li><strong>Kindle and PocketBook:</strong> the book goes there by email. Amazon or PocketBook then has the book and knows which one it is. Their own terms apply.</li>
   <li><strong>Any other e-reader:</strong> the book waits for 30 days on your own page at read.christianopenlibrary.org. You open it there.</li>
   <li><strong>Downloads:</strong> the file goes straight to your device, and counts toward the same limits. If you then give it to Amazon for your Kindle, Amazon's terms apply.</li>
@@ -76,6 +76,7 @@
   <li><strong>Cookies:</strong> one keeps you signed in at read.christianopenlibrary.org for 90 days. Another is there while you sign in, for an hour at most. Your browser also remembers on this website that you have used it, and which books you have added or downloaded, for a month at most. The list of added ones isn't sent to us until you press Send. None of this tracks you. The sign-in page belongs to WorkOS, and it sets cookies of its own.</li>
 </ul>
 <p>To delete your address and your list, open <a href="https://read.christianopenlibrary.org/you">My details</a> and tap Delete. It works at once. Books already on your e-reader stay there. The number of books you took stays until the 30 days are over, without saying which. Cloudflare's backups can hold the encrypted copy for up to 30 days more, and its record of emails already sent to your e-reader goes after its 31 days. When you ask us to delete your account, your e-reader's address and your list go too.</p>
+<p>If we pause or close your account for the AI connector, you can't send or download books either. You can still open My details and delete what we keep.</p>
 
 <h2>Email and public forms</h2>
 <p>Email to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> is read by the library's staff. An AI assistant (Claude) sorts new mail first. Nothing in it is shared or used for anything else. The library's forms on GitHub are public. Leave out anything private if you use them.</p>
@@ -87,6 +88,7 @@
   <li>Counts for the connector's daily limits: a week.</li>
   <li>Your e-reader's address: until you delete it, or a year without use.</li>
   <li>The list of books you sent to your e-reader: 30 days.</li>
+  <li>The scrambled codes for counting those books: 30 days for your account and email address, a day for the rest.</li>
   <li>An account closed for breaking the rules: its email address stays on the block list. That stops it signing up again.</li>
   <li>Email to the library: kept in the library's mailbox until it is deleted. Ask and we'll delete yours.</li>
 </ul>
