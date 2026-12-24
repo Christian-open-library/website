@@ -635,6 +635,10 @@
     fill();
     if (!fullTitles) loadFullTitles().then(fill);
     box.appendChild(full);
+    if (w[10]) {
+      box.dataset.ocr = '1';   // send.js marks it in My books too
+      box.appendChild(cell('w-ocr', 'Read from a scan by computer. Expect some wrong words.'));
+    }
     var links = document.createElement('div');
     links.className = 'w-links';
     var src = String(w[4] || '').trim().split(/\s/)[0];   // the address only, without any file list after it

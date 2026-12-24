@@ -33,6 +33,7 @@ div.one { display: block; }
 .one h1 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.32; font-weight: 650; overflow-wrap: anywhere; }
 .one h1.w-t { display: block; overflow: visible; font: 400 1.3rem/1.32 var(--serif); letter-spacing: 0; }
 .one .what > p { margin: 0; font-size: 1rem; }
+.one .what > .w-ocr { margin-top: .5rem; color: var(--muted); font-size: .92rem; }
 .one .w-auth { color: inherit; font-weight: 400; text-decoration: none; border: 0; }
 .one .do { grid-column: 1 / -1; min-width: 0; }
 .one .w-links { margin-top: 0; }
@@ -115,6 +116,8 @@ body.er-open .bubble { z-index: 63; }
 .on-shelf[aria-pressed="true"] .s-t { -webkit-line-clamp: 6; line-clamp: 6; }
 .on-shelf[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
 .on-shelf[aria-pressed="true"] .s-by { color: #d6d5cd; }
+.s-ocr { display: none; margin-top: 3px; color: #d6d5cd; font: 400 .8rem/1.35 var(--sans); }
+.on-shelf[aria-pressed="true"] .s-ocr { display: block; }
 .on-shelf:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
 .on-shelf[aria-pressed="true"]:focus-visible { outline-color: #fff; }
 .device .under { flex: none; padding: .6rem .9rem .35rem; }

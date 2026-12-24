@@ -21,6 +21,7 @@ Also written:
   catalog is read as it was when the live build was made (the connector's data/deployed-office.json), so books added to
   the books repo are listed here once they can be searched and read. The connector's deploy/shelves.py makes the search
   server's shelves from this file: run it with each batch of new books.
+- whether each work's text was read from a scan by computer, so Browse can say to expect wrong words.
 - docs/titles.json: each work's full title as printed, loaded only when someone opens a book.
 - docs/readers/: the e-book of each work, for "Send to my e-reader".
 - docs/scans.json: the archive.org scans of the library's works, and those its typed-up works were found in (the private
@@ -44,8 +45,8 @@ READERS_FROM = "https://read.christianopenlibrary.org/books.json"
 LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-by-sa": "CC BY-SA 4.0", "cc-by": "CC BY"}
 
 def live():
-    """(the books repo commit the live build was made from, {file path: work id} of the works in it), or
-    ("origin/main", {}) where the connector's build isn't here."""
+    """(the books repo commit the live build was made from, {file path: work id} of the works in it, the ids of those whose text was read
+    from a scan by computer), or ("origin/main", {}, set()) where the connector's build isn't here."""
     try:
         d = json.loads((CONNECTOR / "data/deployed-office.json").read_text(encoding="utf-8"))
         build, commit = d["build"], d["repo_commit"]
@@ -53,12 +54,12 @@ def live():
             raise ValueError("build or commit")
         db = sqlite3.connect(f"file:{CONNECTOR / 'data/build' / build / 'library.sqlite'}?mode=ro", uri=True)
         try:
-            return commit, dict(db.execute("SELECT key, id FROM works"))
+            return commit, dict(db.execute("SELECT key, id FROM works")), {i for i, in db.execute("SELECT id FROM works WHERE ocr")}
         finally:
             db.close()
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as e:
         print(f"note: no live build to match ({type(e).__name__}: {e}); works carry no ids", file=sys.stderr)
-        return "origin/main", {}
+        return "origin/main", {}, set()
 
 def fetch(commit):
     subprocess.run(["git", "-C", str(BOOKS), "fetch", "-q", "origin"], capture_output=True, timeout=600)
@@ -380,7 +381,7 @@ def last_word(author):
     return toks[-1].lower() if toks else ""
 
 def main():
-    commit, ids = live()
+    commit, ids, ocr = live()
     text, origin = fetch(commit)
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Title")]
     if ids:     # a book the live build left out (held back, or no number left: 2,273 on 2026-12-22) is not listed
@@ -404,7 +405,7 @@ def main():
         writer = r["Author"].strip()
         works.append([SHOWN.get(writer, writer), title, year, r["Type"].strip(), src, lic,
                       "" if short == title else short, work_tradition(r, by_file, authors),
-                      subj.get((r.get("File") or "").strip(), ""), ids.get((r.get("File") or "").strip(), 0)])
+                      subj.get((r.get("File") or "").strip(), ""), wid := ids.get((r.get("File") or "").strip(), 0), int(wid in ocr)])
         full.append("" if ft == title else ft)
     for shown, others in SAME_WRITER.items():   # the fullest note any of his names has
         notes = [authors[n] for n in (shown, *others) if n in authors]
@@ -442,7 +443,7 @@ def main():
     # Sent to the page: dates, note and the year the author died (for the century filter).
     authors = {k: [v[0], v[1], v[3]] for k, v in sorted(authors.items()) if k in held and (v[0] or v[1])}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
-    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject", "id"],
+    OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject", "id", "ocr"],
                                "titles": version, "works": works, "authors": authors, "bodies": sorted(bodies)},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
@@ -470,7 +471,7 @@ def main():
     print(f"wrote {OUT.relative_to(OUT.parent.parent)}: {len(works)} works, {len(authors)} author notes, "
           f"{sum(1 for w in works if w[6])} short titles, "
           f"{sum(1 for w in works if w[7])} with a tradition, {sum(1 for w in works if w[8])} with a subject, "
-          f"{sum(1 for w in works if w[9])} with an id in the live library, "
+          f"{sum(1 for w in works if w[9])} with an id in the live library, {sum(w[10] for w in works)} read by computer, "
           f"from the {origin}")
 
 if __name__ == "__main__":

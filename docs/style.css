@@ -430,6 +430,7 @@ ul.works li.w.open .w-more { display: block; }
 .w-ed-year { display: block; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .w-full { display: block; color: var(--text); font: italic 400 1rem/1.5 var(--serif); }
 .w-full[hidden] { display: none; }
+.w-ocr { display: block; margin-top: .3rem; color: var(--muted); font-size: .92rem; line-height: 1.45; }
 .w-links { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; margin-top: .45rem; }
 .w-src { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; color: var(--ink); font-weight: 600; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--dots); text-underline-offset: .2em; }
 .w-src svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }

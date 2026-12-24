@@ -66,7 +66,7 @@
           if (x.error) return null;
           if (base) used(true);
           return { to: x.to === 'page' ? 'page' : x.to ? 'mail' : '', address: x.to === 'page' ? '' : x.to || '',
-            books: x.sent.map(function (b) { return { id: b.id, t: b.title, by: b.author, y: String(b.year || ''), at: b.at, how: b.how }; }) };
+            books: x.sent.map(function (b) { return { id: b.id, t: b.title, by: b.author, y: String(b.year || ''), ocr: b.ocr, at: b.at, how: b.how }; }) };
         });
       },
       book: function (ed) { return ed.dataset.id ? Promise.resolve(ed.dataset.id) : +ed.dataset.w ? ebook(+ed.dataset.w) : Promise.resolve(''); },
@@ -110,7 +110,7 @@
   // Sent or downloaded, newest first.
   function done() { return got.filter(function (b) { return !has(me.books, b); }).concat(me.books).filter(function (b) { return !has(cart, b); })
     .sort(function (a, b) { return b.at - a.at; }); }
-  function went(b, r) { return { id: b.id, t: b.t, by: b.by, y: b.y, at: Date.now(), how: r.waiting ? 'wait' : r.waits ? 'page' : 'mail' }; }
+  function went(b, r) { return { id: b.id, t: b.t, by: b.by, y: b.y, ocr: b.ocr, at: Date.now(), how: r.waiting ? 'wait' : r.waits ? 'page' : 'mail' }; }
   function books(n) { return n + (n === 1 ? ' book' : ' books'); }
   function load(now) {
     return store.load(now).then(function (x) {
@@ -219,7 +219,7 @@
         var sent = me.books.filter(function (b) { return b.id === book.id; })[0];
         if (sent && sent.how === 'wait') sent.how = 'page';      // it isn't mailed any more
         keep(without(cart, book));
-        if (!sent) keepGot([{ id: book.id, t: book.t, by: book.by, y: book.y, at: Date.now() }].concat(without(got, book)));
+        if (!sent) keepGot([{ id: book.id, t: book.t, by: book.by, y: book.y, ocr: book.ocr, at: Date.now() }].concat(without(got, book)));
         if (!cart.length) taking = false;
         picked = '';
         sync(); fill();
@@ -394,6 +394,7 @@
       c.firstChild.setAttribute('aria-hidden', 'true');
       words.appendChild(el('span', 's-t', b.t));
       words.appendChild(el('span', 's-by', b.by + (b.by && b.y ? ', ' : '') + b.y));
+      if (b.ocr) words.appendChild(el('span', 's-ocr', 'Read from a scan by computer. Expect some wrong words.'));      // shown when the book is picked
       c.appendChild(words);
       if (!waits) {
         var mark = el('span', 'er-sent');
@@ -642,7 +643,7 @@
   }
   // Added: the book flies into the little e-reader and waits there to be sent.
   function put(b) {
-    var book = { id: b.book.id, t: b.book.t, by: b.book.by, y: b.book.y, at: Date.now() }, last = cart[0] || done()[0];
+    var book = { id: b.book.id, t: b.book.t, by: b.book.by, y: b.book.y, ocr: b.book.ocr, at: Date.now() }, last = cart[0] || done()[0];
     if (cart.length >= KEEP) { note(b, 'That’s ' + KEEP + ' books. Send those first.', true); return; }
     note(b, '');
     close();
@@ -696,7 +697,7 @@
     var b = el('button', 'w-src w-in w-send');
     b.type = 'button';
     b.innerHTML = ICON;
-    b.book = { id: '', t: text(card, card.tagName === 'LI' ? '.w-t' : 'h2') || 'Untitled', by: text(card, '.w-auth'), y: /\d/.test(year) ? year : '', at: 0 };
+    b.book = { id: '', t: text(card, card.tagName === 'LI' ? '.w-t' : 'h2') || 'Untitled', by: text(card, '.w-auth'), y: /\d/.test(year) ? year : '', ocr: ed.dataset.ocr ? 1 : 0, at: 0 };
     label(b);
     b.addEventListener('click', function (e) {
       e.stopPropagation();
