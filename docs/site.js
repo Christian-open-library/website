@@ -203,7 +203,7 @@
   var cards = document.querySelectorAll('.app-cards [data-app]');
   if (apps && cards.length) {
     var panes = apps.querySelectorAll('.app');
-    var notes = document.querySelectorAll('li[data-app]');
+    var notes = document.querySelectorAll('#after [data-app]');
     var after = document.getElementById('after');   // signing in, allowing it, asking: the same for every app
     var tabs = {};
     cards.forEach(function (c) {
@@ -233,14 +233,9 @@
     var start = location.hash.slice(1);
     choose(start);
     if (tabs[start]) document.getElementById('app').scrollIntoView();
-    // A link to the rules opens them.
-    var rules = document.getElementById('terms');
-    var openRules = function () { if (rules && location.hash === '#terms') { rules.open = true; rules.scrollIntoView(); } };
-    openRules();
     window.addEventListener('hashchange', function () {
       var h = location.hash.slice(1);
       if (tabs[h] || !h) choose(h);
-      openRules();
     });
   }
 

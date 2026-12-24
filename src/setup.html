@@ -19,18 +19,6 @@
 <a class="btn btn-hero" href="https://claude.ai/directory/connectors/christian-open-library" target="_blank" rel="noopener">Add to Claude <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <p>Opens the library in Claude's connector directory. Choose <strong>Connect</strong>.</p>
 </div>
-<details class="by-hand">
-<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>Or add it by hand</summary>
-<ol class="steps">
-  <li>Open <strong>Settings</strong> &rsaquo; <strong>Connectors</strong>. On a computer it is <strong>Customize</strong> &rsaquo; <strong>Connectors</strong>.</li>
-  <li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
-  <li>Paste this address. Choose <strong>Add</strong>, then <strong>Connect</strong>.
-  <div class="address-box">
-    <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
-  </div></li>
-</ol>
-<p class="note">Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
-</details>
 </section>
 <section class="app" id="chatgpt" data-app="chatgpt">
 <h2>1. Add it to ChatGPT</h2>
@@ -38,20 +26,6 @@
 <a class="btn btn-hero" href="https://chatgpt.com/plugins/plugin_asdk_app_6b04d36830f88191950b1cfba6b19e55" target="_blank" rel="noopener">Add to ChatGPT <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <p>Opens the library in ChatGPT's plugin directory. Choose <strong>Connect</strong>.</p>
 </div>
-<details class="by-hand">
-<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>Or add it by hand</summary>
-<ol class="steps">
-  <li>On a computer, open <strong>chatgpt.com/plugins</strong>.</li>
-  <li>Choose the plus button, then <strong>Add custom MCP server</strong>.</li>
-  <li>Type a name. Paste this address as the <strong>Server URL</strong>.
-  <div class="address-box">
-    <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
-  </div></li>
-  <li>Choose <strong>OAuth</strong> for sign-in.</li>
-  <li>Choose <strong>I understand and want to continue</strong>, then <strong>Create as a plugin</strong>. Then install it.</li>
-</ol>
-<p class="note">ChatGPT offers this on some plans only. If you don't see it, use the button above.</p>
-</details>
 </section>
 <section class="app" id="gemini" data-app="gemini">
 <h2>1. Add it to Gemini</h2>
@@ -94,7 +68,7 @@
 <div id="after">
 <h2 id="signin">2. Sign in</h2>
 <p>No account needed first. Type your email address and choose <strong>Continue</strong>. If it asks for a password, choose <strong>Email sign-in code</strong> instead. Then type the code we send you. Google and GitHub work too.</p>
-<p class="note">Signing in means you agree to the library's <a href="terms.html">terms of use</a>. WorkOS handles the sign-in: see <a href="privacy.html">what happens to your question</a>.</p>
+<p class="note" id="terms">Signing in means you agree to the library's <a href="terms.html">terms of use</a>. WorkOS handles the sign-in: see <a href="privacy.html">what happens to your question</a>.</p>
 
 <h2 id="permissions">3. Let it search</h2>
 <p>The library only reads its own books. It can't see your files or change anything in your AI app.</p>
@@ -112,13 +86,34 @@
   <div class="address say" data-what="the question"><code>Search the Christian Open Library: what did J. C. Ryle say true holiness is? Quote him word for word and link the printed page.</code></div>
 </div>
 <p>Name the library in your first question. After that, ask in your own words. Your AI app writes the answer, so <a href="accuracy.html#check">check a quotation against its source</a> before you print or use it.</p>
+
+<section class="by-hand" data-app="claude">
+<h2>If the Add to Claude button doesn't work</h2>
+<ol class="steps">
+  <li>Open <strong>Settings</strong> &rsaquo; <strong>Connectors</strong>. On a computer it is <strong>Customize</strong> &rsaquo; <strong>Connectors</strong>.</li>
+  <li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
+  <li>Paste this address. Choose <strong>Add</strong>, then <strong>Connect</strong>.
+  <div class="address-box">
+    <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
+</ol>
+<p class="note">Menu names change. If one is missing, look in your settings for "connectors" or "MCP".</p>
+</section>
+
+<section class="by-hand" data-app="chatgpt">
+<h2>If the Add to ChatGPT button doesn't work</h2>
+<ol class="steps">
+  <li>On a computer, open <strong>chatgpt.com/plugins</strong>.</li>
+  <li>Choose the plus button, then <strong>Add custom MCP server</strong>.</li>
+  <li>Type a name. Paste this address as the <strong>Server URL</strong>.
+  <div class="address-box">
+    <div class="address"><code>https://<wbr>mcp.<wbr>christianopenlibrary.org<wbr>/mcp</code></div>
+  </div></li>
+  <li>Choose <strong>OAuth</strong> for sign-in.</li>
+  <li>Choose <strong>I understand and want to continue</strong>, then <strong>Create as a plugin</strong>. Then install it.</li>
+</ol>
+<p class="note">ChatGPT offers this on some plans only.</p>
+</section>
 </div>
 
-<details class="by-hand rules" id="terms">
-<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>The rules for using it</summary>
-<p>It's free for your own study, teaching, preaching and writing. Quote what it finds and give the source.</p>
-<p>Don't run it behind another app, website, bot or AI service. A church or ministry tool needs a written license from us (see <a href="download.html#church">What you may do</a>). Don't share your account. Don't use it to copy texts out in bulk or for AI training. Some documents are here by their owners' permission. Quote only what you need from them and credit the church body. Never copy one whole. You need a written license to use more than 10 books or to use them in something paid. Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a>. <a href="download.html#reuse">All the rules</a>.</p>
-<p class="note">Accounts used against these rules are closed. An account that reads far more of the library than study needs is paused.</p>
-<p>Each person has daily limits: one for requests and one for passages read in full.</p>
-</details>
 <p id="help">Stuck? Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> and say which app you use.</p>
