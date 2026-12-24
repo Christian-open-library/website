@@ -13,7 +13,11 @@
   function saved(name, now, was) {
     try {
       if (now) localStorage.setItem(name, JSON.stringify(now));
-      else now = (JSON.parse(localStorage.getItem(name)) || []).filter(function (b) { return b && b.id && b.at > Date.now() - MONTH; });
+      else {
+        var all = JSON.parse(localStorage.getItem(name)) || [];
+        now = all.filter(function (b) { return b && b.id && b.at > Date.now() - MONTH; });
+        if (now.length < all.length) localStorage.setItem(name, JSON.stringify(now));
+      }
     } catch (e) { now = now || was; }
     return now;
   }
@@ -21,12 +25,15 @@
   function keepGot(now) { got = saved(GOT, now && now.slice(0, KEEP), got); }
   keep();
   keepGot();
-  // On the website nothing is asked of the server until the person has pressed Send once in this browser.
+  // On the website nothing is asked of the server until the person has pressed Send once in this browser, or comes from their own page.
+  // That is forgotten a month after the last time, as the privacy page says.
   var USED = 'e-reader';
   function used(now) {
     try {
-      if (now !== undefined) { if (now) localStorage.setItem(USED, '1'); else localStorage.removeItem(USED); }
-      return localStorage.getItem(USED) === '1';
+      if (now) localStorage.setItem(USED, String(Date.now()));
+      var yes = +localStorage.getItem(USED) > Date.now() - MONTH;
+      if (now === false || !yes) localStorage.removeItem(USED);
+      return now !== false && yes;
     } catch (e) { return !!now; }
   }
   var store = (function (base) {
@@ -47,7 +54,7 @@
       if (!files[n]) files[n] = fetch('readers/' + n + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function (e) { delete files[n]; throw e; });
       return files[n].then(function (all) { return all[work] || ''; });
     }
-    var nobody = { out: true, to: '', books: [] };
+    var nobody = { out: true, to: '', books: [] }, pictures = {};
     return {
       page: base + '/',
       you: base + '/you',
@@ -84,7 +91,16 @@
       send: function (b) { return call('/send', { id: b.id }); },
       reader: function (to, address) { return call('/reader', { to: to === 'page' ? 'page' : address }); },
       remove: function (b) { return call('/remove', { id: b.id }); },
-      picture: function (b) { return Promise.resolve(b.id && !me.out ? base + '/cover/' + b.id + '.jpg' : ''); }
+      // Asked for once each: over half the books have none, and the browser would ask again every time the list is drawn.
+      picture: function (b) {
+        if (!b.id || me.out) return Promise.resolve('');
+        return pictures[b.id] = pictures[b.id] || new Promise(function (ok) {
+          var im = new Image(), at = base + '/cover/' + b.id + '.jpg';
+          im.onload = function () { ok(at); };
+          im.onerror = function () { ok(''); };
+          im.src = at;
+        });
+      }
     };
   })(document.body.dataset.send || '');
   function key(b) { return b.id; }
@@ -477,7 +493,7 @@
       + '<div class="other"><p>Your books will wait at <b>read.christianopenlibrary.org</b>. Open that in your e-reader’s web browser, sign in once, and tap a book.</p>'
       + '<p>No browser on yours, like a Nook? Open that page on a computer and copy the book over by cable. The books are plain EPUB files.</p>'
       + '<button type="button" class="btn btn-primary">' + verb + '</button><p class="err" role="alert"></p></div>'
-      + (host && me.to ? '' : '<p class="fine">Sending means you agree to the library’s <a href="https://christianopenlibrary.org/terms.html">terms of use</a>. <a href="' + store.you + '">What we keep</a></p>') + (host ? '' : '<button type="button" class="plain">Cancel</button>') + '</div></div>';
+      + (host && me.to ? '' : '<p class="fine">Sending means you agree to the library’s <a href="https://christianopenlibrary.org/terms.html">terms of use</a>. <a href="https://christianopenlibrary.org/privacy.html#e-reader">What we keep</a></p>') + (host ? '' : '<button type="button" class="plain">Cancel</button>') + '</div></div>';
     if (host) host.appendChild(box);
     else {
       (by.closest('.w-links') || by).after(box);
@@ -584,7 +600,7 @@
   var DONE = { mail: 'Sent to my e-reader', page: 'Sent to my e-reader', wait: 'Waiting to be sent', failed: 'Not delivered' };
   function state(id) {
     var b = done().filter(function (x) { return x.id === id; })[0];
-    return !b ? SEND : b.how === 'page' && me.to === 'mail' ? 'Downloaded' : DONE[b.how] || 'Downloaded';
+    return !b ? SEND : b.how === 'page' && me.to === 'mail' ? 'Saved to my page' : DONE[b.how] || 'Downloaded';
   }
   function label(b) {
     var k = key(b.book), text = busy[k] ? 'Sending' : has(cart, b.book) ? 'Added, not sent yet' : state(k);
@@ -671,12 +687,12 @@
       if (!id) { b.remove(); return; }   // one of the few without a file
       b.book.id = id;
       label(b);
-      store.picture(b.book).then(function (u) { if (u) new Image().src = u; });   // so the book has its cover on when it flies
+      store.picture(b.book);   // so the book has its cover on when it flies
     }).catch(function () { b.remove(); });
   }
   function look() { document.querySelectorAll('.w-ed:not([data-send])').forEach(function (ed) { ed.dataset.send = '1'; add(ed); }); }
   var asked = location.hash;      // read now: the page tidies its address once its list is in
-  load().then(function () {
+  load(asked === '#e-reader' || asked === '#my-books').then(function () {
     new MutationObserver(look).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
     look();
     if (asked !== '#e-reader' && asked !== '#my-books' || me.out) return;
