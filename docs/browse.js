@@ -83,7 +83,7 @@
 
   // ---------- text matching ----------
   // Lower case, no accents, and the usual old-spelling variants folded together:
-  // vv = w, v = u, j = i, doubled letters single, and a final e dropped.
+  // vv = w, v = u, j = i, doubled letters single (not in a volume's number: II is not I), and a final e dropped.
   // Folded a word at a time, and each word only once while the list is prepared: the same words come back in title
   // after title, and folding whole titles kept a phone busy for seconds before it could show anything.
   var folded = new Map();
@@ -102,7 +102,7 @@
     return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9Ͱ-Ͽ֐-׿]+/g, ' ')
       .replace(/vv/g, 'w').replace(/v/g, 'u').replace(/j/g, 'i')
-      .replace(/([a-z])\1+/g, '$1')
+      .replace(/\b[iux]+\b|([a-z])\1+/g, function (m, c) { return c || m; })
       .replace(/(\w{3,})e\b/g, '$1').trim();
   }
   // Every word of the query must begin a word of the text ("sin" finds "sinners", not "business").
@@ -130,6 +130,16 @@
     return toks.length ? toks[toks.length - 1] : '';
   }
   function shownTitle(i) { return works[i][6] || works[i][1]; }
+  // The volume or part a title names and its short title leaves out, as "Volume II", or null.
+  // Its key gives the number in figures: Volume 1 and Volume I are the same volume.
+  function volumeIn(title, short) {
+    var m = /\b(vol|part|tome)(?:ume|\.)?\s*0*(\d+|[ivxl]+)\b/i.exec(title);
+    if (!m || /\b(vol(ume)?|part|tome)\b/i.test(short)) return null;
+    var kind = ({ v: 'Volume ', p: 'Part ', t: 'Tome ' })[m[1].charAt(0).toLowerCase()], no = m[2].toUpperCase(), R = { I: 1, V: 5, X: 10, L: 50 }, n = 0;
+    if (/\d/.test(no)) n = +no;
+    else for (var j = 0; j < no.length; j++) n += R[no[j]] < R[no[j + 1]] ? -R[no[j]] : R[no[j]];
+    return { label: kind + no, key: kind + n };
+  }
   function letterOf(u) { return sortV === 'title' ? initial(noArt(units[u])) : units[u].letter; }
   // The title without its "The" or "A", worked out when first asked for.
   function noArt(u) { return u.titleNoArt === undefined ? (u.titleNoArt = noArticle(u.title)) : u.titleNoArt; }
@@ -181,10 +191,18 @@
     works = data.works;
     authorNotes = data.authors || {};
     titlesVersion = data.titles || '';
-    var byKey = new Map(), surnames = {}, letters = {};
-    for (var i = 0; i < works.length; i++) {
+    var byKey = new Map(), surnames = {}, letters = {}, keys = [], vols = [], volOf = new Map(), i, k;
+    // Works whose short titles are the same but whose titles name different volumes (Müller's Narrative, parts 1 to 4)
+    // are not editions of one book: each keeps its volume in its title.
+    for (i = 0; i < works.length; i++) {
+      k = keys[i] = works[i][0] + '|' + works[i][3] + '|' + fold(noArticle(shownTitle(i).replace(/…$/, '')));
+      var v = vols[i] = works[i][6] ? volumeIn(works[i][1], works[i][6]) : null;
+      if (v) volOf.set(k, volOf.has(k) && volOf.get(k) !== v.key ? '*' : v.key);
+    }
+    for (i = 0; i < works.length; i++) {
       var w = works[i], t = shownTitle(i);
-      var k = w[0] + '|' + w[3] + '|' + fold(noArticle(t.replace(/…$/, '')));
+      k = keys[i];
+      if (vols[i] && volOf.get(k) === '*') { k += '|' + vols[i].key; t += ', ' + vols[i].label; }
       var at = byKey.get(k);
       if (at === undefined) {
         byKey.set(k, at = units.length);
@@ -877,10 +895,12 @@
         return ((ya - yb) * dir) || (a - b);
       });
     }
-    // Names and titles that don't start with a letter go last, in the "Other" group after Z.
+    // Kept together by letter, in the order of the strip: a writer the catalog has under another letter (Anselm of
+    // Canterbury among the A's) would start a second C there. Names and titles that don't start with a letter go last.
     if (mode === 'author' || mode === 'title') {
-      var rest = copy.filter(function (u) { return letterOf(u) !== '#'; });
-      copy = rest.concat(copy.filter(function (u) { return letterOf(u) === '#'; }));
+      var by = {};
+      copy.forEach(function (u) { var L = letterOf(u); (by[L] || (by[L] = [])).push(u); });
+      copy = [].concat.apply([], LETTERS.map(function (L) { return by[L] || []; }));
     }
     return copy;
   }

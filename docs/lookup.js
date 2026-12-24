@@ -247,11 +247,27 @@
       var rows = mine === turn && !body.querySelector('.lk-writers') && writerRows(q);
       if (rows) body.insertBefore(rows, body.firstChild);
     });
-    search(q).then(function (d) { if (mine !== turn) return; answers[q] = d; setBusy(false); render(d); buzz(); }, function (e) {
+    search(q).then(function (d) { return mine === turn ? sharedFirst(q, d) : d; }).then(function (d) { if (mine !== turn) return; answers[q] = d; setBusy(false); render(d); buzz(); }, function (e) {
       if (mine !== turn) return;
       setBusy(false);
       var say = e && e.say ? esc(e.say) : 'The search didn&rsquo;t answer. Try again in a moment.';
       grow(function () { body.innerHTML = '<p class="lk-msg">' + say + '</p>'; });
+    });
+  }
+
+  // A shared link names the passage it was made from (&p=): that one comes first. When the search doesn't bring it up
+  // (it was shared from inside one book, or the library has grown since), its own book is asked for it.
+  var sent = null;
+  function sharedFirst(q, d) {
+    var s = sent;
+    if (!s || s.q !== q || !d) return d;
+    sent = null;
+    var is = function (h) { return h.ref === s.ref; }, not = function (h) { return !is(h); };
+    var hits = d.hits || [], found = hits.filter(is);
+    if (found.length) return Object.assign({}, d, { hits: found.concat(hits.filter(not)) });
+    return search(q, { works: [+s.ref.slice(1, -5)] }).then(function (b) { return (b.hits || []).filter(is); }, function () { return []; }).then(function (own) {
+      if (own.length) return Object.assign({}, d, { hits: own.concat(hits) });
+      return hits.length ? Object.assign({}, d, { note: 'The passage you were sent didn\u2019t come up. These are the closest.' }) : d;
     });
   }
 
@@ -305,9 +321,9 @@
     return a;
   }
 
-  // The printed page: a result from an Internet Archive scan opens its page, with the words marked. The picture and
-  // the search for the words both come from archive.org, straight to the reader's browser; nothing is asked of the
-  // library's server, and nothing is fetched until someone opens a page.
+  // The printed page: a result from an Internet Archive scan opens its page, with the words marked. The library's
+  // server says where the words are printed (scanpage.js), and the picture comes from archive.org, straight to the
+  // reader's browser. Nothing is fetched until someone opens a page.
   function scanIds(h) {
     if (h.scan_ids && h.scan_ids.length) return h.scan_ids;
     var m = /^https:\/\/archive\.org\/details\/([A-Za-z0-9][A-Za-z0-9._-]*)/.exec(String(h.link || ''));
@@ -585,7 +601,8 @@
     var where = h.title + ' (' + (h.year || '') + (h.page ? ', ' + h.page : '') + ')';
     return { quote: '“' + words + '”', cite: h.author + ', ' + where };
   }
-  function linkTo(h) { return location.href.split('#')[0] + '#q=' + encodeURIComponent(lastQ) + '&p=' + encodeURIComponent(h.ref || ''); }
+  // The home page opens it, whatever page it was shared from: everything after the # stays in the browser.
+  function linkTo(h) { return location.origin + '/#q=' + encodeURIComponent(lastQ) + '&p=' + encodeURIComponent(h.ref || ''); }
   function copyIt(btn, h) {
     var t = shareText(h);
     if (!navigator.clipboard) return;
@@ -595,7 +612,7 @@
     }, function () {});
   }
   function share(card, btn, h) {
-    var url = location.href.split('#')[0] + '#q=' + encodeURIComponent(lastQ) + '&p=' + encodeURIComponent(h.ref || '');
+    var url = linkTo(h);
     var t = shareText(h), text = t.quote + '\n' + t.cite;
     if (navigator.share && phone.matches) { buzz(); navigator.share({ text: text, url: url }).catch(function () {}); return; }
     if (sharing && sharing.card === card) { unshare(); return; }
@@ -613,7 +630,8 @@
     sharing = { card: card, btn: btn };
     buzz();
   }
-  document.addEventListener('click', function (e) { if (sharing && document.contains(e.target) && !sharing.card.contains(e.target)) unshare(); });
+  // Only a person's own click puts it away: buzz() clicks a hidden switch, and Safari sent that click here too.
+  document.addEventListener('click', function (e) { if (e.isTrusted && sharing && document.contains(e.target) && !sharing.card.contains(e.target)) unshare(); });
 
   function render(d) {
     if (viewing || panel.classList.contains('lk-viewing')) { ask++; viewing = null; panel.classList.remove('lk-viewing', 'lk-solo'); }
@@ -869,15 +887,16 @@
     if (p1) solo(p1);
   }
 
-  // A shared link opens the search it was made from.
+  // A shared link opens the search it was made from, with the passage that was shared first.
   // Inside another site's frame, or in a window another page opened, it waits for a click: otherwise a page could
   // make its visitors run searches against their own daily limit.
   var m = location.hash.match(/^#q=([^&]+)/);
   if (m) {
     var q0 = '';
     try { q0 = decodeURIComponent(m[1]).slice(0, 500); } catch (e) { q0 = ''; }
-    var sent = false;
-    try { sent = window.top !== window.self || !!window.opener; } catch (e) { sent = true; }
-    if (q0) { open(q0); if (!sent) run(q0); }
+    var p0 = /&p=(P\d{6,14})(?:&|$)/.exec(location.hash), held = false;
+    try { held = window.top !== window.self || !!window.opener; } catch (e) { held = true; }
+    if (p0 && q0.trim()) sent = { q: q0.trim(), ref: p0[1] };
+    if (q0) { open(q0); if (!held) run(q0); }
   }
 })();

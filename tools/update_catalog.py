@@ -330,6 +330,11 @@ def write_readers(ids):
         (READERS / f"{n}.json").write_text(json.dumps(some, separators=(",", ":")), encoding="utf-8")
     print(f"wrote docs/readers: {sum(map(len, files.values()))} books to send")
 
+def last_word(author):
+    """What the books repository's catalog sorts writers by (tools/build_catalog.py, surname_key)."""
+    toks = re.sub(r"\(.*?\)|\b(Jr|Sr)\.?$", "", author).split()
+    return toks[-1].lower() if toks else ""
+
 def main():
     commit, ids = live()
     text, origin = fetch(commit)
@@ -360,9 +365,20 @@ def main():
         if notes:
             authors[shown] = max(notes, key=lambda a: (bool(a[0]), len(a[1])))
     # A renamed writer's works move in among the works under the shown name (the list is in order of writers, then titles).
+    # They go where the catalog has the shown name, or, if it only has another ("Sir Waller Hardress"), where the shown
+    # name's last word belongs: before the first writer that comes after it.
     first = {}
     for i, w in enumerate(works):
         first.setdefault(w[0], i)
+    filed = {}
+    for i, r in enumerate(rows):
+        filed.setdefault(r["Author"].strip(), i)
+    for shown in SAME_WRITER:
+        if shown in filed:
+            first[shown] = filed[shown]
+        elif shown in first:
+            after = [i for n, i in filed.items() if last_word(n) > last_word(shown)]
+            first[shown] = min(after) - .5 if after else len(works)
     order = sorted(range(len(works)), key=lambda i: (first[works[i][0]], works[i][1].lower() if works[i][0] in SAME_WRITER else "", i))
     works, full = [works[i] for i in order], [full[i] for i in order]
     held = {w[0] for w in works}

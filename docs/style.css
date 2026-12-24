@@ -1313,13 +1313,13 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 
 /* 3. The history behind it: the line of churches draws itself, then the old ruling and today's rule rise from it. */
 
-/* 4. Check it at the source: the scanned page comes up and the quoted lines are marked on it. */
-.vis-scan { display: flex; align-items: center; justify-content: center; }
-.scan { position: relative; width: min(19rem, 62vw); border-radius: 6px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8), 0 0 0 1px #3a3b40; transform: translateY(calc((1 - var(--a)) * 60px)) rotate(calc((1 - var(--a)) * 4deg - 1.5deg)) scale(calc(.92 + var(--a) * .08)); opacity: calc(.2 + var(--a) * .8); }
+/* 4. Check it at the source: the scanned page comes up and the quoted lines are marked on it. The credit is under the
+   page: a card with the quotation used to lie over the marked lines. */
+.vis-scan { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.scan { position: relative; width: min(19rem, 62vw); border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2), 0 10px 24px -16px rgba(0, 0, 0, .45); transform: translateY(calc((1 - var(--a)) * 60px)) scale(calc(.92 + var(--a) * .08)); opacity: calc(.2 + var(--a) * .8); }
 .scan img { display: block; width: 100%; height: auto; }
 .scan .hl { position: absolute; left: 2%; top: 67.2%; width: calc(var(--b) * 85%); height: 15.4%; background: rgba(226, 188, 98, .38); mix-blend-mode: multiply; border-radius: 3px; }
-.scan-quote { position: absolute; right: 0; bottom: 6%; max-width: 17rem; padding: 1rem 1.15rem; border-radius: 12px; background: #fbfbf9; color: #1a1a1a; font: 1.04rem/1.45 var(--serif); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .7); opacity: var(--c); transform: translateX(calc((1 - var(--c)) * 40px)); }
-.scan-quote small { display: block; margin-top: .55rem; color: #555; font: .8rem/1.35 var(--sans); }
+.prose .scan-credit { max-width: 22rem; margin: 1.25rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.4; text-align: center; opacity: var(--c); }
 
 
 /* 6. It won't guess: the question, the search, then a plain "the library doesn't have it". */
@@ -1357,8 +1357,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   .scene-vis { height: 100%; min-height: 20rem; }
   .vis-stack .doc { --w: min(14.5rem, 60vw); }
   .doc-text { font-size: .98rem; }
-  .scan { width: min(14rem, 56vw); }
-  .scan-quote { max-width: 13.5rem; font-size: .92rem; bottom: 2%; }
+  .scan { width: min(17rem, 70vw); }
   .vis-lock { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem; }
   .lock { width: 3.5rem; height: 3.5rem; }
   .lock-list li { padding: .5rem 0; font-size: .88rem; }
@@ -1515,14 +1514,13 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 .scene[data-timed] .scene-pin { min-height: 0; padding-top: 5rem; padding-bottom: 5rem; }
 .scene[data-timed] .scene-vis { height: min(60vh, 30rem); }
 .js-story .scene[data-timed] { transition: --a .8s var(--ease), --b .8s var(--ease) .45s, --c 1s var(--ease) 1s; }
-.scene.tint .scan-quote { box-shadow: 0 0 0 1px var(--line), 0 24px 50px -24px rgba(0, 0, 0, .45); }
+.scene[data-timed] .vis-scan { height: auto; }
 .scene:not(.dark) .vis-stack .doc:not(.front) { box-shadow: 0 0 0 1px #3a3b40, 0 18px 36px -20px rgba(0, 0, 0, .45); }
 .prose .apps-note { margin: 1.1rem 0 0; color: #a9a9a2; font-size: .88rem; }
 @media (max-width: 62rem) {
   .scene[data-timed] .scene-pin { padding-top: 3.5rem; padding-bottom: 3.5rem; }
   .scene[data-timed] .scene-vis { height: auto; min-height: 22rem; }
   .vis-stack { height: 24rem; }
-  .vis-scan { min-height: 26rem; }
   .vis-guess { min-height: 26rem; }
 }
 .scene[data-timed] { overflow: clip; }
