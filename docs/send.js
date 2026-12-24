@@ -189,7 +189,15 @@
     return ' Not there? ' + (/kindle\.com$/.test(me.address) ? 'Amazon may have emailed you to confirm it. If not, check' : 'Check')
       + ' that you approved books@send.christianopenlibrary.org, then send it again.';
   }
-  // How a downloaded file gets onto the e-reader.
+  // The browser inside another app (X, Facebook, Instagram) drops the file without a word, and the page isn't told (a reader on X,
+  // 2026-12-24). On an iPhone or iPad every real browser says "Safari/" and those apps mostly don't; on Android they say "wv". One that
+  // can't be told from Safari gets the "Not there?" line below. An iPad calls itself a Mac.
+  var AGENT = navigator.userAgent, APPLE = /iPhone|iPad|iPod/.test(AGENT) || /Macintosh/.test(AGENT) && navigator.maxTouchPoints > 1;
+  var INSIDE = APPLE && !/Safari\//.test(AGENT) && !navigator.standalone || /; wv\)|Twitter|Instagram|\bFB(AN|AV|_IAB)\b|LinkedInApp/.test(AGENT);
+  // Where a downloaded file is, as far as the page can know, and how it gets onto the e-reader.
+  function found(p, before) {
+    place(p, before + (APPLE ? 'Look in the Files app, under Downloads. Not there? Try again in Safari. ' : 'Look in your downloads. '));
+  }
   function place(p, before) {
     var cable = 'copy it to your e-reader with a cable';
     p.innerHTML = before + (me.to === 'mail' && /kindle\.com$/.test(me.address) ? 'To put it on your Kindle, add the file at ' + KINDLE + '.'
@@ -199,6 +207,7 @@
   function signedIn() { return me.out ? store.load(true).then(function (x) { if (x) me = x; return !!x; }) : Promise.resolve(true); }
   function offline() { if (!panel.hidden) { under(); tell('That didn’t go through. Check your connection and try again.'); } }
   function download(book, by) {
+    if (INSIDE) { tell('This app’s own browser can’t save files. Open this page in ' + (APPLE ? 'Safari' : 'your browser') + ' and add the book there.'); return; }      // before the server counts it
     by.disabled = true;
     by.textContent = 'Downloading';
     signedIn().then(function (known) {
@@ -214,8 +223,8 @@
         if (!cart.length) taking = false;
         picked = '';
         sync(); fill();
-        say(book.t + ' was downloaded.');
-        if (!panel.hidden && !panel.classList.contains('changing')) under(function (p) { place(p, 'Downloaded. '); });
+        say('Look for ' + book.t + ' in your downloads.');
+        if (!panel.hidden && !panel.classList.contains('changing')) under(function (p) { found(p, ''); });
       });
     });
   }
@@ -241,7 +250,7 @@
           draw(r.waiting ? WAIT + 'This one goes out by itself, usually within a day.' : r.big ? big(r) : me.to === 'mail' ? file ? 'Sent.' : 'Sent again.' : 'It’s at the top of your page.');
         });
       }));
-      all.push(plain('Download', function () { on(true); download(book, all[all.length - 2]); }));
+      all.push(plain('Download', function () { on(!INSIDE); download(book, all[all.length - 2]); }));
       all.push(plain('Remove', function () {
         on(true);
         (file ? Promise.resolve({}) : store.remove(book)).then(function (r) {
@@ -252,7 +261,7 @@
         });
       }));
       var day = new Date(book.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-      if (file) place(p, 'Downloaded ' + day + '. ');
+      if (file) found(p, 'Downloaded ' + day + '. ');
       else if (book.how === 'page' && me.to === 'mail') place(p, 'It’s kept at ' + PAGE + ' for a month. ');
       else p.textContent = book.how === 'wait' ? WAIT + 'This one goes out by itself, usually within a day. If you download it, it isn’t emailed too.'
         : book.how === 'failed' ? 'This one couldn’t be delivered. Check your e-reader’s address, then send it again.' : 'Sent ' + day + '.' + (book.how === 'mail' && me.to === 'mail' && book.at > Date.now() - 3 * 864e5 ? lost() : '');
