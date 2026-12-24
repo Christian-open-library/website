@@ -30,7 +30,7 @@
   var USED = 'e-reader';
   function used(now) {
     try {
-      if (now) localStorage.setItem(USED, String(Date.now()));
+      if (now || localStorage.getItem(USED) === '1') localStorage.setItem(USED, String(Date.now()));      // '1': from before 2026-12-23, when no time was kept
       var yes = +localStorage.getItem(USED) > Date.now() - MONTH;
       if (now === false || !yes) localStorage.removeItem(USED);
       return now !== false && yes;
