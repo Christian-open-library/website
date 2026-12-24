@@ -6,7 +6,7 @@ The library holds the Church Fathers, medieval writers such as Aquinas and Thoma
 
 Each quotation from the connector comes with its author and title, the year and page where the source gives them, and a link to the scan or source it was copied from.
 
-MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an email code, Google or GitHub)
+MCP connector: https://mcp.christianopenlibrary.org/mcp (free; sign in with an email code, Google or GitHub; first time, choose "Sign up" on the sign-in page)
 
 In Claude's connector directory: https://claude.ai/directory/connectors/christian-open-library
 
