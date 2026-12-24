@@ -221,7 +221,8 @@ ABBREV = {"dr", "mr", "mrs", "st", "viz", "no", "vol", "rev", "esq", "tho", "wm"
           "cor", "gal", "eph", "heb", "matt", "ps", "isa", "gen", "exod", "rich", "chap", "cap", "ch", "ed", "tr", "sr", "jr",
           "prov", "joh", "john", "luk", "luke", "mar", "mark", "mat", "act", "acts", "ver", "vers", "deut", "lev", "num",
           "josh", "judg", "sam", "chron", "neh", "esth", "eccl", "eccles", "cant", "jer", "ezek", "dan", "hos", "mic",
-          "hab", "zech", "zach", "mal", "thess", "tim", "tit", "pet", "jam", "apoc", "psal", "esa", "ier", "iohn"}
+          "hab", "zech", "zach", "mal", "thess", "tim", "tit", "pet", "jam", "apoc", "psal", "esa", "ier", "iohn",
+          "col", "capt", "lieut", "lievt", "lt", "maj", "hon", "gov", "bp", "abp", "prof", "messrs", "serj", "sergt", "mons"}
 
 def natural_break(title):
     """Where the title's first natural break is (at least 15 letters in), or None."""
@@ -243,6 +244,28 @@ def was_cut(title, full):
     """True when the catalog stopped the title short of the title as printed (it does at ~80 letters)."""
     a, b = (re.sub(r"[^a-z0-9]+", "", x.lower()) for x in (title, full or ""))
     return len(b) > len(a) + 3 and b.startswith(a[:max(10, len(a) - 12)])
+
+def without_sic(title, full):
+    """The library's titles carry an editor's "[sic]" as a word ("The Holiness of Chrisian Sic Churches"): taken out, as many times as the
+    title as printed has it in brackets. The full title keeps it."""
+    n = len(re.findall(r"\[sic\b", full, re.I))
+    return re.sub(r"[ ,][Ss]ic\b", "", title, count=n).rstrip(" ,;:") if n else title
+
+ENDS_SHORT = re.compile(r"\b(?:Rev|Col|Capt|Lieut|Lt|Maj|Hon|Gov|Prof|Dr|Mr|Mrs|St|[A-Z])$")
+def carried_on(title, full):
+    """A title that stops at the full stop of an abbreviation ("The Life of Rev") goes on, from the title as printed, to the end of the
+    name: "The Life of Rev. John Jasper"."""
+    if not ENDS_SHORT.search(title) or not re.match(r"\.[ \w]", full[len(title):len(title) + 2]) or not full.startswith(title):
+        return title
+    for m in re.finditer(r"[,;:(\"]| -|\.(?= |$)", full[len(title) + 1:]):
+        end = len(title) + 1 + m.start()
+        said = full[len(title) + 1:end]
+        last = re.search(r"([^\W_]+)$", said)
+        if m.group() == "." and last and (len(last.group(1)) <= 1 or last.group(1).lower() in ABBREV):
+            continue                  # "Rev. L. R. Ferebee"
+        if re.search(r"[^\W\d_]{3,}", said):
+            return DANGLING.sub("", full[:end].rstrip()) if end <= 90 else title
+    return title
 
 def short_title(title, cut_short):
     if len(title) > 55:
@@ -330,6 +353,27 @@ def write_readers(ids):
         (READERS / f"{n}.json").write_text(json.dumps(some, separators=(",", ":")), encoding="utf-8")
     print(f"wrote docs/readers: {sum(map(len, files.values()))} books to send")
 
+# Churches, governments, courts and societies are filed under the first word of their name, as library catalogs do, not the last ("Presbyterian
+# Church in the U.S.A." under P, "Southern Baptist Convention" under S). Not people ("John Church"), nor pen names ("A Son of the Church of
+# England"). The page files them the same way, from the "bodies" list sent with the catalog.
+BODY = re.compile(
+    r"^(?:England|Great Britain|Scotland|Ireland|United States|Canada|France|Belgium|Ontario|Parliament)\b(?! \w+$)(?!-)"
+    r"|^[\w' .-]+ \([^)]*\)\. [A-Z]"                       # "Edinburgh (Scotland). Town Council"
+    r"|^(?:Massachusetts|Maryland|Pennsylvania|Virginia|South Carolina|New Hampshire|New Plymouth Colony|Hereford Cathedral"
+    r"|Confederate Catholics|Corporation of London|Militia of Mercy|Episcopal Church|Holy Roman Empire|United Provinces of the Netherlands)\."
+    r"|^(?:City of London \(England\)|New York \(State\)|England|Great Britain)$"
+    r"|\b(?:Catholic|Orthodox|Episcopal|Methodist|Presbyterian|Reformed|Brethren|Holiness|English|Ancient|Moravian|Mennonite|Apostolic|Tewahedo|Lutheran|Christ|Zion|Protestant|Eastern|Baptist|Congregational|Christian|Free|Cathedral|Dutch) (?:Church|Churches)\b|\bChurch(?:es)? (?:of|in|and)\b"
+    r"|^(?!.*\b(?:Church|Guild|Fathers)$).*\b(?:Convention|Conference|Association|Synod|Assembly|Society|Council|Presbytery|University|College"
+    r"|Congress|Hospital|Company|Commission|Committee|Seminary|Yearly Meeting|Years Meeting|Union|Alliance|Salvation Army|Mission|Press|Tract)\b"
+    r"|^(?:Guild of|Watermen and|Paulist Fathers)")
+PEN_NAME = re.compile(r"^(?:A|An|One|Some|Several|True|Son|Late|Well|Wel|Worthy|Impartial|Constant|Divine|Gentleman|Minister|Ministers|Member|Officer|Colonell|Friend|Lover|Governor|Governours|Person|Teachers|London apprentice|University pen|Parliament (?:and|Well)|Royall?|Inhabitants?|Citizens?|Student|Students|Mr|Dr|Sir)\b(?! (?:College|African))|^(?:\w\. )|^(?:Joseph|Charles|Frederick|Robert|Alfred|R\.|Benjamin|Henry|John|Virgil|Edward|William|James|George(?! Heriot)|Francis) ")
+
+def filed_as(author):
+    """The first words a body is filed under, in small letters, or None for a person."""
+    if not BODY.search(author) or PEN_NAME.search(author):
+        return None
+    return re.sub(r"^the ", "", author.lower())
+
 def last_word(author):
     """What the books repository's catalog sorts writers by (tools/build_catalog.py, surname_key)."""
     toks = re.sub(r"\(.*?\)|\b(Jr|Sr)\.?$", "", author).split()
@@ -352,7 +396,9 @@ def main():
         lic = LICENSES.get((r.get("License") or "").strip().lower(), "")
         title, year = r["Title"].strip(), r["Year"].strip()
         ft = (r.get("Full title") or "").strip()
-        short = short_title(title, len(title) >= 60 and was_cut(title, ft))
+        cut_short = len(title) >= 60 and was_cut(title, ft)
+        title = without_sic(title, ft)
+        short = carried_on(short_title(title, cut_short), ft)
         if modern and old_spelling(year, src):
             short = modern_title(short, modern, names)
         writer = r["Author"].strip()
@@ -382,11 +428,22 @@ def main():
     order = sorted(range(len(works)), key=lambda i: (first[works[i][0]], works[i][1].lower() if works[i][0] in SAME_WRITER else "", i))
     works, full = [works[i] for i in order], [full[i] for i in order]
     held = {w[0] for w in works}
+    # The bodies go in among the writers, before the first whose last name comes after them.
+    bodies = {a: k for a in held if (k := filed_as(a))}
+    moving = sorted((i for i, w in enumerate(works) if w[0] in bodies), key=lambda i: (bodies[works[i][0]], i), reverse=True)
+    order = []
+    for i, w in enumerate(works):
+        if w[0] not in bodies:
+            while moving and bodies[works[moving[-1]][0]] < last_word(w[0]):
+                order.append(moving.pop())
+            order.append(i)
+    order += reversed(moving)
+    works, full = [works[i] for i in order], [full[i] for i in order]
     # Sent to the page: dates, note and the year the author died (for the century filter).
     authors = {k: [v[0], v[1], v[3]] for k, v in sorted(authors.items()) if k in held and (v[0] or v[1])}
     version = hashlib.sha256(json.dumps(full, ensure_ascii=False).encode()).hexdigest()[:10]
     OUT.write_text(json.dumps({"fields": ["author", "title", "year", "type", "source", "license", "short", "tradition", "subject", "id"],
-                               "titles": version, "works": works, "authors": authors},
+                               "titles": version, "works": works, "authors": authors, "bodies": sorted(bodies)},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     TITLES.write_text(json.dumps({"version": version, "full": full}, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")

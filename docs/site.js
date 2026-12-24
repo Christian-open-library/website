@@ -137,6 +137,8 @@
         later(function () { c.classList.add('s4'); }, 2800);
       })();
     }
+    // Printed in the middle of the typing, the question is printed whole.
+    window.addEventListener('beforeprint', function () { convos.forEach(function (c) { c.querySelector('.me').textContent = c.dataset.text; }); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {

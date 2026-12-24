@@ -126,7 +126,7 @@
   function close(viaBack) {
     if (!isOpen) return;
     isOpen = false;
-    if (!viaBack && history.state && history.state.lk) { try { history.back(); } catch (e) { /* fine */ } }
+    if (!viaBack && history.state && history.state.lk) { try { history.go(history.state.lk === 2 ? -2 : -1); } catch (e) { /* fine */ } }
     var to = from && from !== hero && from !== launch && from.isConnected ? from : source();
     var done = function () {
       if (hidden) { hidden.cancel(); hidden = null; }
@@ -285,13 +285,16 @@
     return ' dir="rtl" lang="' + (syr >= heb && syr >= ara ? 'syr' : heb >= ara ? 'he' : 'ar') + '"';
   }
 
+  // The year, unless there is none or the title already ends with it: "The Doctrines of the Salvation Army (1911)".
+  function yearOf(h) { return h.year && String(h.title).slice(-6) !== '(' + h.year + ')' ? h.year : ''; }
+
   // A passage reads like a page of the book: the words, then who wrote it and where to see it.
   function passage(h) {
     // Some sources give the address followed by a list of files: link the address only.
     var link = String(h.link || '').trim().split(/\s/)[0];
     var text = esc(h.text).replace(/\[\[/g, '<mark>').replace(/\]\]/g, '</mark>').replace(/\*(.+?)\*/g, '<i>$1</i>');
     var where = ['<cite>' + esc(h.title) + '</cite>'];
-    if (h.year) where.push(esc(h.year));
+    if (yearOf(h)) where.push(esc(h.year));
     if (h.page) where.push(esc(h.page));
     var a = el('article', 'lk-hit');
     a.innerHTML =
@@ -351,7 +354,7 @@
   view.innerHTML =
     '<div class="lk-vbar"><button type="button" class="lk-icon lk-back" aria-label="Back to the results">' + BACK + '</button>' +
       '<p class="lk-vtitle"></p><button type="button" class="lk-icon lk-vclose" aria-label="Close the page">' + CLOSE + '</button></div>' +
-    '<div class="lk-vpage"></div>' +
+    '<div class="lk-vpage" tabindex="0" role="group" aria-label="Scanned page"></div>' +
     '<div class="lk-vfoot"><button type="button" class="lk-citebtn">' + QUOTE + '<span>Cite</span></button><button type="button" class="lk-icon lk-zoom" aria-label="Zoom in" aria-pressed="false">' + ZOOM_IN + '</button>' +
       '<a class="lk-ia" target="_blank" rel="noopener">Internet Archive' + OPEN + '</a></div>' +
     '<div class="lk-citecard" hidden></div>';
@@ -364,6 +367,8 @@
   function uncite() { vCite.hidden = true; vCiteBtn.setAttribute('aria-expanded', 'false'); view.classList.remove('lk-citing'); }
 
   function showPage(h, card) {
+    // On a phone the page covers the results, so it is a step of its own: Back returns to them.
+    if (card && !viewing && narrow.matches) { try { history.pushState({ lk: 2 }, ''); } catch (e) { /* the arrow still works */ } }
     var mine = ++ask;
     viewing = { h: h, card: card, found: null, sheet: null, col: null,
       book: { author: h.author || '', title: h.title || '', year: h.year || '', vol: '', no: scanNo(h) } };
@@ -380,7 +385,7 @@
     zoomed(false);
     vPage.scrollTop = vPage.scrollLeft = 0;
     grow(function () { panel.classList.add('lk-viewing'); });
-    var back = view.querySelector(narrow.matches ? '.lk-back' : '.lk-citebtn');
+    var back = narrow.matches ? view.querySelector('.lk-back') : vPage;
     var say = {};
     (h.solo ? ours(h) : Promise.resolve()).then(needScan).then(function () { return ScanPage.find(scanIds(h), h.text, phraseOf(h), say); }).then(function (f) {
       if (mine !== ask) return;
@@ -421,7 +426,7 @@
       img.src = ScanPage.picture(f.id, f.leaf, w, f.w, f.rot);
     }, function (e) { if (mine === ask) notFound(h, true, e && e.foreign); });
     // Keyboard focus moves to the page, except when it opened by itself (a page link arriving).
-    if (narrow.matches && !h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
+    if (!h.arrived) setTimeout(function () { back.focus({ preventScroll: true }); }, 50);
   }
   // The bar above the page: the book's title and the page.
   function heading() {
@@ -509,6 +514,16 @@
   }
   narrow.addEventListener('change', function () { if (viewing) { fit(); toMark(); } });
   vZoom.addEventListener('click', function () { uncite(); zoomed(!view.classList.contains('lk-zoomed')); });
+  // With a mouse an enlarged page is dragged about, as with a finger.
+  vPage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  vPage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button || !e.target.closest('.lk-sheet')) return;
+    var x = e.clientX, y = e.clientY, l = vPage.scrollLeft, t = vPage.scrollTop;
+    var move = function (m) { vPage.scrollLeft = l + x - m.clientX; vPage.scrollTop = t + y - m.clientY; };
+    var up = function () { ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { window.removeEventListener(n, up); }); window.removeEventListener('pointermove', move); };
+    window.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { window.addEventListener(n, up); });
+  });
   // A tap on the page puts the citation away.
   vPage.addEventListener('click', function () { uncite(); });
   function notFound(h, broke, foreign) {
@@ -520,13 +535,16 @@
       'These words weren&rsquo;t found on the scan, so no page is shown.') + '</p>' +
       '<p><a href="' + esc(h.link) + '" target="_blank" rel="noopener">Open the scan at the Internet Archive</a> and look there.</p></div>';
   }
-  function hidePage() {
+  function hidePage(viaBack) {
+    if (viaBack !== true && history.state && history.state.lk === 2) { history.back(); return; }
     ask++;
     viewing = null;
     zotero(null);
     if (panel.classList.contains('lk-solo')) { close(); return; }
+    var seen = body.querySelector('.lk-hit.lk-on .lk-see');
     body.querySelectorAll('.lk-hit.lk-on').forEach(function (x) { x.classList.remove('lk-on'); });
     grow(function () { panel.classList.remove('lk-viewing'); });
+    if (seen) seen.focus({ preventScroll: true });   // the keyboard goes back to the passage it came from
   }
   view.querySelector('.lk-back').addEventListener('click', hidePage);
   view.querySelector('.lk-vclose').addEventListener('click', hidePage);
@@ -539,12 +557,16 @@
     return ScanPage.cite({ author: b.author, title: b.title, year: b.year, vol: b.vol, no: b.no, printed: b.printed,
       id: f ? f.id : scanIds(h)[0], leaf: f ? f.leaf : 0, phrase: f ? f.phrase : '', text: h.text });
   }
+  // The button keeps its width while it says so: the row doesn't move, so a second press lands on the same button.
+  function said(b, label) {
+    b.style.cssText = 'width:' + b.getBoundingClientRect().width + 'px;padding:0';
+    b.textContent = 'Copied'; buzz();
+    clearTimeout(b.back); b.back = setTimeout(function () { b.style.cssText = ''; b.textContent = label; }, 1800);
+  }
   // Copy plain text, and say so on the button for a moment.
   function copyText(b, text, label) {
     if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(text).then(function () {
-      b.textContent = 'Copied'; buzz(); setTimeout(function () { b.textContent = label; }, 1800);
-    }, function () {});
+    navigator.clipboard.writeText(text).then(function () { said(b, label); }, function () {});
   }
   view.querySelector('.lk-citebtn').addEventListener('click', function () {
     if (!viewing) return;
@@ -569,7 +591,7 @@
       var put = window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({
         'text/plain': new Blob([c.text], { type: 'text/plain' }), 'text/html': new Blob([c.html.replace(/<span class="lk-url">|<\/span>|<wbr>/g, '')], { type: 'text/html' }) })])
         : navigator.clipboard.writeText(c.text);
-      put.then(function () { b.textContent = 'Copied'; buzz(); setTimeout(function () { b.textContent = 'Copy'; }, 1800); }, function () {});
+      put.then(function () { said(b, 'Copy'); }, function () {});
     });
     vCite.querySelectorAll('.lk-cmore').forEach(function (b) {
       var label = b.textContent;
@@ -598,7 +620,7 @@
   function shareText(h) {
     var m = String(h.text).match(/\[\[(.+?)\]\]/);
     var words = (m ? m[1] : h.text).replace(/\*/g, '').replace(/\s+/g, ' ').trim();
-    var where = h.title + ' (' + (h.year || '') + (h.page ? ', ' + h.page : '') + ')';
+    var inside = [yearOf(h), h.page].filter(Boolean).join(', '), where = h.title + (inside ? ' (' + inside + ')' : '');
     return { quote: '“' + words + '”', cite: h.author + ', ' + where };
   }
   // The home page opens it, whatever page it was shared from: everything after the # stays in the browser.
@@ -687,7 +709,11 @@
   if (heroInput) heroInput.addEventListener('input', function () { has(hero, heroInput); });
   form.addEventListener('submit', function (e) { e.preventDefault(); input.blur(); run(input.value); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !phone.matches) { e.preventDefault(); run(input.value); } });
-  window.addEventListener('popstate', function () { if (isOpen) close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (!isOpen) return;
+    if (e.state && e.state.lk === 1) { if (viewing) hidePage(true); return; }
+    close(true);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && sharing) { unshare(); return; }
     if (e.key === 'Escape' && viewing && !vCite.hidden) { uncite(); return; }
@@ -695,7 +721,7 @@
     if (e.key === 'Escape' && isOpen) { e.preventDefault(); close(); return; }
     // While the panel is open, Tab goes round inside it (the page behind is covered).
     if (e.key === 'Tab' && isOpen) {
-      var f = Array.prototype.filter.call(panel.querySelectorAll('a[href], button, input'), function (n) { return n.offsetParent !== null && !n.disabled; });
+      var f = Array.prototype.filter.call((viewing && narrow.matches ? view : panel).querySelectorAll('a[href], button, input, [tabindex="0"]'), function (n) { return n.offsetParent !== null && !n.disabled; });
       if (!f.length) return;
       var i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -773,14 +799,17 @@
       flight = 0;
       if (calm) { ghost.classList.remove('lk-flying'); after(); return; }
       var typed = heroInput.value;
-      gHead.textContent = typed || 'Search the library';
-      gTail.textContent = typed ? '' : heroInput.placeholder.replace(/^Search the library/, '');
+      // The box and the button say different things: the words change over once, early on the way, while they are faint.
+      var says = function (e) { return typed || (e === hero ? heroInput.placeholder : 'Search the library'); }, w0 = start ? gHead.textContent : says(from), w1 = says(to);
+      gHead.textContent = w0;
+      gTail.textContent = '';
       var t0 = performance.now(), dur = 460, a0 = start || look(from);
       var step = function (now) {
         var t = Math.min(1, (now - t0) / dur);
         // The far end moves with the page, so it is read again on every frame; the near end stays where it was.
         cur = blend(a0, look(to), glide(t));
         place(cur);
+        if (w0 !== w1) { gHead.textContent = t < .3 ? w0 : w1; gHead.style.opacity = cur.head * Math.min(1, Math.abs(t - .3) / .3); }
         if (t < 1) { flight = requestAnimationFrame(step); return; }
         flight = 0; cur = null;
         after();

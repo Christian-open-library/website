@@ -195,10 +195,14 @@
     p.innerHTML = before + (me.to === 'mail' && /kindle\.com$/.test(me.address) ? 'To put it on your Kindle, add the file at ' + KINDLE + '.'
       : me.to ? 'Open the file on your e-reader, or ' + cable + '.' : 'For a Kindle, add the file at ' + KINDLE + '. For any other, ' + cable + '.');
   }
+  // Asked once more before anyone is sent to sign in. No answer (no signal): said here, not by the browser's own error page.
+  function signedIn() { return me.out ? store.load(true).then(function (x) { if (x) me = x; return !!x; }) : Promise.resolve(true); }
+  function offline() { if (!panel.hidden) { under(); tell('That didn’t go through. Check your connection and try again.'); } }
   function download(book, by) {
     by.disabled = true;
     by.textContent = 'Downloading';
-    (me.out ? store.load(true).then(function (x) { if (x) me = x; }) : Promise.resolve()).then(function () {
+    signedIn().then(function (known) {
+      if (!known) { offline(); return; }
       if (me.out) { store.signIn(); return; }
       return store.file(book).then(function (r) {
         if (me.out) { store.signIn(); return; }
@@ -262,7 +266,8 @@
       b.disabled = !!sending;
       b.addEventListener('click', sendAll);
       u.appendChild(b);
-      if (me.to) p.textContent = me.to === 'mail' ? 'To ' + (me.address || 'your e-reader') : 'They’ll wait at ' + PAGE + '.';
+      if (me.out) p.textContent = 'You sign in first, with the account your AI app uses for the library.';
+      else if (me.to) p.textContent = me.to === 'mail' ? 'To ' + (me.address || 'your e-reader') : 'They’ll wait at ' + PAGE + '.';
     } else if (me.to === 'mail') p.textContent = 'Sent to ' + (me.address || 'your e-reader') + '.';
     else if (me.to || !got.length) p.innerHTML = 'Open <b>' + PAGE + '</b> on your e-reader and tap a book. <a href="' + store.page + '">See that page</a>';
     if (typeof news === 'function') news(p); else if (news) p.textContent = news;
@@ -293,8 +298,9 @@
     if (sending || !cart.length) return;
     sending = todo = 1;
     under();
-    (me.out ? store.load(true).then(function (x) { if (x) me = x; }) : Promise.resolve()).then(function () {
+    signedIn().then(function (known) {
       sending = 0;
+      if (!known) { sync(); fill(); offline(); return; }
       if (me.out) { store.signIn(); return; }
       if (!me.to) { if (panel.hidden) open(); changing(sendAll); return; }
       var line = cart.slice().reverse(), gone = 0, late = 0, slow = 0, wrong = '';

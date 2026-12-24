@@ -58,7 +58,7 @@ em { font-style: italic; }
 .wrap { max-width: calc(var(--width) + 3rem); margin: 0 auto; padding: 0 1.5rem; }
 
 /* Header */
-header.site { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.site { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
 header.site .bar { max-width: 72rem; margin: 0 auto; padding: .55rem 1.25rem; display: flex; align-items: center; gap: 1.25rem; }
 .brand { display: flex; align-items: center; gap: .6rem; margin-right: auto; color: var(--ink); text-decoration: none; font-size: 1rem; font-weight: 600; }
 .brand img { border-radius: 6px; width: 28px; height: 28px; }
@@ -181,6 +181,8 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 .page-browse .lk-launch { display: none !important; }
 /* The bar, the letters and the header each get their own layer, so the browser moves them in step with a fast scroll
    instead of a frame late (which let text show through). The bar's solid ground runs past the column on both sides. */
+/* The list keeps its own place: the browser's scroll anchoring sent a reload to the very end of it. */
+.page-browse { overflow-anchor: none; }
 .finder-bar { position: sticky; top: var(--head, 3.35rem); z-index: 10; background: var(--bg); padding: .8rem 1.25rem 0; margin: .4rem -1.25rem 0; will-change: transform; box-shadow: 0 -2px 0 var(--bg); }
 .finder { position: relative; margin: 0; }
 .fd-box { position: relative; display: flex; align-items: center; gap: .55rem; height: 3.4rem; padding: 0 .4rem 0 1rem; border: 1px solid var(--line-2); border-radius: 14px;
@@ -219,9 +221,17 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 
 /* The menu: chips for order, kind and period, grown from the icon. */
 .fd-menu { position: absolute; z-index: 45; left: 0; right: 0; top: calc(3.4rem + .45rem); padding: .95rem 1rem 1rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg);
+  max-height: calc(100dvh - var(--head, 3.35rem) - 5.2rem); overflow-y: auto; overscroll-behavior: contain;
   box-shadow: 0 30px 70px -28px rgba(0, 0, 0, .4), 0 2px 8px rgba(0, 0, 0, .05); }
 .fd-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .fd-chips + .fd-chips { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+/* What each row is for: the group's own name, which screen readers already hear (so the shown one is silent). On a phone it leads the row and slides with it. */
+.fd-menu .fd-chips::before { content: attr(aria-label); content: attr(aria-label) / ""; flex: none; align-self: center; margin-right: .2rem; color: var(--muted); font-size: .88rem; line-height: 1; white-space: nowrap; }
+@media (min-width: 40.0625rem) {
+  .fd-menu .fd-chips { position: relative; padding-left: 7.4rem; }
+  .fd-menu .fd-chips::before { position: absolute; left: 0; top: 0; line-height: 2.25rem; }
+  .fd-menu .fd-chips + .fd-chips::before { top: .8rem; }
+}
 .fd-chip { display: inline-flex; align-items: center; gap: .4rem; height: 2.25rem; padding: 0 .9rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); color: var(--ink);
   font: 500 .92rem/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s, border-color .15s, transform .35s var(--ease), opacity .15s; }
 .fd-chip-n { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
@@ -246,6 +256,8 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 .fd-mode button { height: 1.9rem; padding: 0 .8rem; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 550 .88rem/1 var(--sans); white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s; }
 .fd-mode button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 0 0 .5px var(--line-2); }
+/* In the dark the side that is on is the lighter one, as it is by day. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-mode button[aria-pressed="true"] { background: var(--line-2); } }
 @media (hover: hover) { .fd-mode button:hover { color: var(--ink); } }
 @media (pointer: coarse) { .fd-mode button { height: 2.35rem; } }
 
@@ -380,7 +392,7 @@ ul.works li.letter + li.shelf { padding-top: .65rem; }
 .sh-name { min-width: 0; flex: 0 1 auto; white-space: normal; }
 .sh-dates, .sh-n { flex: none; }
 /* On this page the site header is solid: the list moving under a see-through, blurred bar flickers. */
-.page-browse header.site { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; will-change: transform; }
+.page-browse header.site { will-change: transform; }
 .sh-name { padding: 0; border: 0; background: none; color: var(--ink); font: 650 1.02rem/1.35 var(--sans); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent;
   text-underline-offset: .22em; transition: text-decoration-color .15s; }
 @media (hover: hover) { .sh-name:hover { text-decoration-color: currentColor; } }
@@ -436,12 +448,15 @@ li.skel:nth-child(3n+1) span:nth-child(1) { width: 74%; }
 li.skel span:nth-child(2) { width: 28%; height: .6rem; margin-top: .45rem; }
 @keyframes skel { 50% { opacity: .45; } }
 
+/* In a very short window (a phone on its side, a page enlarged) the header and the box scroll away with the page, and the letters shrink to fit. */
+@media (max-height: 30rem) { .page-browse header.site, .page-browse .finder-bar { position: relative; top: 0; } }
 /* A to Z bar on the right. The letter you are in is marked; held, the letter under the finger swells. */
 .az { position: fixed; z-index: 20; right: max(.4rem, calc((100vw - 61rem) / 2 - 2.5rem)); top: calc(var(--pinned, 9rem) + .6rem); display: flex; flex-direction: column; padding: .25rem 0;
+  max-height: calc(100vh - var(--pinned, 9rem) - 1.2rem); max-height: calc(100dvh - var(--pinned, 9rem) - 1.2rem);
   border-radius: 999px; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .15s, visibility .15s, background .2s; opacity: 0; visibility: hidden; }
 .az.on { opacity: 1; visibility: visible; }
 .az.held { background: var(--tile); }
-.az button { display: grid; place-items: center; width: 1.65rem; height: 1.15rem; flex: none; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink);
+.az button { display: grid; place-items: center; width: 1.65rem; height: 1.15rem; flex: 0 1 auto; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink);
   font: 600 .72rem/1 var(--sans); cursor: pointer; transform-origin: 70% 50%; will-change: transform;
   transition: transform .45s cubic-bezier(.2, 1.3, .3, 1), background .12s, color .12s; }
 /* While the finger or pointer is on the bar the script moves the magnifier every frame, so nothing eases behind
@@ -543,6 +558,7 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 .foot-brand img { border-radius: 5px; }
 .foot ul { list-style: none; margin: 0 0 .9rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
 .foot ul a { color: var(--text); text-decoration: none; }
+@media (pointer: coarse) { .foot ul { gap: 0 1.1rem; } .foot ul a { display: inline-block; padding-block: .6rem; } }
 @media (hover: hover) { .foot ul a:hover { color: var(--ink); text-decoration: underline; } }
 .foot-small { font-size: .875rem; }
 
@@ -578,6 +594,11 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
   header.site, .actions, button.copy, .skip, .jump, nav.side { display: none !important; }
   .side-page { display: block; }
   body { background: #fff; color: #000; }
+  .page-organizations :is(h1, h2, h3, p, a, li), .page-check-ai h1 { color: #1a1a1a !important; }
+  .js-story .scene *, .win.live .convo * { opacity: 1 !important; animation: none !important; transition: none !important; }
+  .js-story .scene :not(.tl, .tl *), .win.live .convo * { transform: none !important; }
+  .js-story .scene, .js-story .scene * { --a: 1 !important; --c: 1 !important; }
+  .page-organizations details::details-content { content-visibility: visible; }   /* the questions are printed with their answers */
 }
 
 /* Home page (2026-11 redesign) */
@@ -682,7 +703,6 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 .tile-n { display: block; color: #a07c22; font: 600 1.7rem/1 var(--serif); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tile-n { color: var(--accent); } }
 .cards li { position: relative; }
-.cards h3 a { text-decoration-color: transparent; }
 .cards h3 a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) { .cards li:hover h3 a { text-decoration-color: currentColor; } }
 .card-ic { display: block; color: var(--ink); }
@@ -1062,6 +1082,7 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 .lk-vpage { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--tile); padding: 1rem; }
 .lk-sheet { --paper: #e9dfcc; position: relative; width: 100%; margin: 0 auto; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 10px 30px -14px rgba(0, 0, 0, .35); }
 .lk-sheet img { display: block; width: 100%; height: 100%; }
+@media (hover: hover) { .lk-sheet { cursor: grab; user-select: none; -webkit-user-select: none; } .lk-sheet:active { cursor: grabbing; } }
 /* The marked lines: a highlighter wash, strong enough to show on yellowed paper. A line the sentence runs on past
    (or comes in from) fades at that end. */
 .lk-mark { position: absolute; border-radius: 2px; background: rgba(255, 204, 0, .5); mix-blend-mode: multiply; transform-origin: left center;
@@ -1270,7 +1291,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .scene.dark { --s-bg: #202125; } }
 .scene.tint { background: var(--tile); }
 .scene-pin { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: center; gap: 2rem 4rem; max-width: 74rem; min-height: 86vh; margin: 0 auto; padding: 5.5rem 1.5rem 3rem; }
-.prose .scene-text h2 { margin: 0 0 1rem; padding: 0; border: 0; color: var(--ink); font-size: clamp(2.2rem, 4.6vw, 3.9rem); line-height: 1; letter-spacing: -.025em; font-weight: 650; text-wrap: balance; }
+.prose .scene-text h2 { margin: 0 0 1rem; padding: 0; border: 0; color: var(--ink); font-size: clamp(2.2rem, 3.4vw, 3rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 650; text-wrap: balance; }
 .prose .scene.dark .scene-text h2 { color: var(--s-ink); }
 .prose .scene-text p { margin: 0; max-width: 23rem; color: var(--muted); font-size: 1.15rem; line-height: 1.5; }
 .prose .scene.dark .scene-text p { color: var(--s-muted); }
@@ -1638,8 +1659,9 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* Medium screens: narrower timeline labels so 1789 and 1858-61 never touch. */
 @media (min-width: 62.0625rem) and (max-width: 80rem) { .tl .node { width: 5.6rem; } .tl .node.end { width: auto; white-space: nowrap; } }
 /* Big monitors: the organizations page scales up a step instead of sitting small in the middle. */
-@media (min-width: 1800px) { html:has(body.page-organizations) { font-size: 112.5%; } }
-@media (min-width: 2300px) { html:has(body.page-organizations) { font-size: 125%; } }
+@media (min-width: 1800px) { html:has(body.page-organizations) { font-size: 112.5%; } .page-organizations header.site { zoom: calc(1 / 1.125); } }
+@media (min-width: 2300px) { html:has(body.page-organizations) { font-size: 125%; } .page-organizations header.site { zoom: .8; } }
+/* (The header keeps every other page's size, so the logo doesn't jump on the way here.) */
 /* Headings stay solid: no scroll-linked fade (a pause mid-scroll left them gray). The pictures carry the motion. */
 .scene[data-timed] .scene-text { opacity: 1; transform: none; }
 
@@ -1654,7 +1676,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 .page-check-ai .screen .me { max-width: 86%; }
 .page-check-ai .ans-a, .page-check-ai .ans-b { display: flex; flex-direction: column; gap: .7em; }
 .page-check-ai .who { color: #767676; font-size: .82em; }
-.page-check-ai .plain { color: #1a1a1a; line-height: 1.45; padding-left: .71em; border-left: .17em solid #c0573f; }
+.page-check-ai .plain { color: #1a1a1a; line-height: 1.45; padding-left: .71em; border-left: .17em solid #c9c8c2; }
 .page-check-ai .verdict { display: inline-flex; align-items: center; gap: .4em; color: #1d6b3a; font-weight: 600; font-size: .92em; }
 .page-check-ai .verdict svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .page-check-ai .screen blockquote { font-size: 1.12em; animation: none; }
@@ -1710,9 +1732,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   :root:not([data-theme="light"]) .page-check-ai .btn-hero { background: var(--h-ink); color: #161719; }
 }
 /* "Without the library": a red pill, the twin of the gold one, so it is clear which answer is which. */
-.page-check-ai .t-a { display: inline-flex; align-items: center; gap: .4em; padding: .28em .85em .28em .55em; border-radius: 999px; background: #a8452f; color: #fff; font-weight: 600; }
-.page-check-ai .t-a svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.page-check-ai .plain { border-left-color: #a8452f; }
+.page-check-ai .t-a { display: inline-flex; align-items: center; gap: .4em; padding: .28em .85em; border-radius: 999px; background: #eceae5; color: #1a1a1a; font-weight: 600; }
 /* Then the source opens (AI page and home page): a tap on the scan link, the scanned page slides up, then the camera
    zooms in at the left of the passage, pans once, slowly, to the right while the marks follow, and pulls back to the whole page. Positions are in % of the page image (from
    the scan's OCR boxes); transform-origin is the top left corner. Plays when site.js adds the step classes. */
@@ -1971,4 +1991,12 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (max-width: 40rem) { .front-facts .address code { font-size: .74rem; } }
 @media (min-width: 58rem) and (max-width: 65rem) {
   .front-facts .address-box p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Windows contrast themes: the marked words, the menu button and what is chosen stay in sight. */
+@media (forced-colors: active) {
+  mark, .lk-text mark, .pv-text mark { background: Mark; color: MarkText; }
+  .lk-mark, .lk-bar, .leaf-in i, .pv-scan i, .sv-hl { forced-color-adjust: none; }
+  .nav-mobile:not([open]) .burger, .burger::before, .burger::after { background: ButtonText; }
+  [aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
 }

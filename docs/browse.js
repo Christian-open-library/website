@@ -125,7 +125,10 @@
   }
   function noArticle(s) { return s.replace(/^(the|a|an)\s+/i, ''); }
   // The catalog sorts authors by last name, ignoring brackets and Jr/Sr (books repo tools/build_catalog.py).
+  // A church, a government or a society is filed by the first word of its name (the catalog says which they are).
+  var bodies = {};
   function surnameOf(author) {
+    if (bodies[author]) return author.replace(/^The /, '');
     var toks = author.replace(/\(.*?\)/g, '').replace(/\b(Jr|Sr)\.?$/, '').trim().split(/\s+/);
     return toks.length ? toks[toks.length - 1] : '';
   }
@@ -190,6 +193,7 @@
   function build(data) {
     works = data.works;
     authorNotes = data.authors || {};
+    (data.bodies || []).forEach(function (a) { bodies[a] = true; });
     titlesVersion = data.titles || '';
     var byKey = new Map(), surnames = {}, letters = {}, keys = [], vols = [], volOf = new Map(), i, k;
     // Works whose short titles are the same but whose titles name different volumes (Müller's Narrative, parts 1 to 4)
@@ -241,7 +245,8 @@
   var indexed = 0, indexTimer = 0;
   function indexUnit(u) {
     if (authorKey[u.author] === undefined) {
-      authorKey[u.author] = ' ' + fold(u.author) + ' ';
+      var fa = fold(u.author);   // "J. C. Ryle" is found by "JC Ryle" too
+      authorKey[u.author] = ' ' + fa + ' ' + (/\b[a-z] [a-z]\b/.test(fa) ? fa.replace(/\b([a-z]) (?=[a-z]\b)/g, '$1') + ' ' : '');
       surnameKey[u.author] = ' ' + fold(u.last);
     }
     u.aKey = authorKey[u.author];
@@ -328,17 +333,28 @@
   // The query with each unknown word replaced by the nearest word in the list, or '' if none.
   // The first try leaves alone any word that begins a known word; the second (strict) try
   // only words that are known words ("mathew henri" -> "mathew henry").
+  // No guess at a word under five letters ("UMC" is not "vice"), and of words equally near, a writer's name first.
+  var nameWords = null;
+  function inNames(c) {
+    if (!nameWords) {
+      nameWords = new Map();
+      authorNames.forEach(function (n) {
+        if (n !== 'Unknown author') fold(n).split(' ').forEach(function (x) { nameWords.set(x, (nameWords.get(x) || 0) + authorCount[n]); });
+      });
+    }
+    return nameWords.get(c) || 0;
+  }
   function correction(raw, strict) {
     allWords();
     var changed = false;
     var out = raw.trim().split(/\s+/).map(function (part) {
       var w = fold(part).trim();
-      if (!w || w.indexOf(' ') >= 0 || w.length < 3 || (strict ? vocab[w] : knownPrefix(w))) return part;
-      var max = w.length <= 4 ? 1 : 2, best = null, bestD = max + 1;
+      if (!w || w.indexOf(' ') >= 0 || w.length < 5 || (strict ? vocab[w] : knownPrefix(w))) return part;
+      var max = w.length <= 7 ? 1 : 2, best = null, bestD = max + 1;
       vocabList.forEach(function (c) {
         if (c === w) return;
         var d = distance(w, c, bestD);
-        if (d < bestD || (d === bestD && best && vocab[c].n > vocab[best].n)) { bestD = d; best = c; }
+        if (d < bestD || (d === bestD && best && (inNames(c) - inNames(best) || vocab[c].n - vocab[best].n) > 0)) { bestD = d; best = c; }
       });
       if (!best || bestD > max) return part;
       changed = true;
@@ -352,8 +368,8 @@
     var parts = raw.trim().split(/\s+/), best = '', bestN = 0;
     for (var k = 0; k < parts.length; k++) {
       var w = fold(parts[k]).trim();
-      if (w.length < 3 || w.indexOf(' ') >= 0) continue;
-      var max = w.length <= 4 ? 1 : 2;
+      if (w.length < 5 || w.indexOf(' ') >= 0) continue;
+      var max = w.length <= 7 ? 1 : 2;
       var near = vocabList.filter(function (c) { return c !== w && Math.abs(c.length - w.length) <= max && distance(w, c, max) <= max; })
         .sort(function (a, b) { return vocab[b].n - vocab[a].n; }).slice(0, 5);
       for (var j = 0; j < near.length; j++) {
@@ -577,12 +593,15 @@
     [/docsouth\.unc\.edu/, 'DocSouth', 'Read it at DocSouth (UNC)'],
     [/crosswire\.org/, 'CrossWire', 'Source: The CrossWire Bible Society'],
     [/tertullian\.org/, 'Tertullian Project', 'Read it at the Tertullian Project'],
-    [/github\.com\/OpenGreekAndLatin/, 'Open Greek and Latin', 'Read it at the Open Greek and Latin project (files on GitHub)'],
-    [/github\.com\/PerseusDL/, 'Perseus', 'Read it at the Perseus Digital Library (files on GitHub)'],
-    [/github\.com\/srophe/, 'Digital Syriac Corpus', 'Read it at the Digital Syriac Corpus (files on GitHub)'],
-    [/github\.com\/textcreationpartnership/, 'Text Creation Partnership', 'Read it at the Text Creation Partnership (files on GitHub)'],
+    [/github\.com\/OpenGreekAndLatin/, 'Open Greek and Latin', 'Copied from the Open Greek and Latin project (files on GitHub)'],
+    [/github\.com\/PerseusDL/, 'Perseus', 'Copied from the Perseus Digital Library (files on GitHub)'],
+    [/github\.com\/srophe/, 'Digital Syriac Corpus', 'Copied from the Digital Syriac Corpus (files on GitHub)'],
+    [/github\.com\/textcreationpartnership/, 'Text Creation Partnership', 'Copied from the Text Creation Partnership (files on GitHub)'],
+    [/textcreationpartnership\.org/, 'Text Creation Partnership', 'Copied from the Text Creation Partnership, whose site this opens'],
     [/github\.com|githubusercontent/, 'GitHub', 'Source file on GitHub (for the technically minded)']
   ];
+  // Addresses with no page to read the book on: a project's front page, a list of files, a download.
+  var ONLY_FROM = /textcreationpartnership|sefaria\.org\/?$|github\.com|githubusercontent|crosswire\.org|\.docx?$/i;
   // [short name for the link, longer name for the tooltip and screen readers]
   function sourceLabel(url) {
     for (var k = 0; k < SOURCES.length; k++) if (SOURCES[k][0].test(url)) return [SOURCES[k][1], SOURCES[k][2]];
@@ -627,7 +646,7 @@
       a.className = 'w-src';
       var lab = sourceLabel(src);
       a.innerHTML = OPEN;
-      a.appendChild(document.createTextNode((whole ? 'Read the whole book at ' : 'Read at ') + lab[0]));
+      a.appendChild(document.createTextNode((ONLY_FROM.test(src) ? 'Copied from ' + (/^(Text|Tert|Digital|CrossWire)/.test(lab[0]) ? 'the ' : '') : whole ? 'Read the whole book at ' : 'Read at ') + lab[0]));
       a.title = lab[1];
       links.appendChild(a);
     }
@@ -743,7 +762,7 @@
       b.innerHTML = CLOSE;
       b.setAttribute('aria-label', 'Show all authors');
       b.title = 'Show all authors';
-      b.addEventListener('click', function () { buzz(); setAuthor(''); });
+      b.addEventListener('click', function () { buzz(); if (history.state && history.state.pick) history.back(); else setAuthor(''); });
       box.appendChild(b);
     } else {
       box.appendChild(cell('ac-btn', ''));
@@ -763,6 +782,7 @@
   }
   function setAuthor(name, keep) {
     if (name) index();
+    if (name && !keep && name !== authorFilter) step();
     authorFilter = name;
     bookFilter = -1;
     if (name && !keep) setMode('titles');
@@ -786,7 +806,7 @@
     if (!u) return;
     if (bookFilter < 0) {
       before = { q: input.value, mode: mode, auto: modeAuto, author: authorFilter, type: typeV, period: periodV, trad: tradV, subj: subjV, y: window.scrollY, asked: inside() };
-      try { history.pushState({ book: 1 }, ''); } catch (e) { /* the cross still works */ }
+      step({ book: 1 });
     }
     if (!inside()) input.value = '';   // words that found a title say nothing inside it; words asked of the books are kept
     bookFilter = ui; authorFilter = ''; typeV = periodV = tradV = subjV = '';
@@ -828,7 +848,22 @@
     bookEl.dataset.ids = u.ids.join(',');
   }
   bookEl.addEventListener('click', function (e) { var who = e.target.closest('[data-author]'); if (who) { buzz(); input.value = ''; setAuthor(who.dataset.author); } });
-  window.addEventListener('popstate', function (e) { if (bookFilter >= 0 && !(e.state && e.state.book)) closeBook(); });
+  window.addEventListener('popstate', function (e) {
+    if (!units.length) return;
+    if (bookFilter >= 0 && before && !(e.state && e.state.book)) { closeBook(); return; }
+    if (location.search === savedQs) return;   // the search panel's own step, not this page's
+    authorFilter = typeV = periodV = tradV = subjV = ''; bookFilter = -1; sortV = 'author'; sortChosen = false;
+    setMode('titles'); setMenu(false); closeSuggest();
+    loadState(); update(true);
+    window.scrollTo(0, (e.state && e.state.y) || 0);
+  });
+  // Opening a book, a writer or a subject is a step Back undoes: the list as it was, at the place it was left.
+  function step(s) {
+    try {
+      history.replaceState(Object.assign({}, history.state, { y: Math.round(window.scrollY) }), '');
+      history.pushState(s || { pick: 1 }, '');
+    } catch (e) { /* the crosses still work */ }
+  }
 
   // ---------- titles, or inside the books ----------
   function inside() { return mode === 'in' || bookFilter >= 0; }
@@ -1049,13 +1084,15 @@
   document.addEventListener('pointerdown', function (e) { if (menuOpen && !menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false); });
 
   function update(keepScroll, typing) {
+    if (!units.length) return;   // the list isn't here yet: words typed now are searched when it is
     if (modeAuto && typing) setMode('titles');   // the words changed: titles first again
     // Inside the books the list below only says how many books the search looks in.
     words = inside() ? [] : fold(input.value).split(/\s+/).filter(Boolean);
     corrected = '';
     var hits = textMatches(words);
     // Nothing at all: try the nearest spelling of each unknown word ("spurgen" -> "spurgeon").
-    if (!hits.length && words.length) {
+    // Not for a sentence: trying every word of one held the page up for seconds, and it is looked for in the books anyway.
+    if (!hits.length && words.length && words.length < 6) {
       [false, true, 'one'].some(function (how) {
         var fix = how === 'one' ? correctionOne(input.value) : correction(input.value, how);
         if (!fix) return false;
@@ -1170,7 +1207,8 @@
         { duration: 260, delay: Math.min(k, 8) * 15, easing: EASE, fill: 'backwards' });
     });
   }
-  function pinnedHeight() { return parseFloat(getComputedStyle(bar).top) + bar.getBoundingClientRect().height; }
+  // Nothing stays pinned in a very short window (style.css).
+  function pinnedHeight() { var c = getComputedStyle(bar); return c.position === 'sticky' ? parseFloat(c.top) + bar.getBoundingClientRect().height : 0; }
   // Edges are measured to the fraction of a pixel and overlap by one, so no hairline of the list shows between the bars.
   function setPinned() { var hd = document.querySelector('header.site'); if (hd) document.documentElement.style.setProperty('--head', (hd.getBoundingClientRect().height - 1) + 'px'); pinnedH = pinnedHeight(); document.documentElement.style.setProperty('--pinned', pinnedH + 'px'); }
   window.addEventListener('resize', setPinned);
@@ -1642,6 +1680,7 @@
   });
 
   // ---------- address bar: the search can be shared, and Back works ----------
+  var savedQs = '';
   function saveState() {
     var p = new URLSearchParams();
     if (input.value.trim()) p.set('q', input.value.trim());
@@ -1655,10 +1694,11 @@
     if (bookFilter >= 0 && units[bookFilter].ids.length) p.set('book', units[bookFilter].ids[0]);
     var qs = p.toString();
     try { history.replaceState(history.state, '', qs ? '?' + qs : location.pathname); } catch (e) { /* the page works without it */ }
+    savedQs = location.search;
   }
-  function loadState() {
+  function loadState(first) {
     var p = new URLSearchParams(location.search);
-    input.value = p.get('q') || '';
+    input.value = p.get('q') || (first ? input.value : '');   // what was typed while the list loaded stays
     // A name the list no longer uses ("Jean Calvin", now with John Calvin): its last word finds him.
     if (authorCount.hasOwnProperty(p.get('author'))) authorFilter = p.get('author');
     else if (p.get('author') && !input.value) input.value = surnameOf(p.get('author'));
@@ -1714,6 +1754,7 @@
     buzz();
     if (d.book) { if (bookIds[d.book] !== undefined) openBook(bookIds[d.book]); return; }
     if (d.author) { setAuthor(d.author); window.scrollTo(0, 0); return; }
+    step();
     if (d.subject) subjV = d.subject;
     if (d.tradition) tradV = d.tradition;
     if (d.period) periodV = d.period;
@@ -1742,13 +1783,20 @@
   });
 
   // ---------- start ----------
+  // A reload, or coming back from another page, returns to the same place in the list. The browser can't do it alone: the list isn't
+  // drawn yet when it tries.
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* an old browser */ }
+  window.addEventListener('pagehide', function () { try { sessionStorage.setItem('browse-y', location.search + '|' + Math.round(window.scrollY)); } catch (e) { /* private window */ } });
   var typesSeen = {}, tradsSeen = {}, subjsSeen = {};
   fetch('catalog.json').then(function (r) { return r.json(); }).then(function (data) {
     build(data);
     works.forEach(function (w) { typesSeen[w[3]] = true; });
     units.forEach(function (u) { if (u.trad) tradsSeen[u.trad] = true; if (u.subj) subjsSeen[u.subj] = true; });
-    loadState();
+    loadState(true);
     update(true);
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type, was = '';
+    try { was = sessionStorage.getItem('browse-y') || ''; } catch (e) { /* private window */ }
+    if (nav !== 'navigate' && was.indexOf(location.search + '|') === 0 && !window.scrollY) window.scrollTo(0, +was.split('|').pop());
     indexTimer = setTimeout(indexSlice, 300);
     // A link with words in it looks in the books by itself (update has asked for it), but not inside another site's frame or in a window
     // another page opened: there the visitor's Enter (or a keystroke) asks, as with lookup.js's shared searches.

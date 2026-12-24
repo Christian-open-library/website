@@ -190,14 +190,8 @@ pre b { color: #1a1a1a; } pre i { font-style: normal; color: #555; }`),
   // How to give isn't on the picture: the ways to give may change.
   support: page(`
 <h1>Supporting the library</h1>
-<p class="lead">No ads. Gifts pay for:</p>
-<ul>
-<li><b>The collection.</b> Finding, checking and adding books and church records.</li>
-<li><b>Search.</b> Every question and every new book is read by an AI search service.</li>
-<li><b>The server.</b> The computer that runs the library around the clock.</li></ul>`, `
-ul { margin: 22px 0 0; padding: 0; list-style: none; max-width: 980px; }
-li { font-size: 25px; line-height: 1.4; padding: 14px 0; border-top: 1px solid #e2e2dc; color: #444; }
-li b { color: #1a1a1a; }`),
+<p class="lead">No ads. Gifts pay for finding, checking and adding books and church records, for the computer that runs the library, and for the AI search service that reads every question and every new book.</p>`, `
+.lead { max-width: 980px; }`),
 };
 
 (async () => {
