@@ -72,6 +72,10 @@ def fetch(commit):
     return urllib.request.urlopen(PUBLIC, timeout=60).read().decode("utf-8"), "public catalog"
 
 WORKS_TRAD = books_file("work_traditions.csv")
+# Labels waiting for the next full build (a push to main would start one): best guesses for works that had none (Matt,
+# 2026-12-24: "Make sure you get a label on everything, make your best educated guesses").
+LABELS = "origin/browse-labels"
+VAGUE = {"Other", "Other Christian"}
 # Writers the library files under more than one name, each checked to be one person (the same dates in authors.csv, the
 # same surname): the name shown -> the others. The search server answers to and with the shown name (deploy/shelves.py).
 SAME_WRITER = {
@@ -128,19 +132,24 @@ TRADITIONS = {"Church Father": "Church Fathers", "Medieval": "Medieval", "Roman 
               "Classical": "Philosophy and classics", "Other": "Other"}
 
 def fetch_work_traditions():
-    """File path -> tradition (Browse name) from the books repo's work_traditions.csv, or {}."""
-    try:
-        out = subprocess.run(WORKS_TRAD, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
-    except Exception:
-        return {}
-    if not out.startswith("File,"):
-        return {}
-    return {r["File"].strip(): TRADITIONS[r["Tradition"].strip()] for r in csv.DictReader(io.StringIO(out))
-            if r.get("File") and (r.get("Tradition") or "").strip() in TRADITIONS}
+    """File path -> tradition (Browse name) from the books repo's work_traditions.csv, or {}. A label on the
+    browse-labels branch fills in where main has none, or only "Other"; any other label on main wins."""
+    out = {}
+    for cmd in (WORKS_TRAD, books_file("work_traditions.csv", LABELS)):
+        try:
+            text = subprocess.run(cmd, capture_output=True, timeout=120, check=True).stdout.decode("utf-8")
+        except Exception:
+            continue
+        for r in csv.DictReader(io.StringIO(text)) if text.startswith("File,") else []:
+            f, t = (r.get("File") or "").strip(), (r.get("Tradition") or "").strip()
+            if f and t in TRADITIONS and out.get(f, "Other") in VAGUE:
+                out[f] = TRADITIONS[t]
+    return out
 
 # Each work's subject, for the Browse page's Subject chips: the books repo's work_subjects.csv (one row per work), and the
 # same file on its browse-subjects branch while that waits to be merged (a change there would start a full build).
-WORK_SUBJ = [books_file("work_subjects.csv", "origin/browse-subjects"), books_file("work_subjects.csv")]
+WORK_SUBJ = [books_file("work_subjects.csv", LABELS), books_file("work_subjects.csv", "origin/browse-subjects"),
+             books_file("work_subjects.csv")]
 SUBJECTS = ["Sermons", "Theology", "Bible commentary", "Devotion and prayer", "Church history and lives",
             "Controversy and apologetics", "Christian life and society", "Hymns and poetry", "Creeds and catechisms",
             "Church records and order", "Bibles and study helps", "Literature and philosophy", "Other"]
