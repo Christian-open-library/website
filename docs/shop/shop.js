@@ -178,7 +178,7 @@ const toShop=()=>{scrollTo(0,0)};
 // the header: clear over the opening picture, away while scrolling down, back on the way up
 let lastY=0,hold=0;
 const top_=()=>{const y=Math.max(scrollY,0),t=$('top').classList,h=$('hero').hidden?0:$('hero').offsetHeight,over=y<h*.12;t.toggle('over',over);
-  if(over)t.remove('away');else if(hold&&!wide.matches)t.add('away');else if(Math.abs(y-lastY)>6)t.toggle('away',y>lastY&&!wide.matches);if(Math.abs(y-lastY)>6)lastY=y};
+  if(over)t.remove('away');else if(hold&&!wide.matches)t.add('away');else if(Math.abs(y-lastY)>6)t.toggle('away',y>lastY&&!wide.matches);if(Math.abs(y-lastY)>6)lastY=y;if(t.contains('away'))$('menu').open=false};
 const wide=matchMedia('(min-width:900px)');for(const t of['touchstart','wheel'])addEventListener(t,()=>{if(hold){hold=0;lastY=Math.max(scrollY,0)}},{passive:true});
 // a mixed shelf ends on a full line, whatever the width
 const trim=()=>{for(const g of document.querySelectorAll('.trim')){const n=getComputedStyle(g).gridTemplateColumns.split(' ').length,k=g.children,full=Math.max(k.length-k.length%n,n);[...k].forEach((e,i)=>e.hidden=i>=full)}};
@@ -202,7 +202,9 @@ $('na').onclick=()=>{reset();draw();toShop()};
 $('s1').innerHTML=Object.entries(SORT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('s1').onchange=()=>{F.sort=$('s1').value;draw(1)};
 const fillUp=()=>{while(shown<list.length&&$('more').getBoundingClientRect().top<innerHeight+1400)more(24)};
 let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;fillUp();spy()})},{passive:true});addEventListener('resize',()=>{fillUp();trim();spy()});
-$('home').onclick=e=>{e.preventDefault();reset();draw();scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+// the website's menu: Shop goes back to the top, and a tap anywhere else puts the menu away
+const menu=$('menu');document.querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{e.preventDefault();menu.open=false;reset();draw();scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})});
+addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target)){e.preventDefault();e.stopPropagation();menu.open=false}},true);addEventListener('keydown',e=>{if(e.key=='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 
 // ---- search, behind its icon ----
 let at=-1;const sug=$('sug'),qi=$('q');
