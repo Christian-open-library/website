@@ -60,6 +60,18 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
+<script>
+// Capital letters or a full stop caught up in a link (/Shop, /shop., /Browse): go to the page it meant.
+(function () {
+  var to = {shop: '/shop/', store: '/shop/', index: '/'};
+  'setup browse organizations support download privacy terms copyright accuracy corrections check-ai'.split(' ')
+    .forEach(function (n) { to[n] = '/' + n + '.html'; });
+  var was = location.pathname, p = was;
+  try { p = decodeURIComponent(was); } catch (e) { /* as it came */ }
+  var go = to[p.toLowerCase().replace(/[^a-z]+$/, '').replace(/\.html?$/, '').replace(/(.)\/index$/, '$1').replace(/^\/+/, '')];
+  if (go && go !== was) location.replace(go + location.search + location.hash);
+})();
+</script>
 <h1>Page not found</h1>
 <p class="lead">There's no page at this address.</p>
   </div>
@@ -70,6 +82,7 @@
   <li><a href="/index.html">The home page</a></li>
   <li><a href="/setup.html">Set up the connector</a></li>
   <li><a href="/browse.html">Browse the books</a></li>
+  <li><a href="/shop/">The shop</a></li>
 </ul>
 <p>If a link here brought you, write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> so we can fix it.</p>
 </div>
