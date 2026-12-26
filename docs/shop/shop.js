@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const TYPE={tee:'T-shirts',crew:'Sweatshirts',poster:'Posters',framed:'Framed prints',canvas:'Giant canvases',mug:'Mugs'},ONE={tee:'T-shirt',crew:'Sweatshirt',poster:'Poster',framed:'Framed print',canvas:'Canvas',mug:'Mug'};
-const LOOK={quote:'Quotes',cover:'Book covers',page:'Old pages'},ON={tee:' on T-shirts',crew:' on sweatshirts',poster:' on posters',framed:', framed',canvas:' on canvas',mug:' on mugs'};
+const LOOK={quote:'Quotes',cover:'Book covers',page:'Old pages',art:'Drawings'},ON={tee:' on T-shirts',crew:' on sweatshirts',poster:' on posters',framed:', framed',canvas:' on canvas',mug:' on mugs'};
 const GOLD='hark-1885 grace-1894 david-1898 shepherd-1895 night-1911 key-1874 hymns-1902 saints-1887 sacredheart-1877 lampstand-1916 ruth-1899'.split(' ');
 const SIZES={s:'12 x 16',m:'18 x 24',t:'12 x 18',u:'20 x 30',l:'24 x 36',b:'30 x 40',x:'40 x 60'};
 // tall old covers go on tall paper, so nothing has to be cut off or added
@@ -19,10 +19,11 @@ const sku=c=>has_(c.id,c.type).v[isCloth(c.type)?c.color+'|'+c.size:(c.type=='fr
 const D={};
 for(const [id,words,by,year,trad,subj,from,link,poster,dark,light,tee,crew] of Q)D[id]={id,look:'quote',title:words,by,year,trad,subj:subj.split(' '),from,link,poster,dark,light,tee,crew,edge:'sml',white:'sml'};
 for(const [id,title,by,year,trad,subj,ratio,edge,white,pub,scan,fam,held,look='cover',did] of B)D[id]={id,look,did,title,by,year,trad,subj:subj.split(' '),ratio,edge:FITS[id]||edge,white:FITS[id]||edge,soft:SOFT[id]||'',pub,link:A+scan,fam,held};
+for(const [id,title,by,made,when,year,trad,subj,edge,soft,scan,fam,for_,src] of P)D[id]={id,look:'art',title,by,made,when,year,trad,subj:subj.split(' '),ratio:.75,edge,white:edge,soft,pub:made+for_,link:A+scan,fam,for_,src};
 const item=(d,type)=>{const st=has_(d.id,type);if(!st)return null;const p=Object.values(st.v).map(v=>v[1]);return {key:d.id+'-'+type,d,type,price:Math.min(...p),top:Math.max(...p)}};
-const quotes=Q.map(q=>D[q[0]]),books=B.map(b=>D[b[0]]),turn=(a,n)=>a.slice(n).concat(a.slice(0,n));
+const quotes=Q.map(q=>D[q[0]]),books=B.map(b=>D[b[0]]),drawn=P.map(p=>D[p[0]]),turn=(a,n)=>a.slice(n).concat(a.slice(0,n));
 // deal them out so neighbors differ in kind and design
-const hands=[books.map(d=>item(d,'framed')),quotes.map(d=>item(d,'poster')),turn(quotes,8).map(d=>item(d,'tee')),turn(quotes,20).map(d=>item(d,'crew')),turn(quotes,14).map(d=>item(d,'framed')),turn(books,5).map(d=>item(d,'poster')),turn(quotes,30).map(d=>item(d,'canvas')),quotes.map(d=>item(d,'mug'))].map(h=>h.filter(Boolean));
+const hands=[books.map(d=>item(d,'framed')),quotes.map(d=>item(d,'poster')),turn(quotes,8).map(d=>item(d,'tee')),turn(quotes,20).map(d=>item(d,'crew')),turn(quotes,14).map(d=>item(d,'framed')),turn(books,5).map(d=>item(d,'poster')),drawn.map(d=>item(d,'poster')),turn(quotes,30).map(d=>item(d,'canvas')),quotes.map(d=>item(d,'mug'))].map(h=>h.filter(Boolean));
 const ALL=[];for(let i=0;hands.some(h=>h.length>i);i++)for(const h of hands)if(h[i])ALL.push(h[i]);
 ALL.forEach((x,i)=>x.n=i);
 const KEY=Object.fromEntries(ALL.map(x=>[x.key,x]));
@@ -49,7 +50,7 @@ const sheet=(w,h,e,f,c,k,draw)=>{const m=e=='white'?w*.09:0,W=w-2*m,H=h-2*m,aw=M
 const print=(id,{s='s',f='none',e='edge',p=0}={},lazy)=>{
   const d=D[id],[w,h]=SIZE[s];let bg='',in_;
   if(d.poster){const [,[c,,ink]]=papers(d)[p]||papers(d)[0];return sheet(w,h,e,f,c,ART[id][0]/1200,q=>art(id,ink,q))}
-  else{const alt=esc(d.title+', '+d.year),src=`full/${id}-${tall(id)?23:34}.webp`;
+  else{const alt=esc(d.title+', '+(d.when||d.year)),src=`full/${id}-${tall(id)?23:34}.webp`;
     let q='--l:-1px;--t:-1px;--q:calc(100% + 2px);--r:calc(100% + 2px)';if(e=='white'){const [mw,mh]={s:[9.1,12.5],m:[13.6,18.7],l:[18.5,27.5]}[s],iw=Math.min(mw,mh*d.ratio),ih=iw/d.ratio;q=place((w-iw)/2,(h-ih)/2,iw,ih)}
     in_=`<img src="${src}" alt="${alt}" style="${q}"${lazy?' loading="lazy"':''} decoding="async">`}
   return `<div class="pc ${f}" style="--w:${w};--h:${h}"><div class="pp" style="${bg}">${in_}</div></div>`};
@@ -71,7 +72,7 @@ const FR=['black','oak','black'],frameOf=x=>x.o?.f||FR[x.n%3];
 const quoted=d=>d.look=='quote'&&!d.of?`“${d.title[0].toUpperCase()+d.title.slice(1)}”`:d.title;
 const kindName=x=>x.type=='framed'?'Framed':kindOf(x.d.id,x.type)=='boxy'?'Boxy T-shirt':ONE[x.type],from_=x=>(x.top>x.price?'from ':'')+money(x.price);
 const tile=(x,fams)=>{const q=x.d.look=='quote';
-  return `<a class="it" href="#${x.key}" aria-label="${esc((q?quoted(x.d)+' '+x.d.by:x.d.title)+'. '+kindName(x)+(x.o?.color?', '+x.o.color:'')+', '+from_(x))}"><div class="stage ${shape(x)}">${pic(x,fams)}</div><b>${esc(q?x.d.by:x.d.title)}</b><span>${kindName(x)} <i>${from_(x)}</i></span></a>`};
+  return `<a class="it" href="#${x.key}" aria-label="${esc((q?quoted(x.d)+' '+x.d.by:x.d.title)+'. '+kindName(x)+(x.o?.color?', '+x.o.color:'')+', '+from_(x))}"><div class="stage ${shape(x)}">${pic(x,fams)}</div><b>${esc(q?x.d.by:x.d.title)}</b>${x.d.look=='art'?`<span>${esc(x.d.by)}</span>`:''}<span>${kindName(x)} <i>${from_(x)}</i></span></a>`};
 
 // ---- search ----
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -82,7 +83,7 @@ const HUE={navy:'blue',grey:'black',ivory:'white',beige:'brown',orange:'yellow'}
 const STOP=new Set('a an the of on in with for and or to by is'.split(' '));
 for(const x of ALL){const d=x.d,kids=(d.of||[]).map(i=>D[i]);
   x.head=' '+plain([d.by,...kids.map(k=>k.by)].join(' '));x.name=' '+plain(d.title+' '+kids.map(k=>k.title).join(' '));
-  x.rest=' '+plain([WORDS[x.type],{quote:'famous quote saying words',cover:'real old book cover',page:'real old book page picture engraving'}[d.look],...d.subj.map(s=>SUBJ[s]),...d.trad.split(' ').filter(Boolean).map(t=>TRAD[t]+' '+MORE[t]),d.from||'',d.pub||'',d.year,d.look=='cover'?'book cover old vintage':'',[...x.fam].map(f=>FAMILY[f][0]).join(' '),isCloth(x.type)?choice(x.d.id,x.type).map(c=>c[0]).join(' ')+(kindOf(x.d.id,x.type)=='boxy'?' as colour boxy':' comfort colors'):'','gift'].join(' '))}
+  x.rest=' '+plain([WORDS[x.type],{quote:'famous quote saying words',cover:'real old book cover',page:'real old book page picture engraving',art:'famous old art artwork drawing drawings sketch picture engraving engravings etching woodcut masterpiece artist'}[d.look],...d.subj.map(s=>SUBJ[s]),...d.trad.split(' ').filter(Boolean).map(t=>TRAD[t]+' '+MORE[t]),d.from||'',d.pub||'',d.year,d.look=='cover'?'book cover old vintage':'',[...x.fam].map(f=>FAMILY[f][0]).join(' '),isCloth(x.type)?choice(x.d.id,x.type).map(c=>c[0]).join(' ')+(kindOf(x.d.id,x.type)=='boxy'?' as colour boxy':' comfort colors'):'','gift'].join(' '))}
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,m=0;while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++}else{if(++m>1)return false;if(a[i+1]==b[j]&&a[i]==b[j+1]){i+=2;j+=2}else if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}}return m+(a.length-i)+(b.length-j)<2};
 const VOCAB=[...new Set(ALL.flatMap(x=>(x.head+x.name+x.rest).split(' ')).filter(w=>w.length>4))];
 const read=q=>plain(q.replace(/t[- ]shirt/gi,'tshirt')).split(' ').filter(w=>w&&!STOP.has(w)).map(w=>{
@@ -128,12 +129,12 @@ const hues=()=>F.color.size?F.color:new Set(F.q?read(F.q).map(w=>w.fam).filter(B
 const get=s=>s.trim().split(/\s+/).map(k=>{const [a,b]=k.split(':');if(!b||!KEY[a])return KEY[a];const c=b.replace(/_/g,' '),n=a+'-'+slug(c);return KEY[n]??={...KEY[a],key:n,o:isCloth(KEY[a].type)?{color:c}:{f:c}}}).filter(Boolean);
 const grid=(l,all)=>`<div class="grid${all==1?'':' trim'}">${l.map(x=>x=='own'?'':typeof x=='string'?x:tile(x)).join('')}</div>`;
 const row=(h,l,f)=>l.length?`<div class="rowh"><h3>${h}</h3><div>${f?`<button class="txt" data-see="${f}">See all</button>`:''}<button class="arr" data-by="-1" aria-label="Back">${ic('back')}</button><button class="arr" data-by="1" aria-label="More">${ic('on')}</button></div></div><div class="row">${l.map(x=>typeof x=='string'?x:tile(x)).join('')}</div>`:'';
-const PARTS=[['cover','Covers'],['page','Pages'],['quote','Quotes'],['poster','Posters'],['framed','Framed']];
+const PARTS=[['cover','Covers'],['page','Pages'],['art','Drawings'],['quote','Quotes'],['poster','Posters'],['framed','Framed']];
 // a picture from edge to edge: name of the picture, where it goes, what it says
 const shot=(n,to,say,cap='',cls='',h='',cost='')=>`<a class="scene ${cls}" href="#${to}" aria-label="${say}"><picture><source media="(min-width:640px)" srcset="s/${n}-b.webp"><img src="s/${n}-a.webp" alt="" loading="lazy" decoding="async"></picture>${h?`<h2>${h}</h2>`:''}${cap?`<span class="cap"><b>${cap}</b><span>${cost||from_(KEY[to])}</span></span>`:''}</a>`;
 const part=(k,h,say,body,top='')=>`<section class="sec" id="p-${k}">${top||`<h2>${h}</h2>`}${say?`<p class="say">${say}</p>`:''}${body}</section>`;
 // close-ups cut from the full-size scans
-const close=(...ks)=>`<div class="row mc">${ks.map(i=>{const x=KEY[i+'-poster'];return `<a class="it" href="#${x.key}"><div class="stage mac"><img src="s/m-${i}.webp" width="1100" height="1100" alt="" loading="lazy" decoding="async"></div><b>${esc(x.d.title)}, ${x.d.year}</b><span>Poster <i>${from_(x)}</i></span></a>`}).join('')}</div>`;
+const close=(...ks)=>`<div class="row mc">${ks.map(i=>{const x=KEY[i+'-poster'];return `<a class="it" href="#${x.key}"><div class="stage mac"><img src="s/m-${i}.webp" width="1100" height="1100" alt="" loading="lazy" decoding="async"></div><b>${esc(x.d.title)}, ${x.d.when||x.d.year}</b><span>Poster <i>${from_(x)}</i></span></a>`}).join('')}</div>`;
 const feed=()=>{
   const cv=!!KEY['read-canvas'],trio=(...a)=>shot('trio','stand-poster','Three posters two feet wide and three feet tall, pinned in a row over a green couch','24 x 36 inch posters',...a,money(STOCK['stand-poster'].v['|l'][1])+' each');
   const w=WL.filter(k=>quotes.some(d=>slug(who(d))==k&&ALL.some(x=>x.d==d))).map(k=>{const d=quotes.find(d=>slug(who(d))==k&&ALL.some(x=>x.d==d)),n=WRITER[k][0].split(' ');
@@ -146,6 +147,9 @@ const feed=()=>{
     +close('david-1898','heroes-1900','key-1874')+all(`See all ${n_('look','cover')} covers`,'look:cover'))
   +part('page','Pages','Real pages from the real old books. No AI art.',grid(get('dore-lions-framed rhead-apollyon-poster dore-horse-poster commandment-framed:oak carol-hark-poster dore-star-poster dore-storm-poster rhead-gate-poster'),8)+close('dore-horse','rhead-apollyon','commandment','dore-lions')
     +row('Bible engravings by Gustave Doré',get('dore-emmaus-poster dore-lions-poster dore-star-poster dore-lions-framed:oak dore-storm-poster dore-horse-poster'),'by:'+slug('Gustave Doré'))+row('Pilgrim’s Progress',get('rhead-gate-poster pilgrim-1908-poster rhead-apollyon-poster pilgrim-1898-poster'),'subj:pilgrim')+all(`See all ${n_('look','page')} pages`,'look:page'),shot('lean','dore-lions-framed','Daniel in the lions’ den, a framed engraving standing on a wood floor','Daniel in the Lions’ Den, 1890','open','Pages'))
+  +part('art','Drawings','Real prints and drawings by Dürer, Rembrandt, Michelangelo and Blake. No AI art.',grid(get('art-horsemen-poster art-empyrean-poster art-knight-poster art-stars-poster art-sibyl-poster art-michael-poster art-hurled-poster art-jerome-poster'),8)+close('art-horsemen','art-anthony','art-knight','art-sibyl')
+    +grid(get('art-rprodigal-poster art-anthony-poster art-melencolia-poster art-torch-poster art-michael-poster art-jerome-poster'),6)
+    +row('Albrecht Dürer',get('art-melencolia-poster art-jerome-poster art-knight-poster art-michael-poster art-horsemen-poster'),'by:'+slug('Albrecht Dürer'))+row('Dragons and demons',get('art-anthony-poster art-hurled-poster art-michael-poster rhead-apollyon-poster art-knight-poster'),'subj:beasts')+all(`See all ${n_('look','art')} drawings`,'look:art'),shot('prints','art-horsemen-poster','Three posters pinned in a row on a dark blue wall: St. Anthony and the demons, the four horsemen, and Michelangelo’s red chalk drawing','18 x 24 inch posters','open','Drawings',money(STOCK['art-horsemen-poster'].v['|m'][1])+' each'))
   +part('quote','Quotes','On posters and mugs. Each one links to the old book it came from.',grid(get('bald-poster stand-poster lion-poster read-poster read-mug snail-mug'),1),trio('open lc tall','Quotes'))
   +part('poster','Posters',`Paper posters from ${low('poster')}.${cv?` Canvas up to 40 x 60 inches, from ${low('canvas')}.`:''}`,row('Giant canvases',get('read-canvas stand-canvas bald-canvas'),'type:canvas')+(cv?gap:'')+grid(get('hark-1885-poster bald-poster dore-lions-poster stand-poster saints-1887-poster rhead-apollyon-poster grace-1894-poster lion-poster dore-horse-poster hymns-1902-poster read-poster pilgrim-1908-poster'))
     +grid(get('commandment-poster night-1911-poster dore-storm-poster key-1874-poster heroes-1900-poster dore-star-poster shepherd-1895-poster rhead-gate-poster star-1903-poster dore-emmaus-poster david-1898-poster carol-hark-poster'))+all(`See all ${n_('type','poster')} posters`,'type:poster'))
@@ -210,7 +214,7 @@ $('find').addEventListener('close',()=>{if(!document.querySelector('dialog[open]
 const say=q=>{reset();F.q=q.trim();qi.value=F.q;$('find').close();draw(1);$('ti').focus({preventScroll:true})};
 const opt=(html,data)=>`<div role="option" aria-selected="false" ${data}>${html}</div>`;
 const suggest=()=>{const v=plain(qi.value);let h='';$('nar').hidden=!!v;
-  if(!v)h=matchMedia('(min-width:900px)').matches?['Martin Luther','Augustine','Pilgrim’s Progress','Christmas','Mugs','Daniel'].map(t=>opt(ic('find')+`<span>${t}</span>`,`data-s="${t}"`)).join(''):'';
+  if(!v)h=matchMedia('(min-width:900px)').matches?['Martin Luther','Augustine','Pilgrim’s Progress','Christmas','Mugs','Dürer'].map(t=>opt(ic('find')+`<span>${t}</span>`,`data-s="${t}"`)).join(''):'';
   else{const ws=read(qi.value),hit=[];
     for(const [g,,ks,f] of GROUPS)if(g=='by'||g=='trad'||g=='subj')for(const k of ks){const n=' '+plain(f(k));if(v.split(' ').every(w=>n.includes(' '+w)))hit.push([g,k,f(k),ALL.filter(x=>test[g](x,k)).length])}
     h=hit.slice(0,4).map(([g,k,n,c])=>opt(ic('find')+`<span>${esc(n)}</span><small>${c} items</small>`,`data-g="${g}" data-k="${k}"`)).join('');
@@ -259,6 +263,7 @@ mug:[['Mug','White glossy ceramic'],['Holds','11 ounces'],['Size','3.8 inches ta
 const specs=c=>{const l=SPECS[isCloth(c.type)?kind(c):c.type];return l?`<table class="sp"><caption>Details</caption>${l.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table>`:''};
 const form=()=>{const d=D[cur.id],c=cur,cloth=isCloth(c.type);let h='';
   if(d.held)h+=`<p class="real">${`<b>${d.look=='page'?'A real page from':'The real cover of'} a book printed in ${d.year},</b> scanned from the actual book at ${d.held}. No AI art.${d.did=='sticker'?' We cleaned off a library sticker.':''}`} You get a new print of it. <a href="${d.link}" target="_blank" rel="noopener">See ${d.look=='page'?'the old page':'the old book'}</a></p>`;
+  if(d.src)h+=`<p class="real"><b>${d.made} by ${esc(d.by)}${d.for_}${d.for_?'':', '+d.when}.</b> Scanned from ${d.src}${d.for_?', '+d.when:''}. No AI art. You get a new print of it. <a href="${d.link}" target="_blank" rel="noopener">See the original</a></p>`;
   const ways=Object.keys(TYPE).filter(k=>has_(d.id,k));if(ways.length>1)h+=`<div class="op">${seg('type',Object.fromEntries(ways.map(k=>[k,k=='framed'?'Framed':ONE[k]])),c.type)}</div>`;
   if(cloth){const k=kind(c),[brand,feel,sizes,mm]=CLOTHES[k],own=sizesOf(c.id,c.type),al=sizes.split(' '),ss=al.filter(s=>own.includes(s)),m=mm.filter((_,i)=>own.includes(al[i]));
     h+=`<div class="op"><h3>Color <span>${c.color}</span></h3>${dots('color',choice(c.id,c.type).map(([n,v])=>[n,n,v[0]]),c.color)}</div>`;
@@ -276,7 +281,7 @@ const start=(id,type,o={})=>{const d=D[id];view='whole';guide=false;warn='';
   cur={id,type,...(isCloth(type)?{fit:kindOf(id,type),color:base(id,type),size:''}:{s:type=='mug'?'11':type=='canvas'?(big?'x':'b'):SZ(type,id)[0],e:'edge',p:0,f:type=='poster'?'none':type=='canvas'?'cv':'black'}),...o};if(d.of){cur.f=o.f||'oak';cur.s='s'}big=false
   const hue=hues();if(hue.size&&!Object.keys(o).length){if(isCloth(type)){const own=CLOTH[cur.fit=='boxy'?'boxy':type][cur.color][1];if(!hue.has(own)){const hit=choice(id,type).find(c=>hue.has(c[1][1]));if(hit)cur.color=hit[0]}}else if(d.poster)cur.p=Math.max(papers(d).findIndex(q=>hue.has(q[1][1])),0)}
   $('it').textContent=quoted(d);$('it').className=d.title.length>90?'long':'';
-  $('ib').innerHTML=d.of?'Framed, 12 x 16 inches each.':d.look=='quote'?`<button class="txt" data-by="${slug(who(d))}">${esc(d.by)}</button>`:`${d.by?`<button class="txt" data-by="${slug(who(d))}">${esc(d.by)}</button>, `:''}${d.by||d.pub?'':'Printed in '}${d.year}. ${esc(d.pub)}${d.pub?'.':''}`;
+  $('ib').innerHTML=d.of?'Framed, 12 x 16 inches each.':d.look=='quote'?`<button class="txt" data-by="${slug(who(d))}">${esc(d.by)}</button>`:`${d.by?`<button class="txt" data-by="${slug(who(d))}">${esc(d.by)}</button>, `:''}${d.by||d.pub?'':'Printed in '}${d.when||d.year}. ${esc(d.pub)}${d.pub?'.':''}`;
   $('iv').dataset.k='';form();paint();$('ia').textContent='Add to cart';
   const near=x=>(x.d.id==id?-9:0)+(d.by&&who(x.d)==who(d)?6:0)+x.d.subj.filter(s=>d.subj.includes(s)).length*2+x.d.trad.split(' ').filter(t=>t&&d.trad.includes(t)).length+(x.type==type?1.5:0)+(x.d.look==d.look?1:0)+(d.held&&x.d.pub==d.pub?1:0);
   const seen=new Set,rel=[];for(const x of [...ALL].sort((a,b)=>near(b)-near(a)||a.n-b.n)){if(seen.has(x.d.id)||x.d.id==id)continue;seen.add(x.d.id);rel.push(x);if(rel.length==10)break}
