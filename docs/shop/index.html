@@ -52,6 +52,7 @@ button:disabled{cursor:default}
 
 /* the same top line as the rest of the website. It lies over the opening picture, then turns solid, and steps aside while you scroll down */
 #top{position:fixed;inset:0 0 auto;z-index:7;height:var(--hd);display:flex;align-items:center;padding-inline:var(--gut) calc(var(--gut) - 11px);background:var(--bg);color:var(--ink);transition:translate .32s var(--ease),background-color .2s}
+#top::before{content:"";position:absolute;inset:-7rem 0 100%;background:inherit}
 #top.over{background:none;color:#1c1915}
 #top.away{translate:0 -101%}
 .brand{margin-right:auto;height:44px;display:flex;align-items:center;gap:.5rem;text-decoration:none;color:inherit}
@@ -249,6 +250,22 @@ table{border-collapse:collapse;width:100%;margin-top:.5rem;font-variant-numeric:
 }
 @media(min-width:1000px){#links{display:block}#menu{display:none}}
 @media(max-width:379px){.brand img{display:none}}@media(max-width:339px){.brand span{font-size:1rem}}
+/* computers: one left edge for the parts, the headings and the pictures, the same margin at both sides, and one list of parts */
+@media(min-width:900px){
+:root{--edge:max(var(--gut),calc(50vw - 57rem));--side:calc(11.9rem + var(--edge))}
+#top{padding-inline:var(--edge) calc(var(--edge) - 11px)}.mark{left:calc(var(--edge) - .035em)}
+.shop{padding-right:var(--edge);grid-template-columns:var(--side) minmax(0,1fr)}#cats{justify-content:flex-start;padding-inline:var(--side) var(--edge)}
+#side{padding:.4rem .8rem 3rem var(--edge);-webkit-mask-image:linear-gradient(#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(#000 calc(100% - 3rem),transparent)}
+.shop :is(.sec>h2,.say,.hd,#chips,.rowh,.own,#none,.all){padding-inline:0}.shop :is(.it b,.it span){padding-inline:0 .8rem}
+.sec .scene.open{width:100%;max-height:76svh}
+.row>*,.row>.w2{flex:1 0 auto}
+.info{padding-inline:var(--side) var(--edge)}.info>div{margin-inline:0}dl{display:block;columns:2;column-gap:clamp(2rem,5vw,5rem)}dl>div{break-inside:avoid;padding-bottom:1.2rem}
+footer{padding-inline:var(--side) var(--edge)}footer p{margin-inline:0}
+#hero:not([hidden])~main #side>div:first-child{display:none}
+#find{height:fit-content;min-height:24rem;max-height:86dvh}#find .fb>button:first-child{display:none}#find .fb{padding-left:var(--gut)}
+.pd{grid-template-columns:minmax(0,1fr) minmax(24rem,31rem);padding-right:max(var(--gut),4vw)}
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#hero{height:74svh;min-height:30rem}#hero img{object-position:62% 50%}#goto{display:none}.mark{font-size:min(15.8vw,27svh)}.pin{inset:16% 28% 10% 44%}}
 @media(min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}.row>*{width:17rem}.row>.w2{width:34rem}.it .stage.wide{height:21.25rem}}
 @media(prefers-reduced-motion:no-preference){
 dialog{opacity:0;transition:opacity .26s var(--ease),translate .32s var(--ease),overlay .32s allow-discrete,display .32s allow-discrete}dialog[open]{opacity:1;translate:0}@starting-style{dialog[open]{opacity:0}}
@@ -278,7 +295,7 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .32s allow-discrete,di
 <button class="icb" id="cartb" aria-label="Cart"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span id="n" hidden>0</span></button>
 <details id="menu"><summary class="icb" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M4 8h16"/><path class="b" d="M4 16h16"/></svg></summary><nav aria-label="Website"><ul><li><a href="../index.html">Home</a></li><li><a href="../setup.html">Set it up</a></li><li><a href="../browse.html">Browse</a></li><li><a href="#shop" data-shop aria-current="page">Shop</a></li><li><a href="../organizations.html">For organizations</a></li><li><a href="../support.html">Give</a></li></ul></nav></details>
 </header>
-<section class="scene" id="hero" aria-label="Start here"><picture><source media="(min-aspect-ratio:5/7)" srcset="s/sunny-b.webp"><img src="s/sunny-a.webp" alt="A framed print of an old brown and gold book cover with a cross, on a sunny wall" fetchpriority="high"></picture><span class="mark" aria-hidden="true">Shop</span><a class="pin" href="#key-1874-framed" aria-label="The Key of Heaven, 1874, framed print"></a>
+<section class="scene" id="hero" aria-label="Start here"><picture><source media="(min-width:900px) and (min-aspect-ratio:1/1)" srcset="s/sunny-c.webp"><source media="(min-aspect-ratio:5/7)" srcset="s/sunny-b.webp"><img src="s/sunny-a.webp" alt="A framed print of an old brown and gold book cover with a cross, on a sunny wall" fetchpriority="high"></picture><span class="mark" aria-hidden="true">Shop</span><a class="pin" href="#key-1874-framed" aria-label="The Key of Heaven, 1874, framed print"></a>
 <nav id="goto" aria-label="Go to"><button data-p="cover">Covers</button><button data-p="page">Pages</button><button data-p="quote">Quotes</button><button data-p="tee">T-shirts</button><button data-p="poster">Posters</button><button data-p="framed">Framed</button></nav></section>
 <div id="bar"><nav id="cats" aria-label="Parts of the shop"></nav></div>
 
@@ -324,5 +341,5 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .32s allow-discrete,di
 <script src="art.js?v=9d242a84"></script>
 <script src="goods.js?v=38d15be6"></script>
 <script src="stock.js?v=9016a4cf"></script>
-<script src="shop.js?v=aedfcd82"></script>
+<script src="shop.js?v=728a1385"></script>
 </body></html>

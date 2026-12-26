@@ -181,7 +181,7 @@ const top_=()=>{const y=Math.max(scrollY,0),t=$('top').classList,h=$('hero').hid
   if(over)t.remove('away');else if(hold&&!wide.matches)t.add('away');else if(Math.abs(y-lastY)>6)t.toggle('away',y>lastY&&!wide.matches);if(Math.abs(y-lastY)>6)lastY=y;if(t.contains('away'))$('menu').open=false};
 const wide=matchMedia('(min-width:900px)');for(const t of['touchstart','wheel'])addEventListener(t,()=>{if(hold){hold=0;lastY=Math.max(scrollY,0)}},{passive:true});
 // a mixed shelf ends on a full line, whatever the width
-const trim=()=>{for(const g of document.querySelectorAll('.trim')){const n=getComputedStyle(g).gridTemplateColumns.split(' ').length,k=g.children,full=Math.max(k.length-k.length%n,n);[...k].forEach((e,i)=>e.hidden=i>=full)}};
+const trim=()=>{for(const g of document.querySelectorAll('.trim')){const n=getComputedStyle(g).gridTemplateColumns.split(' ').length,k=g.children,full=Math.max(k.length-k.length%n,n);[...k].forEach((e,i)=>e.hidden=i>=full)}for(const r of document.querySelectorAll('.rowh+.row'))for(const b of r.previousElementSibling.querySelectorAll('.arr'))b.hidden=r.scrollWidth<=r.clientWidth+2};
 // the bar shows which part of the shop is on the screen
 let now='';
 const spy=()=>{top_();const l=[...document.querySelectorAll('.sec')],y=barH()+90;let k='';if(!busy())for(const s of l)if(s.getBoundingClientRect().top<=y)k=s.id.slice(2);if(!busy()&&!k)k=PARTS[0][0];if(k==now)return;now=k;
