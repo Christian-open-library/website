@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "src", ROOT / "docs"
 
 NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("shop", "Shop"), ("download", "Using the books"), ("organizations", "For organizations"),
-       ("privacy", "Privacy"), ("terms", "Terms"), ("copyright", "Copyright"), ("accuracy", "Accuracy"), ("check-ai", "Is your AI right?"), ("corrections", "Corrections"), ("support", "Give")]
+       ("privacy", "Privacy"), ("terms", "Terms"), ("copyright", "Copyright"), ("accuracy", "Accuracy"), ("corrections", "Corrections"), ("support", "Give")]
 # The menu at the top shows only these; the footer lists every page.
 TOP = ("index", "setup", "browse", "shop", "organizations", "support")
 # The shop is its own page, already built, in docs/shop/. Everything else is made from src/.
@@ -97,7 +97,6 @@ OG_ALT = {
     "setup": "Add the library to the AI app you already use. Claude, ChatGPT, Gemini, Grok or another app.",
     "browse": "Browse the library. Authors with their dates and works, such as Augustine and John Bunyan.",
     "organizations": "Your official source in every AI app. A page of the 1925 Book of Church Order with a quotation marked.",
-    "check-ai": "How do you know your AI is right? A Spurgeon line found word for word beside the printed page.",
     "accuracy": "Accuracy. A scanned page with the quoted words marked.",
     "privacy": "Privacy. A plain scanned page.",
     "terms": "Terms of use. A plain scanned page.",
@@ -167,7 +166,7 @@ def build():
             cur = ' aria-current="page"' if key == name else ""
             items.append(f'        <li><a href="{href(key)}"{cur}>{label}</a></li>')
         foot = [f'        <li><a href="{href(k)}">{l}</a></li>' for k, l in NAV]
-        if name in ("index", "organizations", "check-ai"):
+        if name in ("index", "organizations"):
             # The home page's heading is a full-width band with its own layout (the hero), not the usual page head.
             # The organizations page uses the same band, with its own example in the phone.
             main = f'{head.strip()}\n<div class="wrap prose">\n{body.strip()}\n</div>'

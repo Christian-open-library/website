@@ -40,27 +40,6 @@ const life = a => (catalog.authors[a] || [''])[0];
 
 
 const CARDS = {
-  // The home page's look with the check-ai page's own example: the snail line, checked, beside its printed page.
-  'check-ai': page(`
-<h1>How do you know your AI is right?</h1>
-<div class="demo"><div class="a">
-<p class="me">Did Spurgeon write this? “By perseverance the snail reached the ark”</p>
-<p class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Found word for word</p>
-<div class="src">Charles Spurgeon, <i>The Salt-Cellars</i>, vol.&nbsp;1 (1889), p.&nbsp;89</div></div>
-<div class="scan"><div class="pg"><img src="${data('img/salt-cellars-p89-page.jpg', 'image/jpeg')}">
-<i class="hl" style="left:57px;top:1445px;width:629px;height:41px"></i><i class="hl" style="left:112px;top:1488px;width:814px;height:29px"></i><i class="hl" style="left:85px;top:1518px;width:660px;height:33px"></i></div>
-<div class="bar">archive.org · <i>The Salt-Cellars</i>, p. 89</div></div></div>`, `
-.demo { display: grid; grid-template-columns: 50% 1fr; margin-top: 34px; border: 1.5px solid #d4d4d4; border-radius: 18px; overflow: hidden; height: 330px; }
-.a { background: #f4f4f1; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
-.me { align-self: flex-start; margin: 0; background: #1a1a1a; color: #fff; border-radius: 16px 16px 16px 4px; padding: 12px 18px; font-size: 24px; line-height: 1.3; font-weight: 600; }
-.ok { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 650; }
-.ok svg { width: 30px; height: 30px; fill: none; stroke: #2f7a3b; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.src { font-size: 18px; color: #555; line-height: 1.35; }
-.scan { position: relative; overflow: hidden; background: #d9c9b3; border-left: 1.5px solid #d4d4d4; }
-.scan .pg { position: absolute; width: 1100px; height: 1782px; left: -14px; top: -652px; transform: scale(.55); transform-origin: 0 0; }
-.scan img { display: block; width: 1100px; height: 1782px; }
-.bar { position: absolute; left: 0; right: 0; top: 0; background: rgba(26,26,26,.86); color: #fff; font-size: 17px; padding: 9px 16px; }`),
-
   // The organizations page's "Check it at the source" scene: the PCUS Book of Church Order page with its quote.
   organizations: page(`
 <div class="two"><div><h1>Your official source in every AI app</h1>

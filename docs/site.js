@@ -299,24 +299,19 @@
   }
 })();
 
-/* Demo phones (home page and the AI page): play the steps once, when the phone comes into view, by adding
-   classes, then rest on the finished answer. The replay button (AI page) plays it again. Reduced motion: no steps, the finished answer shows. */
+/* Demo phone (home page): play the steps once, when the phone comes into view, by adding classes, then rest on
+   the finished answer. Reduced motion: no steps, the finished answer shows. */
 (function () {
   var p = document.getElementById('phone');
-  if (!p || !p.querySelector('.scanview, .pv')) return;
+  if (!p || !p.querySelector('.pv')) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { p.classList.add('done'); return; }
-  var home = document.body.classList.contains('page-index');
-  var steps = home
-    ? [['s1', 200], ['s2', 700], ['s3', 1300], ['s4', 1900], ['s5', 4600], ['s6', 4950], ['s7', 8600], ['s8', 8950], ['done', 14500]]
-    : [['s1', 300], ['s2', 1000], ['s3', 9500], ['s4', 10100], ['s5', 10150], ['s6', 13600], ['s7', 14200], ['s8', 15500], ['done', 25400]];
+  var steps = [['s1', 200], ['s2', 700], ['s3', 1300], ['s4', 1900], ['s5', 4600], ['s6', 4950], ['s7', 8600], ['s8', 8950], ['done', 14500]];
   var timers = [], base = p.className.replace(/\b(js|s\d|done)\b/g, '').trim();
   function play() {
     timers.forEach(clearTimeout); timers = [];
     p.className = base + ' js';
     steps.forEach(function (s) { timers.push(setTimeout(function () { p.classList.add(s[0]); }, s[1])); });
   }
-  var r = document.getElementById('replay');
-  if (r) r.addEventListener('click', play);
   if (!('IntersectionObserver' in window)) { play(); return; }
   p.className = base + ' js';
   var io = new IntersectionObserver(function (es) {
