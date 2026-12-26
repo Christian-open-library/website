@@ -1981,18 +1981,13 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   .front-facts .address-box p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
-/* The books on an e-reader: a picture and a few words, under the facts on the home page. */
-.ereader { display: grid; grid-template-columns: minmax(0, 35.5rem) minmax(0, 1fr); gap: 2.75rem; align-items: center; max-width: 72rem; box-sizing: border-box; margin: 2.75rem auto 0; padding: 0 1.5rem; }
-.ereader img { display: block; width: 100%; height: auto; border-radius: 3px; }
-.ereader h2 { margin: 0 0 .7rem; font-size: clamp(1.6rem, 2.7vw, 2.2rem); line-height: 1.12; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
-.ereader p { margin: 0; max-width: 28rem; font-size: 1.1rem; line-height: 1.5; }
-.ereader .ereader-act { margin-top: 1.2rem; }
-@media (max-width: 66rem) { .ereader { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem; } }
-@media (max-width: 52rem) {
-  .ereader { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 1.2rem; margin-top: 2rem; }
-  .ereader p { font-size: 1.05rem; }
-}
-@media (max-width: 40rem) { .ereader { padding: 0 1rem; } }
+/* The books on an e-reader, under the facts on the home page. */
+.ereader { max-width: 72rem; box-sizing: border-box; margin: 2.5rem auto 0; padding: 0 1.5rem; }
+.ereader > div { max-width: 52rem; margin: 0 auto; }
+.ereader h2 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 2.7vw, 2.2rem); line-height: 1.12; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+.ereader p { margin: 0; font-size: 1.1rem; line-height: 1.5; }
+.ereader .ereader-act { margin-top: 1rem; }
+@media (max-width: 40rem) { .ereader { margin-top: 2rem; padding: 0 1rem; } }
 
 /* Windows contrast themes: the marked words, the menu button and what is chosen stay in sight. */
 @media (forced-colors: active) {
