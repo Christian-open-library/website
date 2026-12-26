@@ -273,11 +273,11 @@ ul.questions li::before { content: ""; position: absolute; left: .1rem; top: .3r
 .tp { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -.35rem !important; padding: .55rem .35rem .4rem !important; scroll-padding-left: .35rem; }
 .tp::-webkit-scrollbar { display: none; }
 .tp li { flex: 0 0 8.25rem; scroll-snap-align: start; }
-.tp button { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.tp :is(button, a) { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .tp img { width: 100%; height: auto; aspect-ratio: 300 / 468; object-fit: cover; border-radius: 1px 3px 3px 1px; background: var(--tile);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .12), 0 14px 22px -14px rgba(0, 0, 0, .45); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-@media (hover: hover) { .tp button:hover img { transform: translateY(-5px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 2px 4px rgba(0, 0, 0, .1), 0 24px 30px -16px rgba(0, 0, 0, .5); } }
-.tp button:active img { transform: scale(.97); }
+@media (hover: hover) { .tp :is(button, a):hover img { transform: translateY(-5px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 2px 4px rgba(0, 0, 0, .1), 0 24px 30px -16px rgba(0, 0, 0, .5); } }
+.tp :is(button, a):active img { transform: scale(.97); }
 .tp-t { display: block; margin-top: .7rem; font: 400 1rem/1.28 var(--serif); }
 .tp-a { display: block; margin-top: .15rem; color: var(--muted); font-size: .84rem; line-height: 1.35; }
 .st-writers { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: .1rem 1rem; margin-top: .45rem !important; }
@@ -1979,6 +1979,25 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (max-width: 40rem) { .front-facts .address code { font-size: .74rem; } }
 @media (min-width: 58rem) and (max-width: 65rem) {
   .front-facts .address-box p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* What's in the library, on the home page: title pages that open the book, then the kinds of work in it. */
+.prose ul.tp { list-style: none; }
+.page-index .tp li { margin: 0; padding: 0; }
+.page-index .tp li::before, .kinds li::before { content: none; }
+.page-index .tp a { text-decoration: none; }
+.prose ul.kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem 1.5rem; list-style: none; margin: 1.4rem 0 1.6rem; padding: 0; }
+.kinds li { margin: 0; padding: 0; }
+.kinds a { display: block; color: var(--ink); font-weight: 650; text-decoration: none; }
+.kinds span { display: block; margin-top: .15rem; color: var(--muted); font-size: .93rem; line-height: 1.4; }
+@media (hover: hover) { .kinds a:hover { text-decoration: underline; } }
+@media (min-width: 52.01rem) {
+  .page-index .tp { display: grid; grid-template-columns: repeat(6, 1fr); overflow: visible; margin: 0 !important; padding: .55rem 0 .4rem !important; }
+  .page-index .tp li:nth-child(n+7) { display: none; }
+}
+@media (max-width: 52rem) {
+  .prose ul.kinds { grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .page-index .front-facts .address-box { display: none; }   /* the address is on the setup page, with the steps */
 }
 
 /* The books on an e-reader, under the facts on the home page. */
