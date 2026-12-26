@@ -91,7 +91,7 @@ LAYOUT = """<!doctype html>
 # Link-preview pictures (shown when a page is linked on X, Facebook or in a message). The home page's og.png is drawn by
 # tools/icons.js and redrawn each night with the work count; each other page here has its own og-<page>.png from
 # tools/cards.js. Pages not listed (404, page) use og.png.
-OG_HOME_ALT = ("Christian Open Library. Every quotation comes with its source. An AI answer quoting Spurgeon on Psalm 23 beside "
+OG_HOME_ALT = ("Christian Open Library. An entire library free to search and read. An AI answer quoting Spurgeon on Psalm 23 beside "
                "the scanned page it came from, with the words highlighted.")
 OG_ALT = {
     "setup": "Add the library to the AI app you already use. Claude, ChatGPT, Gemini, Grok or another app.",

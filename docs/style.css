@@ -1923,8 +1923,8 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
    an AI app laid over its edge. */
 .front { --radius: 3px; padding: 3.25rem 0 0; }
 .front-in { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35.5rem); gap: 2.75rem; align-items: start; }
-.front h1 { margin: 0 0 1.2rem; font-size: clamp(2.6rem, 4.9vw, 4.2rem); line-height: 1.03; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
-.front .lead { margin: 0; max-width: 32rem; color: var(--text); font-size: 1.2rem; line-height: 1.5; }
+.front h1 { margin: 0 0 1.2rem; font-size: clamp(2.6rem, 4.6vw, 3.7rem); line-height: 1.03; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.front .lead { margin: 0; max-width: 32rem; text-wrap: pretty; color: var(--text); font-size: 1.2rem; line-height: 1.5; }
 .front .lk-hero { max-width: 32rem; margin: 1.5rem 0 1.9rem; padding-right: 0; overflow: hidden; border-color: var(--ink); border-radius: 3px; box-shadow: none; }
 .front .lk-hero:focus-within { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .front .lk-hero .lk-go { width: 3.5rem; height: 100%; border-radius: 0; opacity: 1; transform: none; }
@@ -1955,7 +1955,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (max-width: 52rem) {
   .front { padding-top: 1.5rem; overflow: clip; }
   .front-in { display: block; }
-  .front h1 { font-size: clamp(2.5rem, 11.5vw, 3.7rem); margin-bottom: .7rem; }
+  .front h1 { font-size: clamp(2.1rem, 10.9vw, 3.7rem); margin-bottom: .7rem; }
   .front .lead { font-size: 1.1rem; line-height: 1.42; }
   .front .lk-hero { margin: 1rem 0 1.5rem; max-width: none; }
   .front-show { height: 27.5rem; max-width: 27rem; margin: 1.4rem 0 1.6rem; }

@@ -21,7 +21,7 @@ html, body { margin: 0; }
 body { width: 1200px; height: 630px; background: #fff; font-family: "Libre Franklin", sans-serif; color: #1a1a1a; padding: 50px 64px 0; box-sizing: border-box; position: relative; }
 header { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
 header img { width: 50px; height: 50px; }
-h1 { font-size: 60px; line-height: 1.05; letter-spacing: -.022em; word-spacing: .05em; font-weight: 700; margin: 24px 0 0; white-space: nowrap; }
+h1 { font-size: 54px; line-height: 1.05; letter-spacing: -.022em; word-spacing: .05em; font-weight: 700; margin: 24px 0 0; white-space: nowrap; }
 .demo { display: grid; grid-template-columns: 50% 1fr; margin-top: 32px; border: 1.5px solid #d4d4d4; border-radius: 18px; overflow: hidden; height: 296px; }
 .a { background: #f4f4f1; padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 .me { align-self: flex-start; margin: 0; background: #1a1a1a; color: #fff; border-radius: 16px 16px 16px 4px; padding: 10px 18px; font-size: 23px; white-space: nowrap; font-weight: 600; }
@@ -32,12 +32,12 @@ blockquote { margin: 0; padding-left: 18px; border-left: 5px solid #e2bc62; font
 .scan img { display: block; width: 1100px; height: 1774px; }
 .hl { position: absolute; background: rgba(226, 188, 98, .55); mix-blend-mode: multiply; border-radius: 2px; }
 .bar { position: absolute; left: 0; right: 0; top: 0; background: rgba(26,26,26,.86); color: #fff; font-size: 17px; padding: 9px 16px; }
-ul { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 0; position: absolute; left: 64px; right: 64px; bottom: 36px; font-size: 22px; font-weight: 500; color: #333; white-space: nowrap; }
+ul { list-style: none; display: flex; gap: 52px; margin: 0; padding: 0; position: absolute; left: 64px; right: 64px; bottom: 36px; font-size: 22px; font-weight: 500; color: #333; white-space: nowrap; }
 li { display: flex; align-items: center; gap: 9px; }
 li svg { width: 24px; height: 24px; }
 </style>
 <header><img src="${icon}">Christian Open Library</header>
-<h1>Every quotation comes with its source.</h1>
+<h1>An entire library free to search and read.</h1>
 <div class="demo"><div class="a">
 <p class="me">What did Spurgeon say about Psalm 23?</p>
 <blockquote>“Walk up and down it, Christian; lie down upon it, it will do for thy pillow…”</blockquote>
@@ -48,7 +48,6 @@ li svg { width: 24px; height: 24px; }
 <li>${ic('<path d="M3 5.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3zM21 5.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21z"/>')}Over ${over} works</li>
 <li>${ic('<path d="M12 2v5M10 4h4M5 21V12l7-5 7 5v9M10 21v-4a2 2 0 0 1 4 0v4"/>')}80+ denominations</li>
 <li>${ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>')}Human-made texts</li>
-<li>${ic('<circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/>')}Free to search</li>
 </ul>`;
 
 (async () => {
