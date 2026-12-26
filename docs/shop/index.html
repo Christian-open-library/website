@@ -79,7 +79,8 @@ button:disabled{cursor:default}
 .cap b{font-weight:600}
 #hero{height:100svh;min-height:34rem;max-height:62rem;color:#1c1915;background:#e9dfcf}
 #hero img{position:absolute;inset:0;object-position:50% 50%}
-.mark{position:absolute;left:calc(var(--gut) - .035em);right:0;top:calc(var(--hd) + .1em);font-size:min(43vw,25svh);font-weight:800;letter-spacing:-.075em;line-height:.8;mix-blend-mode:multiply;pointer-events:none}
+:root{--mk:min(43vw,25svh)}.why{position:absolute;margin:0;left:var(--gut);top:calc(var(--hd) + var(--mk)*.895);font-size:min(var(--mk)*.1,1.15rem);font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}.lib{font-weight:600}.facts .lib,#cart>p.lib{color:var(--ink)}
+.mark{position:absolute;left:calc(var(--gut) - .035em);right:0;top:calc(var(--hd) + .1em);font-size:var(--mk);font-weight:800;letter-spacing:-.075em;line-height:.8;mix-blend-mode:multiply;pointer-events:none}
 .pin{position:absolute;inset:36% 18% 24%}
 #goto{position:absolute;inset:auto var(--gut) max(.7rem,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,auto);justify-content:stretch;column-gap:.9rem}
 #goto button{min-height:46px;font-size:min(1.32rem,5.4vw);text-align:left;font-weight:700;letter-spacing:-.04em;color:inherit;border-top:1px solid rgb(28 25 21/.32)}
@@ -228,7 +229,7 @@ table{border-collapse:collapse;width:100%;margin-top:.5rem;font-variant-numeric:
 
 @media(min-width:640px){:root{--gut:1.25rem;--gap:4px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.row>*{width:15rem}.row>.w2{width:30rem}.it .stage.wide{height:18.75rem}.row.mc>*{width:calc(50% - 2px)}.seg{max-width:34rem}.info>div{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec .scene,.sec .scene.tall,.sec .scene.open{height:auto;aspect-ratio:2}#hero{max-height:none}#goto{width:min(24rem,33vw);right:auto}.sec>h2,.open h2{font-size:clamp(4rem,8vw,7.5rem)}.lc.open h2{font-size:clamp(2.6rem,5.8vw,9rem);top:.15em}}
-@media(min-aspect-ratio:5/7){.mark{font-size:min(15.8vw,30svh)}.pin{inset:16% 37%}}
+@media(min-aspect-ratio:5/7){:root{--mk:min(15.8vw,30svh)}.pin{inset:16% 37%}}
 @media(min-width:900px){
 :root{--gut:1.6rem;--hd:60px;--bar:46px}
 .brand span{font-size:1.2rem}#cats{justify-content:center;gap:2.1rem}#cats button{font-size:.95rem}
@@ -265,7 +266,8 @@ footer{padding-inline:var(--side) var(--edge)}footer p{margin-inline:0}
 #find{height:fit-content;min-height:24rem;max-height:86dvh}#find .fb>button:first-child{display:none}#find .fb{padding-left:var(--gut)}
 .pd{grid-template-columns:minmax(0,1fr) minmax(24rem,31rem);padding-right:max(var(--gut),4vw)}
 }
-@media(min-width:900px) and (min-aspect-ratio:1/1){#hero{height:74svh;min-height:30rem}#hero img{object-position:62% 50%}#goto{display:none}.mark{font-size:min(15.8vw,27svh)}.pin{inset:16% 28% 10% 44%}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#hero{height:74svh;min-height:30rem}#hero img{object-position:62% 50%}#goto{display:none}:root{--mk:min(15.8vw,27svh)}.pin{inset:16% 28% 10% 44%}}
+@media(min-aspect-ratio:3/5) and (max-aspect-ratio:4999/7000){:root{--mk:min(39vw,22.6svh)}.pin{inset:34% 22% 20% 22%}}@media(min-aspect-ratio:5/7){.why{font-size:clamp(1.05rem,1.75vw,2.1rem);top:calc(var(--hd) + var(--mk)*1.17)}}@media(min-width:900px){.why{left:var(--edge)}}
 @media(min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}.row>*{width:17rem}.row>.w2{width:34rem}.it .stage.wide{height:21.25rem}}
 @media(prefers-reduced-motion:no-preference){
 dialog{opacity:0;transition:opacity .26s var(--ease),translate .32s var(--ease),overlay .32s allow-discrete,display .32s allow-discrete}dialog[open]{opacity:1;translate:0}@starting-style{dialog[open]{opacity:0}}
@@ -295,7 +297,7 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .32s allow-discrete,di
 <button class="icb" id="cartb" aria-label="Cart"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span id="n" hidden>0</span></button>
 <details id="menu"><summary class="icb" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M4 8h16"/><path class="b" d="M4 16h16"/></svg></summary><nav aria-label="Website"><ul><li><a href="../index.html">Home</a></li><li><a href="../setup.html">Set it up</a></li><li><a href="../browse.html">Browse</a></li><li><a href="#shop" data-shop aria-current="page">Shop</a></li><li><a href="../organizations.html">For organizations</a></li><li><a href="../support.html">Give</a></li></ul></nav></details>
 </header>
-<section class="scene" id="hero" aria-label="Start here"><picture><source media="(min-width:900px) and (min-aspect-ratio:1/1)" srcset="s/sunny-c.webp"><source media="(min-aspect-ratio:5/7)" srcset="s/sunny-b.webp"><img src="s/sunny-a.webp" alt="A framed print of an old brown and gold book cover with a cross, on a sunny wall" fetchpriority="high"></picture><span class="mark" aria-hidden="true">Shop</span><a class="pin" href="#key-1874-framed" aria-label="The Key of Heaven, 1874, framed print"></a>
+<section class="scene" id="hero" aria-label="Start here"><picture><source media="(min-width:900px) and (min-aspect-ratio:1/1)" srcset="s/sunny-c.webp"><source media="(min-aspect-ratio:5/7)" srcset="s/sunny-b.webp"><source media="(min-aspect-ratio:3/5)" srcset="s/sunny-s.webp"><img src="s/sunny-a.webp" alt="A framed print of an old brown and gold book cover with a cross, on a sunny wall" fetchpriority="high"></picture><span class="mark" aria-hidden="true">Shop</span><p class="why">The shop helps support the library.</p><a class="pin" href="#key-1874-framed" aria-label="The Key of Heaven, 1874, framed print"></a>
 <nav id="goto" aria-label="Go to"><button data-p="cover">Covers</button><button data-p="page">Pages</button><button data-p="quote">Quotes</button><button data-p="tee">T-shirts</button><button data-p="poster">Posters</button><button data-p="framed">Framed</button></nav></section>
 <div id="bar"><nav id="cats" aria-label="Parts of the shop"></nav></div>
 
@@ -336,10 +338,10 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .32s allow-discrete,di
 <div class="fs"><div id="sug" role="listbox" aria-label="Suggestions"></div><div id="nar" class="nar"></div></div></dialog>
 
 <dialog id="cart" aria-label="Cart"><div class="tb"><button data-c><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Keep looking</button><button data-c aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<ul id="cl"></ul><div class="tot"><span>Total with US shipping, before tax</span><span class="price" id="ct"></span></div><p>The shop helps support the library.</p><button class="btn" id="co">Check out</button><p class="ok" id="cok" role="status" hidden>Checkout opens when the shop does.</p></dialog>
+<ul id="cl"></ul><div class="tot"><span>Total with US shipping, before tax</span><span class="price" id="ct"></span></div><p class="lib">The shop helps support the library.</p><button class="btn" id="co">Check out</button><p class="ok" id="cok" role="status" hidden>Checkout opens when the shop does.</p></dialog>
 
 <script src="art.js?v=9d242a84"></script>
 <script src="goods.js?v=38d15be6"></script>
 <script src="stock.js?v=9016a4cf"></script>
-<script src="shop.js?v=728a1385"></script>
+<script src="shop.js?v=7a1ffadb"></script>
 </body></html>
