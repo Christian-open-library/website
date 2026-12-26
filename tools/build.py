@@ -10,10 +10,12 @@ import hashlib, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "src", ROOT / "docs"
 
-NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("download", "Using the books"), ("organizations", "For organizations"),
+NAV = [("index", "Home"), ("setup", "Set it up"), ("browse", "Browse"), ("shop", "Shop"), ("download", "Using the books"), ("organizations", "For organizations"),
        ("privacy", "Privacy"), ("terms", "Terms"), ("copyright", "Copyright"), ("accuracy", "Accuracy"), ("check-ai", "Is your AI right?"), ("corrections", "Corrections"), ("support", "Give")]
 # The menu at the top shows only these; the footer lists every page.
-TOP = ("index", "setup", "browse", "organizations", "support")
+TOP = ("index", "setup", "browse", "shop", "organizations", "support")
+# The shop is its own page, already built, in docs/shop/. Everything else is made from src/.
+href = lambda key: "shop/" if key == "shop" else f"{key}.html"
 
 LAYOUT = """<!doctype html>
 <html lang="en">
@@ -146,7 +148,7 @@ def stamp_scanpage():
 def build():
     stamp_scanpage()
     for key, _ in NAV:
-        assert (SRC / f"{key}.html").exists(), key
+        assert (OUT / "shop/index.html" if key == "shop" else SRC / f"{key}.html").exists(), key
     for src in sorted(SRC.glob("*.html")):
         text = src.read_text(encoding="utf-8")
         m = re.match(r"<!--\s*title:\s*(.*?)\s*\|\s*desc:\s*(.*?)\s*-->\s*", text, re.S)
@@ -163,8 +165,8 @@ def build():
             if key not in TOP:
                 continue
             cur = ' aria-current="page"' if key == name else ""
-            items.append(f'        <li><a href="{key}.html"{cur}>{label}</a></li>')
-        foot = [f'        <li><a href="{k}.html">{l}</a></li>' for k, l in NAV]
+            items.append(f'        <li><a href="{href(key)}"{cur}>{label}</a></li>')
+        foot = [f'        <li><a href="{href(k)}">{l}</a></li>' for k, l in NAV]
         if name in ("index", "organizations", "check-ai"):
             # The home page's heading is a full-width band with its own layout (the hero), not the usual page head.
             # The organizations page uses the same band, with its own example in the phone.
@@ -199,7 +201,7 @@ def build():
             html = re.sub(r'(href|src)="(?![a-z]+:|/|#)', r'\1="/', html)
         (OUT / f"{name}.html").write_text(html, encoding="utf-8")
         print("wrote", f"docs/{name}.html")
-    urls = "".join(f"  <url><loc>https://christianopenlibrary.org/{'' if k == 'index' else k + '.html'}</loc></url>\n" for k, _ in NAV)
+    urls = "".join(f"  <url><loc>https://christianopenlibrary.org/{'' if k == 'index' else href(k)}</loc></url>\n" for k, _ in NAV)
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     print("wrote docs/sitemap.xml")
