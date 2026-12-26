@@ -597,7 +597,7 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
   header.site, .actions, button.copy, .skip, .jump, nav.side { display: none !important; }
   .side-page { display: block; }
   body { background: #fff; color: #000; }
-  .page-organizations :is(h1, h2, h3, p, a, li), .page-check-ai h1 { color: #1a1a1a !important; }
+  .page-organizations :is(h1, h2, h3, p, a, li) { color: #1a1a1a !important; }
   .js-story .scene *, .win.live .convo * { opacity: 1 !important; animation: none !important; transition: none !important; }
   .js-story .scene :not(.tl, .tl *), .win.live .convo * { transform: none !important; }
   .js-story .scene, .js-story .scene * { --a: 1 !important; --c: 1 !important; }
@@ -679,7 +679,6 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
   .phone::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: -200vh; bottom: 40%; background: var(--h-bg); }
   .hero ul.facts { order: 5; flex-direction: row; flex-wrap: wrap; gap: .45rem 1.2rem; margin: 1.75rem 0 1rem; padding: .65rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .hero ul.facts li { color: var(--ink); }
-  .hero-side .hero-how { order: 6; margin: 0 0 .9rem; max-width: 34rem; color: var(--text); }
   .hero .address-box { order: 7; max-width: 34rem; }
   .hero .address-box p { color: var(--muted); }
   .hero .address code { background: var(--bg); border-color: var(--line-2); color: var(--ink); font-size: .86rem; }
@@ -1664,110 +1663,10 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* Headings stay solid: no scroll-linked fade (a pause mid-scroll left them gray). The pictures carry the motion. */
 .scene[data-timed] .scene-text { opacity: 1; transform: none; }
 
-/* "How do you know your AI is right?": the home page's band and phone, with one morph. The plain AI answer shows first,
-   then a gold "With the library" pill opens, a light passes over it, the phone glows and the library's answer arrives.
-   Without script (or with reduced motion) the library's answer shows at once. */
-.page-check-ai .screen .chat-top { position: relative; display: grid; justify-items: center; align-items: center; min-height: 2.6em; }
-.page-check-ai .chat-top > span { grid-area: 1 / 1; transition: opacity .5s var(--ease), transform .5s var(--ease); }
-.page-check-ai .t-b { display: inline-flex; align-items: center; gap: .45em; padding: .28em .85em .28em .4em; border-radius: 999px; background: #e2bc62; color: #1a1a1a; position: relative; overflow: hidden; }
-.page-check-ai .t-b img { width: 1.35em; height: 1.35em; border-radius: .3em; }
-.page-check-ai .t-b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.85) 50%, transparent 70%); transform: translateX(-120%); }
-.page-check-ai .screen .me { max-width: 86%; }
-.page-check-ai .ans-a, .page-check-ai .ans-b { display: flex; flex-direction: column; gap: .7em; }
-.page-check-ai .who { color: #767676; font-size: .82em; }
-.page-check-ai .plain { color: #1a1a1a; line-height: 1.45; padding-left: .71em; border-left: .17em solid #c9c8c2; }
-.page-check-ai .verdict { display: inline-flex; align-items: center; gap: .4em; color: #1d6b3a; font-weight: 600; font-size: .92em; }
-.page-check-ai .verdict svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.page-check-ai .screen blockquote { font-size: 1.12em; animation: none; }
-.page-check-ai .screen .tool, .page-check-ai .screen .cite { animation: none; }
-.page-check-ai .replay { position: absolute; right: .7em; top: 50%; width: 2em; height: 2em; margin-top: -1em; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #767676; cursor: pointer; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
-.page-check-ai .replay svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.page-check-ai .done .replay { opacity: 1; pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) { .page-check-ai .replay { display: none; } }
-@media (hover: hover) { .page-check-ai .replay:hover { color: #1a1a1a; background: #ecebe6; } }
-.page-check-ai .t-a { opacity: 0; }
-.page-check-ai .ans-a { display: none; }
-.page-check-ai .js .t-a { opacity: 1; }
-.page-check-ai .js .t-b { opacity: 0; transform: translateY(-4px); }
-.page-check-ai .js .ans-a { display: flex; }
-.page-check-ai .js .ans-b { display: none; }
-.page-check-ai .js .ans-a > *, .page-check-ai .js .ans-b > *, .page-check-ai .js .me { opacity: 0; transform: translateY(8px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.page-check-ai .js.s1 .me, .page-check-ai .js.s2 .ans-a > * { opacity: 1; transform: none; }
-.page-check-ai .js.s2 .ans-a .plain { transition-delay: .3s; }
-.page-check-ai .js.s3 .ans-a { opacity: 0; transform: scale(.97); filter: blur(2px); transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s; }
-.page-check-ai .js.s3 .t-a { opacity: 0; transform: translateY(4px); }
-.page-check-ai .js.s3 .t-b { opacity: 1; transform: none; animation: ca-pill .9s cubic-bezier(.3, 1.5, .5, 1) both; }
-.page-check-ai .js.s3 .t-b::after { animation: ca-shine 1.2s ease-in-out .7s both; }
-.page-check-ai .js.s3 { animation: ca-glow 1.4s ease-out .2s both; }
-.page-check-ai .js.s4 .ans-a { display: none; }
-.page-check-ai .js.s4 .ans-b { display: flex; }
-.page-check-ai .js.s5 .ans-b > * { opacity: 1; transform: none; }
-.page-check-ai .js.s5 .ans-b .verdict { transition-delay: .5s; }
-.page-check-ai .js.s5 .ans-b .cite { transition-delay: 1.3s; }
-.page-check-ai .js .ans-b blockquote { background: linear-gradient(var(--accent-soft), var(--accent-soft)) no-repeat 0 0 / 0% 100%; }
-.page-check-ai .js.s5 .ans-b blockquote { background-size: 100% 100%; transition: opacity .8s var(--ease) .9s, transform .8s var(--ease) .9s, background-size 1.2s var(--ease) 1.7s; }
-@keyframes ca-pill { from { clip-path: inset(0 50% 0 50% round 999px); transform: scale(.85); } to { clip-path: inset(0 0 0 0 round 999px); transform: none; } }
-@keyframes ca-shine { to { transform: translateX(120%); } }
-@keyframes ca-glow { 0% { box-shadow: 0 0 0 1px #2c2d31, 0 0 0 0 rgba(226, 188, 98, .7), 0 40px 80px -30px rgba(0, 0, 0, .55); } 100% { box-shadow: 0 0 0 1px #2c2d31, 0 0 0 26px rgba(226, 188, 98, 0), 0 40px 80px -30px rgba(0, 0, 0, .55); } }
-@media (prefers-reduced-motion: reduce) { .page-check-ai .js *, .page-check-ai .js { transition: none !important; animation: none !important; } }
-.page-check-ai .prose .ask { padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--tile); font-family: var(--serif); }
-.page-check-ai .prose figure.page-scan { margin: 1.4rem 0 .5rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #e9dccb; }
-.page-check-ai .prose figure.page-scan img { display: block; width: 100%; height: auto; }
-.page-check-ai .prose blockquote .note { display: inline-block; margin-top: .35rem; font-family: var(--sans); font-style: normal; }
-/* Phones and tablets: the headline, then the phone, all on the first screen; the lead follows. */
-@media (max-width: 72rem) {
-  .page-check-ai .hero h1 { margin-bottom: 1.4rem; }
-  .page-check-ai .hero-side .lead { order: 5; margin: 1.6rem 0 0; color: var(--ink); }
-  .page-check-ai .hero-side .hero-how { order: 6; margin: 1rem 0 0; }
-  .page-check-ai .hero-act { order: 7; margin: 1rem 0 0 !important; }
-  .page-check-ai .btn-hero { background: var(--ink); color: var(--bg); }
-}
-/* Dark mode on phones: the band runs on under the words and the button, so it doesn't stop in a hard edge between the phone and the text. */
-@media (max-width: 72rem) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .page-check-ai .hero { background: var(--h-bg); padding-bottom: 2.25rem; border-bottom: 1px solid var(--h-line); }
-  :root:not([data-theme="light"]) .page-check-ai .phone::before { content: none; }
-  :root:not([data-theme="light"]) .page-check-ai .hero-side .lead { color: var(--h-ink); }
-  :root:not([data-theme="light"]) .page-check-ai .hero-side .hero-how { color: var(--h-text); }
-  :root:not([data-theme="light"]) .page-check-ai .btn-hero { background: var(--h-ink); color: #161719; }
-}
-/* "Without the library": a red pill, the twin of the gold one, so it is clear which answer is which. */
-.page-check-ai .t-a { display: inline-flex; align-items: center; gap: .4em; padding: .28em .85em; border-radius: 999px; background: #eceae5; color: #1a1a1a; font-weight: 600; }
-/* Then the source opens (AI page and home page): a tap on the scan link, the scanned page slides up, then the camera
-   zooms in at the left of the passage, pans once, slowly, to the right while the marks follow, and pulls back to the whole page. Positions are in % of the page image (from
-   the scan's OCR boxes); transform-origin is the top left corner. Plays when site.js adds the step classes. */
+/* Home page phone: a tap on the scan link. Plays when site.js adds the step classes. */
 .phone .screen .cite a { position: relative; }
 .phone.js.s6 .cite a::after { content: ""; position: absolute; left: 2.2em; top: 50%; width: 2.6em; height: 2.6em; margin: -1.3em; border-radius: 50%; background: rgba(26, 26, 26, .22); animation: ca-tap .7s ease-out both; }
 @keyframes ca-tap { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
-.scanview { position: absolute; left: 0; right: 0; top: 2.35em; bottom: 0; z-index: 2; display: flex; flex-direction: column; background: #fbfbf9; transform: translateY(102%); visibility: hidden; }
-.phone.js.s7 .scanview { visibility: visible; transform: none; transition: transform .85s var(--ease); }
-.sv-bar { display: flex; align-items: center; gap: .5em; padding: .55em .9em .6em; border-bottom: 1px solid #ecebe6; color: #555; font-size: .84em; }
-.page-check-ai .sv-bar { padding-right: 2.9em; }
-.sv-bar svg { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sv-bar span { flex: 1; padding: .35em .8em; border-radius: 999px; background: #f1f0eb; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sv-page { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: #d9c9b3; }
-.sv-zoom { position: relative; flex: none; transform-origin: 0 0; }
-.sv-zoom img { display: block; width: 100%; height: auto; }
-.sv-hl { position: absolute; border-radius: 2px; background: rgba(226, 188, 98, .5); mix-blend-mode: multiply; transform: scaleX(0); transform-origin: left center; }
-@keyframes ca-hl { to { transform: none; } }
-
-/* AI page: Spurgeon, The Salt-Cellars (1889), p. 89: the proverb, then his note. */
-.page-check-ai .phone.js.s8 .sv-zoom { animation: ca-read 9.8s both; }
-/* One slow pan to the right (never back), then out to the whole page. */
-@keyframes ca-read {
-  0%    { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
-  16.3% { transform: translate(-5%, -124%) scale(2.2); animation-timing-function: linear; }
-  77.6% { transform: translate(-90.8%, -124%) scale(2.2); }
-  83.7% { transform: translate(-90.8%, -124%) scale(2.2); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
-  100%  { transform: translate(0, 0) scale(1); }
-}
-.page-check-ai .sv-hl.h1 { left: 5.2%; top: 81.1%; width: 57.2%; height: 2.3%; }
-.page-check-ai .sv-hl.h2 { left: 10.2%; top: 83.5%; width: 74%; height: 1.6%; }
-.page-check-ai .sv-hl.h3 { left: 7.7%; top: 85.2%; width: 60%; height: 1.85%; }
-.page-check-ai .phone.js.s8 .sv-hl.h1 { animation: ca-hl 4.34s linear 1.62s both; }
-.page-check-ai .phone.js.s8 .sv-hl.h2 { animation: ca-hl 5.62s linear 2s both; }
-.page-check-ai .phone.js.s8 .sv-hl.h3 { animation: ca-hl 4.56s linear 1.81s both; }
-/* Replay sits above the scan. */
-.page-check-ai .screen .replay { top: 3.55em; right: .8em; margin-top: -1em; z-index: 3; }
 
 /* Home page: the answer, and the library's own "See the page" card as it looks in the chat: it opens on the text with
    the words marked, then a tap on Scan puts the printed page in the text's place. Played by site.js (s1 to s8). */
@@ -1818,8 +1717,6 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 .page-index .phone.js.s3 .screen blockquote { background-size: 100% 100%; transition: opacity .8s var(--ease), transform .8s var(--ease), background-size 1.2s var(--ease) .7s; }
 .page-index .screen blockquote { font-size: 1.1em; }
 @media (prefers-reduced-motion: reduce) { .phone.js *, .phone.js { transition: none !important; animation: none !important; } }
-/* Where the page is shorter than the screen, the gap takes the paper's own colour. */
-.page-check-ai .sv-page { background: #b99d83; }
 
 /* Set-up page: one card per app. The chosen app's steps open below the cards. */
 .app-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: .5rem 0 0; }
@@ -2013,7 +1910,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* Windows contrast themes: the marked words, the menu button and what is chosen stay in sight. */
 @media (forced-colors: active) {
   mark, .lk-text mark, .pv-text mark { background: Mark; color: MarkText; }
-  .lk-mark, .lk-bar, .leaf-in i, .pv-scan i, .sv-hl { forced-color-adjust: none; }
+  .lk-mark, .lk-bar, .leaf-in i, .pv-scan i { forced-color-adjust: none; }
   .nav-mobile:not([open]) .burger, .burger::before, .burger::after { background: ButtonText; }
   [aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
 }

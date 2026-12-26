@@ -18,7 +18,6 @@ In ChatGPT's plugin directory: https://chatgpt.com/plugins/plugin_asdk_app_6b04d
 - [Browse](https://christianopenlibrary.org/browse.html): search the list of every work by title or author, and send a book to a Kindle, Kobo or other e-reader
 - [What you may do with the books](https://christianopenlibrary.org/download.html): the rules for quoting and reusing the books
 - [Accuracy](https://christianopenlibrary.org/accuracy.html): how to check a quotation, and test results with the misses
-- [Is your AI right?](https://christianopenlibrary.org/check-ai.html): an AI app could not check a famous Spurgeon line; the library opens the printed page
 - [Corrections](https://christianopenlibrary.org/corrections.html): every error found and fixed
 - [For organizations](https://christianopenlibrary.org/organizations.html): a private connector for a denomination's or church's own documents
 - [Privacy](https://christianopenlibrary.org/privacy.html)
