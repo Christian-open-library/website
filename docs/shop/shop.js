@@ -174,9 +174,9 @@ const draw=(top)=>{
   spy();if(top)toShop()};
 const barH=()=>$('bar').offsetHeight+($('top').classList.contains('away')?0:$('top').offsetHeight);
 const toShop=()=>{scrollTo(0,0)};
-// the header: clear over the opening picture, away while scrolling down, back on the way up
+// the header: clear at the very top, then solid, away while scrolling down, back on the way up
 let lastY=0,hold=0;
-const top_=()=>{const y=Math.max(scrollY,0),t=$('top').classList,h=$('hero').hidden?0:$('hero').offsetHeight,over=y<h*.12;t.toggle('over',over);
+const top_=()=>{const y=Math.max(scrollY,0),t=$('top').classList,h=$('hero').hidden?0:$('hero').offsetHeight,over=h>0&&y<3;t.toggle('over',over);t.toggle('sun',y<h-$('top').offsetHeight);
   if(over)t.remove('away');else if(hold&&!wide.matches)t.add('away');else if(Math.abs(y-lastY)>6)t.toggle('away',y>lastY&&!wide.matches);if(Math.abs(y-lastY)>6)lastY=y;if(t.contains('away'))$('menu').open=false};
 const wide=matchMedia('(min-width:900px)');for(const t of['touchstart','wheel'])addEventListener(t,()=>{if(hold){hold=0;lastY=Math.max(scrollY,0)}},{passive:true});
 // a mixed shelf ends on a full line, whatever the width
