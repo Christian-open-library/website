@@ -76,6 +76,7 @@ const P=[
 ['art-knight','Knight, Death, and the Devil','Albrecht Dürer','Engraving','1513',1513,'','courage death beasts','sml','','clevelandart-1965.231-knight-death-and-the','black','','a real old print'],
 ['art-jerome','St. Jerome in His Study','Albrecht Dürer','Engraving','1514',1514,'early catholic','saints books','sml','','clevelandart-1972.29-st-jerome-in-his-stu','black','','a real old print'],
 ['art-hurled','Satan Hurled from Heaven','Gustave Doré','Engraving','printed in the 1860s',1866,'','beasts','sm','m','miltonsparadisel00miltuoft/page/n55/mode/1up','black',' for Milton’s Paradise Lost','a real old book'],
+['art-luther','Martin Luther as a Monk','Lucas Cranach','Engraving','1520',1520,'reform','courage','sm','','mma_martin_luther_as_an_augustinian_monk_358260','brown','','a real old print'],
 ['art-michael','St. Michael Fighting the Dragon','Albrecht Dürer','Woodcut','1511',1511,'','bible beasts','sml','','clevelandart-1922.94.13-revelation-of-st-joh','black','','a real old print'],
 ['art-stars','When the Morning Stars Sang Together','William Blake','Engraving','1825',1825,'','bible hope','sml','','clevelandart-1963.303.15-the-book-of-job-pl-1','black','','a real old print'],
 ['art-rprodigal','The Return of the Prodigal Son','Rembrandt','Etching','1636',1636,'','grace bible','sml','','clevelandart-1922.278-return-of-the-prodig','black','','a real old print'],
