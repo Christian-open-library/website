@@ -449,13 +449,15 @@ li.skel:nth-child(3n+1) span:nth-child(1) { width: 74%; }
 li.skel span:nth-child(2) { width: 28%; height: .6rem; margin-top: .45rem; }
 @keyframes skel { 50% { opacity: .45; } }
 
-/* In a very short window (a phone on its side, a page enlarged) the header and the box scroll away with the page, and the letters shrink to fit. */
-@media (max-height: 30rem) { .page-browse header.site, .page-browse .finder-bar { position: relative; top: 0; } }
+/* In a very short window (a phone on its side, a page enlarged) the header and the box scroll away with the page, and the letters shrink to fit.
+   Not on an upright phone: X's own browser opens short and grows while you scroll, and the bars would pop in halfway. */
+@media (max-height: 30rem) and (min-width: 30rem), (max-height: 19rem) { .page-browse header.site, .page-browse .finder-bar { position: relative; top: 0; } }
 /* A to Z bar on the right. The letter you are in is marked; held, the letter under the finger swells. */
 .az { position: fixed; z-index: 20; right: max(.4rem, calc((100vw - 61rem) / 2 - 2.5rem)); top: calc(var(--pinned, 9rem) + .6rem); display: flex; flex-direction: column; padding: .25rem 0;
   max-height: calc(100vh - var(--pinned, 9rem) - 1.2rem); max-height: calc(100dvh - var(--pinned, 9rem) - 1.2rem);
   border-radius: 999px; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .15s, visibility .15s, background .2s; opacity: 0; visibility: hidden; }
 .az.on { opacity: 1; visibility: visible; }
+@media (max-height: 28rem) and (max-width: 29.99rem) and (min-height: 19.01rem) { .az.on { opacity: 0; visibility: hidden; } }   /* no room yet for the letters: they fade in as the window grows */
 .az.held { background: var(--tile); }
 .az button { display: grid; place-items: center; width: 1.65rem; height: 1.15rem; flex: 0 1 auto; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink);
   font: 600 .72rem/1 var(--sans); cursor: pointer; transform-origin: 70% 50%; will-change: transform;
