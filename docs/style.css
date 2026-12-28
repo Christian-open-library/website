@@ -724,6 +724,7 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 .give-ic svg { width: 1.35rem; height: 1.35rem; }
 .give-ic.bmc { background: #FFDD00; }
 .give-ic.bmc svg { width: .95rem; height: 1.36rem; }
+@media (max-width: 899px) { .page-support .actions .btn-give { flex-basis: 40%; } }
 @media (max-width: 640px) { .page-support .actions { flex-direction: column; } .page-support .actions .btn-give { flex: none; width: 100%; } }
 .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1.5rem; margin: .3rem 0 .2rem; }
 .more li { margin: 0; padding: .7rem 0 .8rem; border-top: 1px solid var(--line-2); }
