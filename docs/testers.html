@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test the Obsidian plugin · Christian Open Library</title>
+<meta name="description" content="Sign up to test the Christian Open Library plugin for Obsidian. It's free.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121315">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Christian Open Library">
+<meta property="og:title" content="Test the Obsidian plugin · Christian Open Library">
+<meta property="og:description" content="Sign up to test the Christian Open Library plugin for Obsidian. It's free.">
+<meta property="og:url" content="https://christianopenlibrary.org/testers.html">
+<meta property="og:image" content="https://christianopenlibrary.org/img/og.png?v=1940afb4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Christian Open Library. An entire library free to search and read. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://christianopenlibrary.org/img/og.png?v=1940afb4">
+<meta name="twitter:image:alt" content="Christian Open Library. An entire library free to search and read. An AI answer quoting Spurgeon on Psalm 23 beside the scanned page it came from, with the words highlighted.">
+<link rel="preload" href="fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=f05d86e8">
+</head>
+<body class="page-testers">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html"><img src="img/icon.svg" width="34" height="34" alt=""><span>Christian Open Library</span></a>
+    <nav class="nav-desktop" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="setup.html">Set it up</a></li>
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="shop/">Shop</a></li>
+        <li><a href="organizations.html">For organizations</a></li>
+        <li><a href="support.html">Give</a></li>
+      </ul>
+    </nav>
+    <details class="nav-mobile">
+      <summary><span class="burger" aria-hidden="true"></span><span class="sr">Menu</span></summary>
+      <nav aria-label="Main">
+        <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="setup.html">Set it up</a></li>
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="shop/">Shop</a></li>
+        <li><a href="organizations.html">For organizations</a></li>
+        <li><a href="support.html">Give</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+<h1>Test the Obsidian plugin</h1>
+<p class="lead">Read the Bible with the library’s old books open beside it.</p>
+  </div>
+</div>
+<div class="wrap prose">
+<style>
+  .t-shot { height: auto; border: 1px solid var(--line); margin: 1.2rem 0 0; }
+  .t-form { margin: 1.6rem 0 2rem; }
+  .t-form label.t-l, .t-form legend { display: block; padding: 0; margin: 0 0 .4rem; font-weight: 600; color: var(--ink); }
+  .t-form input[type=email] { display: block; width: 100%; max-width: 24rem; height: 46px; padding: 0 .75rem; border: 1px solid var(--dots); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 400 1rem/1 var(--sans); }
+  .t-form fieldset { border: 0; padding: 0; margin: 1.3rem 0; min-width: 0; }
+  .t-ds { columns: 2; max-width: 16rem; }
+  .t-ds label { display: flex; align-items: center; gap: .55rem; min-height: 40px; cursor: pointer; break-inside: avoid; }
+  .t-ds input { width: 18px; height: 18px; margin: 0; accent-color: var(--btn); }
+  .t-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .t-form .btn { border: 0; cursor: pointer; }
+  .t-form .btn:disabled { opacity: .6; cursor: default; }
+  .t-form .note { margin-top: .9rem; }
+  .t-no { position: absolute; left: -9999px; }
+  .t-say:empty { display: none; }
+  .t-say { margin: .9rem 0 0; font-weight: 600; color: var(--ink); }
+  .t-done { display: none; }
+  #thanks:target, #thanks.on { display: block; }
+  #thanks:target ~ .t-form, #thanks.on ~ .t-form { display: none; }
+</style>
+<p>The plugin is free. It isn’t finished yet and some things will break.</p>
+<p>You need <a href="https://obsidian.md/download">Obsidian</a>. It’s a free app for notes.</p>
+<p>Sign up here. We’ll invite a few people at a time.</p>
+
+<div class="t-done" id="thanks" tabindex="-1" role="status">
+<h2>You’re on the list</h2>
+<p>We’ll email you when it’s your turn. Check your spam folder too.</p>
+</div>
+
+<form class="t-form" method="post" action="https://testers.christianopenlibrary.org/join">
+  <label class="t-l" for="t-email">Your email address</label>
+  <input id="t-email" type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false">
+  <fieldset>
+    <legend>Your devices</legend>
+    <div class="t-ds">
+      <label><input type="checkbox" name="device" value="Mac"> Mac</label>
+      <label><input type="checkbox" name="device" value="Windows"> Windows</label>
+      <label><input type="checkbox" name="device" value="Linux"> Linux</label>
+      <label><input type="checkbox" name="device" value="iPad"> iPad</label>
+      <label><input type="checkbox" name="device" value="iPhone"> iPhone</label>
+      <label><input type="checkbox" name="device" value="Android"> Android</label>
+    </div>
+  </fieldset>
+  <p class="t-no" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></p>
+  <button class="btn btn-primary">Sign up</button>
+  <p class="t-say" role="alert"></p>
+  <p class="note">You must be 13 or older. We’ll only email you about this test. You can leave the list any time. <a href="privacy.html#testers">Privacy</a></p>
+</form>
+<p><img class="t-shot" src="img/obsidian-plugin.jpg" width="1400" height="847" alt="The plugin in Obsidian. John 1 is open with Calvin’s commentary beside it."></p>
+<script src="testers.js" defer></script>
+</div>
+</main>
+<footer class="site">
+  <div class="foot">
+    <p class="foot-brand"><img src="img/icon.svg" width="28" height="28" alt=""> Christian Open Library</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="setup.html">Set it up</a></li>
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="shop/">Shop</a></li>
+        <li><a href="download.html">Using the books</a></li>
+        <li><a href="organizations.html">For organizations</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="copyright.html">Copyright</a></li>
+        <li><a href="accuracy.html">Accuracy</a></li>
+        <li><a href="corrections.html">Corrections</a></li>
+        <li><a href="support.html">Give</a></li>
+      </ul>
+    </nav>
+    <p>Questions, corrections or a missing book: <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a>.</p>
+    <p>On <a href="https://github.com/Christian-open-library">GitHub</a>, on X as <a href="https://x.com/openlibraryall">@openlibraryall</a> and on <a href="https://www.facebook.com/christianopenlibrary/">Facebook</a>.</p>
+    <p class="foot-small">An independent Christian library. Not a ministry of any church, presbytery or denomination. No ads or trackers.</p>
+  </div>
+</footer>
+<script src="site.js?v=5b74941a" defer></script>
+<script src="lookup.js?v=2cd4bb45" defer></script>
+</body>
+</html>
