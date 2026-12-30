@@ -1999,3 +1999,41 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 }
+
+/* The same calm on every page on a phone: no line under the header, lighter headings, soft fills in place of boxes. */
+@media (max-width: 40rem) {
+  header.site { border-bottom-color: transparent; }
+  .brand, .foot-brand { font-weight: 500; }
+  .wrap, header.site .bar, .foot { padding-left: 1.375rem; padding-right: 1.375rem; }
+  .nav-mobile nav { border-color: var(--line); border-radius: 14px; }
+  .nav-mobile nav a { border-radius: 10px; }
+  .nav-mobile nav a[aria-current="page"] { background: var(--tile); font-weight: 500; }
+
+  .page-head h1 { font-weight: 600; word-spacing: .03em; }
+  .page-head .lead { color: var(--muted); }
+  .prose h2 { margin-top: 2.6rem; font-size: 1.35rem; line-height: 1.2; font-weight: 600; }
+  .btn:not(.btn-hero) { border-radius: 12px; }
+  .btn { font-weight: 550; }
+  .page-organizations .hero-in { padding-left: 1.375rem; padding-right: 1.375rem; }
+  .btn-secondary { border-color: transparent; background: var(--tile); }
+  .btn:active { opacity: .6; }
+
+  footer.site { margin-top: 3rem; border: 0; background: var(--tile); font-size: .88rem; }
+  .foot { padding-top: 2.25rem; }
+  .foot ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin: 0 0 1.4rem; }
+  .foot ul a { color: var(--muted); }
+
+  .lk-launch { color: var(--ink); background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: 0 0 0 1px var(--line), 0 8px 24px -10px rgba(0, 0, 0, .3); }
+
+  /* Browse: the box to type in is soft gray, like the one on the home page. What runs to the screen's edge follows the wider margin. */
+  .page-browse .finder-bar { margin-left: -1.375rem; margin-right: -1.375rem; padding-left: 1.375rem; padding-right: 1.375rem; }
+  .page-browse .fd-box { border-color: transparent; background: var(--tile); box-shadow: none; }
+  .page-browse .fd-box:focus-within { border-color: var(--line-2); box-shadow: none; }
+  .page-browse .tp { margin: 0 -1.375rem !important; padding: .4rem 1.375rem !important; scroll-padding-left: 1.375rem; }
+  .page-browse .tp li { flex-basis: 8.6rem; }
+  .page-browse .tp-t { font: 500 .95rem/1.3 var(--sans); }
+  .page-browse ul.works li.w.open { margin-left: -1.375rem; margin-right: -1.375rem; padding-left: 1.375rem; padding-right: 1.375rem; }
+
+  .page-support .actions .btn-give { padding-left: 1.1rem; }
+}
+@media (max-width: 22rem) { .page-organizations .hero-in { padding-left: 1rem; padding-right: 1rem; } }
