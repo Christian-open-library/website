@@ -228,6 +228,18 @@
     return found.length ? box : null;
   }
 
+  // Browse's "Start with a topic": passages chosen for each, kept in topics.json. The same word typed here, or in a
+  // shared link, shows them too, so nothing is asked of the server.
+  var TOPICS = ['Assurance', 'Facing death', 'Fear', 'Forgiveness', 'Grief', 'Prayer', 'Suffering', 'Temptation'], topics = null;
+  function topicOf(q) { var p = plain(q); return TOPICS.filter(function (t) { return plain(t) === p; })[0]; }
+  function chosen(topic, q) {
+    if (!topics) {
+      topics = fetch('topics.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      topics.catch(function () { topics = null; });
+    }
+    return topics.then(function (t) { return { hits: t[topic].slice() }; }).catch(function () { return search(q); });
+  }
+
   var turn = 0, answers = {};   // answers already shown on this page: the same words show them again at once
   function run(q) {
     q = (q || '').trim();
@@ -247,7 +259,8 @@
       var rows = mine === turn && !body.querySelector('.lk-writers') && writerRows(q);
       if (rows) body.insertBefore(rows, body.firstChild);
     });
-    search(q).then(function (d) { return mine === turn ? sharedFirst(q, d) : d; }).then(function (d) { if (mine !== turn) return; answers[q] = d; setBusy(false); render(d); buzz(); }, function (e) {
+    var topic = topicOf(q);
+    (topic ? chosen(topic, q) : search(q)).then(function (d) { return mine === turn ? sharedFirst(q, d) : d; }).then(function (d) { if (mine !== turn) return; answers[q] = d; setBusy(false); render(d); buzz(); }, function (e) {
       if (mine !== turn) return;
       setBusy(false);
       var say = e && e.say ? esc(e.say) : 'The search didn&rsquo;t answer. Try again in a moment.';
@@ -655,15 +668,61 @@
   // Only a person's own click puts it away: buzz() clicks a hidden switch, and Safari sent that click here too.
   document.addEventListener('click', function (e) { if (e.isTrusted && sharing && document.contains(e.target) && !sharing.card.contains(e.target)) unshare(); });
 
+  // A Bible reference: the verse, then the writers on it by name. A name goes to that writer's passage below.
+  function verse(d) {
+    var v = d.verse, box = el('section', 'lk-v'), texts = v.texts || [];
+    box.appendChild(el('h2', 'lk-v-ref', esc(v.label)));
+    var said = el('p', 'lk-v-text'), one = function (t) { return t.verses.length === 1 && t.of === 1; };
+    var put = function (t) {
+      said.innerHTML = t.verses.map(function (r) { return (one(t) ? '' : '<sup>' + esc(r[0]) + '</sup>') + esc(r[1]); }).join(' ') +
+        (t.of > t.verses.length ? ' <span class="lk-v-more">Verses ' + esc(t.verses[0][0]) + '–' + esc(t.verses[t.verses.length - 1][0]) + ' of ' + esc(t.of) + '</span>' : '');
+    };
+    if (texts.length) { put(texts[0]); box.appendChild(said); }
+    if (texts.length > 1) {
+      var pick = el('p', 'lk-v-pick');
+      pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Translation');
+      texts.forEach(function (t, i) {
+        var b = el('button', null, esc(t.name));
+        b.type = 'button'; b.setAttribute('aria-pressed', String(!i));
+        b.addEventListener('click', function () {
+          buzz(); grow(function () { put(t); });
+          pick.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        pick.appendChild(b);
+      });
+      box.appendChild(pick);
+    }
+    if (d.hits && d.hits.length > 1) {
+      box.appendChild(el('h3', 'lk-v-h', 'Who wrote on it'));
+      var ul = el('ul', 'lk-v-by');
+      d.hits.forEach(function (h, i) {
+        var li = el('li'), b = el('button', null, esc(h.author.replace(/\s*\([^)]*\)/g, '')));
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          var to = body.querySelectorAll('.lk-hit')[i];
+          if (!to) return;
+          buzz();
+          body.scrollTo({ top: body.scrollTop + to.getBoundingClientRect().top - body.getBoundingClientRect().top, behavior: calm ? 'auto' : 'smooth' });
+          var on = to.querySelector('.lk-see, .lk-copy');
+          if (on) on.focus({ preventScroll: true });
+        });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    return box;
+  }
+
   function render(d) {
     if (viewing || panel.classList.contains('lk-viewing')) { ask++; viewing = null; panel.classList.remove('lk-viewing', 'lk-solo'); }
     grow(function () {
       body.innerHTML = '';
-      var rows = writerRows(lastQ);
+      var rows = !d.verse && writerRows(lastQ);
       if (rows) body.appendChild(rows);
+      if (d.verse) body.appendChild(verse(d));
       if (d.note) body.appendChild(el('p', 'lk-note', esc(d.note)));
       if (!d.hits || !d.hits.length) {
-        body.appendChild(el('p', 'lk-msg', d.message ? esc(d.message) : 'Nothing in the books for that. Try other words.'));
+        body.appendChild(el('p', 'lk-msg', d.verse ? 'No writer in the books was found on this one.' : d.message ? esc(d.message) : 'Nothing in the books for that. Try other words.'));
         if (d.try) {
           var ul = el('ul', 'lk-try');
           d.try.forEach(function (t) {
