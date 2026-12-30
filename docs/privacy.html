@@ -95,8 +95,8 @@
 
 <h2>What the connector records</h2>
 <ul class="points">
-  <li><strong>A log line for each request:</strong> which tool was used, whether it worked and how long it took. It notes which app asked and its version (Claude, say). It notes whether the answer found a match or said nothing was found. It notes which settings the search used (an author or a church, say). It never notes which author or church. For the page view, it notes whether the AI asked for a page, whether the page view appeared, and which button you pressed in it (Keep reading, the Bible, another translation), never which page or verse. It also has a made-up ID for the person. The ID is part of a hash of the sign-in ID, not your email address. The words you searched for are not logged. If an ID makes far more requests than study needs, we look at its log lines: when it called and which tools. That is how we spot a program copying the library.</li>
-  <li><strong>Counts for the daily limits:</strong> how many requests each ID made today and this minute, how many passages it read in full today, and how many it got from searches inside one book or a few. Not which passages. Cleared after a week.</li>
+  <li><strong>A log line for each request:</strong> which tool was used, whether it worked and how long it took. It notes which app asked and its version (Claude, say, or the Obsidian plugin). It notes whether the answer found a match or said nothing was found. It notes which settings the search used (an author or a church, say). It never notes which author or church. For the page view, it notes whether the AI asked for a page, whether the page view appeared, and which button you pressed in it (Keep reading, the Bible, another translation), never which page or verse. It also has a made-up ID for the person. The ID is part of a hash of the sign-in ID, not your email address. The words you searched for are not logged. If an ID makes far more requests than study needs, we look at its log lines: when it called and which tools. That is how we spot a program copying the library.</li>
+  <li><strong>Counts for the daily limits:</strong> how many requests each ID made today and this minute, how many passages it read in full today, and how many it got from searches inside one book or a few. Not which passages. We also count what everyone using the Obsidian plugin asks for together, because the plugin has a share of the library's daily limits. Cleared after a week.</li>
   <li><strong>Monthly totals:</strong> how much searching cost. These aren't tied to any person.</li>
   <li><strong>Church and ministry links:</strong> requests through a church's own link are logged the same way, with the link's number in place of a person's ID. Never the words searched.</li>
   <li><strong>Daily counts of searches that found nothing:</strong> how many answers said nothing was found. Also how many searches came within two minutes of the same person's last one. We use them to see where the library falls short. They are split by the settings used, so we can tell a missing book from a weak search. They are numbers only, with no IDs and no search words.</li>
@@ -106,12 +106,28 @@
 <h2>What it never receives</h2>
 <ul class="points">
   <li><strong>Your conversation.</strong> The AI app sends only the search it wants run.</li>
-  <li><strong>Your files.</strong> The connector can't read anything on your device or in your AI app.</li>
-  <li><strong>Your IP address or location.</strong> Requests normally come from your AI app's servers, not from you. The server keeps no access log. If you connect a tool that runs on your own computer (Claude Code, for example), Cloudflare sees that computer's IP address as any website would.</li>
+  <li><strong>Your files.</strong> The connector can't read anything on your device or in your AI app. The Obsidian plugin reads files on your device but <a href="#obsidian">doesn't send them</a>.</li>
+  <li><strong>Your IP address or location.</strong> Requests normally come from your AI app's servers, not from you. The server keeps no access log. If you connect a tool that runs on your own computer (Claude Code, for example) or use our <a href="#obsidian">Obsidian plugin</a>, Cloudflare sees your IP address as any website would.</li>
+</ul>
+
+<h2 id="obsidian">The Obsidian plugin</h2>
+<p>The plugin runs inside Obsidian on your own computer, tablet or phone. It asks the library directly, with no AI app in between.</p>
+<ul class="points">
+  <li><strong>What it sends the library:</strong> the verse you look up, the words you look for inside a book, a word you look up in the library's dictionaries, the filters you pick, or the place in the book you are reading. A passage guide or a sermon guide sends its verse. Your sign-in goes with each request. While the two sides are linked, moving to another verse asks for that verse's writers. You can unlink them. The library handles and records these requests the same way as those from an AI app. So Voyage AI gets the words you look for inside a book, too.</li>
+  <li><strong>What it never sends us:</strong> your notes, your files, your photos of a bookshelf or your list of books. It searches them on your own device. The one exception is yours to make. If you choose words in a note and press "Look it up in the library's dictionaries", those words are sent.</li>
+  <li><strong>What it reads:</strong> the notes, PDFs and Bibles in your vault. On a phone or tablet it doesn't read new PDFs. Folders with names like Private, Journal or Pastoral Care are left out unless you add them. You can leave out others. On a computer it looks outside your vault only if you press "Find books on this computer", choose a file, add a folder or turn on search through Miyo. Miyo is another app on your computer, and the folders you chose there are then read too.</li>
+  <li><strong>What it keeps on your device:</strong> your sign-in, in Obsidian's own secret storage. How much you have read today. The list of the library's books, by title and writer. An index of what it reads, so it can search it. Signing out in the settings removes the sign-in. The index is cleared when you turn the plugin off. If the plugin is on when you remove it, the sign-in is cleared too.</li>
+  <li><strong>What it keeps in your vault:</strong> the quotes, notes and list of books you save, and your highlights in a note called My highlights. Its settings file also holds your highlights, the names of books you opened and your place in each. Its folder holds the Bibles it downloads and the words of your own PDFs and Bibles. If you turn on "Copilot's sources open here", a few lines go into your note AGENTS.md. Turn it off and they are taken out. If you sync your vault through iCloud or Obsidian Sync, some or all of this goes to that service and your other devices. We never see it.</li>
+  <li><strong>Signing in on a phone or tablet:</strong> your browser opens and then goes back to Obsidian. Until you finish, the plugin keeps what it needs for that in the same secret storage. That works for 20 minutes only. Anything left over is wiped when you next start Obsidian after that.</li>
+  <li><strong>Who else sees your IP address:</strong> Cloudflare, which carries the requests. WorkOS, when you sign in and when the plugin renews your sign-in. GitHub, when you install or update the plugin. GitHub also sees it when the plugin gets a Bible, the Greek and Hebrew or the photo reader. The same goes for the list of books, which the plugin gets from this website once a week. When you open a book, it also gets from here which books can go to an e-reader. The Internet Archive, when you open a printed page. A link to a scan elsewhere, such as HathiTrust or Google Books, opens in your browser. Each has its own terms.</li>
+  <li><strong>Test versions:</strong> they come through BRAT, a plugin by another maker. BRAT asks GitHub for new versions when Obsidian starts.</li>
+  <li><strong>Ideas and problems:</strong> the plugin sends nothing by itself. You see the message first. It names your version of the plugin and of Obsidian, and the kind of device. Then you send it with your own email or post it on GitHub, where anyone can read it.</li>
+  <li><strong>AI and other plugins:</strong> if you use Copilot and press Ask or Explain, the plugin hands it the passage you chose. An AI helper or another plugin in the same Obsidian may also be able to read what this one saves there. Their own terms apply. Add only plugins you trust.</li>
+  <li>The plugin has no ads, analytics or tracking.</li>
 </ul>
 
 <h2 id="testers">If you sign up to test the Obsidian plugin</h2>
-<p>We keep your email address and the devices you picked. We also keep the dates you signed up and were invited. Your address is encrypted. Our server holds the key.</p>
+<p>We keep your email address and the devices you picked. We also keep the dates you signed up and we emailed you. Your address is encrypted. Our server holds the key.</p>
 <p>We only email you about this test. We don't share your address.</p>
 <p>Every email has a link that deletes your address. You can also write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> and we'll delete it.</p>
 <p>We delete the whole list when the test ends. No address stays longer than six months. Cloudflare's backups can hold the encrypted list for 30 more days.</p>
@@ -174,7 +190,7 @@
 
 <h2 id="choices">Your choices</h2>
 <ul>
-  <li>Stop any time. Remove the library from your AI app's connectors or apps.</li>
+  <li>Stop any time. Remove the library from your AI app's connectors or apps. In Obsidian, sign out in the plugin's settings, then remove the plugin.</li>
   <li>Turn it off for one chat in your AI app's tools menu.</li>
   <li>Have your account deleted. Write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> from the email you sign in with. We delete the sign-in account and tell you when it's done.</li>
   <li>Delete your e-reader's address and your list of books yourself, on <a href="https://read.christianopenlibrary.org/you">My details</a>.</li>
@@ -184,6 +200,7 @@
 <h2>Check it yourself</h2>
 <ul class="points">
   <li>The library's own <a href="security.html">security reviews</a>. They were carried out with Claude, Anthropic's AI. No outside firm has audited the library.</li>
+  <li>The Obsidian plugin's code is public: <a href="https://github.com/Christian-open-library/obsidian-plugin">github.com/Christian-open-library/obsidian-plugin</a>.</li>
   <li>The outside services' own terms: <a href="https://workos.com/legal/privacy">WorkOS</a>, <a href="https://www.voyageai.com/privacy">Voyage AI privacy</a> and <a href="https://www.voyageai.com/tos">terms</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://archive.org/about/terms">the Internet Archive</a>.</li>
 </ul>
 <p>An account is for people 13 and older. If we learn that a child under 13 has one, we delete it.</p>

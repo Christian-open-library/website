@@ -180,7 +180,7 @@ def build():
         url = "https://christianopenlibrary.org/" + ("" if name == "index" else f"{name}.html")
         # GitHub Pages serves each page at /name, /name.html (and / as /index.html): name the one to index.
         head_extra = f'<link rel="canonical" href="{url}">'
-        if name in ("404", "page", "testers"):
+        if name in ("404", "page", "testers", "obsidian"):
             # page.html shows nothing of its own without a page link, and testers.html is only for a while: not for search engines.
             head_extra = '<meta name="robots" content="noindex">'
         if name == "browse":   # the list is asked for with the page, not after its scripts
