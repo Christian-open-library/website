@@ -3,62 +3,137 @@
 <p class="lead">It takes a few minutes. This is a test version, so back up your notes first if you already use Obsidian.</p>
 <!-- body -->
 <style>
-  .page-obsidian .prose h2 { font-size: 1.15rem; margin: 2.2rem 0 .4rem; }
-  .page-obsidian .prose h2:first-of-type { margin-top: 1.4rem; }
-  .page-obsidian .prose p { margin: 0 0 .7rem; }
-  .page-obsidian .o-pic { display: block; max-width: 100%; height: auto; margin: .3rem 0 0; border: 1px solid var(--line-2); border-radius: 10px; }
+  .page-obsidian .wrap, .page-obsidian .foot { max-width: 62rem; }
+  .page-obsidian .page-head .lead, .page-obsidian .o-intro { max-width: 40rem; }
   .page-obsidian .lk-launch { display: none !important; }
-  .page-obsidian .o-more { margin-top: 1.2rem; border-bottom: 1px solid var(--line); }
-  .page-obsidian .o-more details { padding: 0; }
-  .page-obsidian .o-more details > :last-child { margin-bottom: 1.1rem; }
+  .page-obsidian .prose h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  .page-obsidian .prose p { margin: 0 0 .7rem; }
+  .page-obsidian .o-part { margin: 0 0 2.75rem; }
+  .page-obsidian .o-rest { margin: 0 0 1.9rem; }
+  .page-obsidian .o-rest h2 { font-size: 1.0625rem; margin-bottom: .3rem; }
+  .page-obsidian .o-rest ol.steps { margin-top: 0; }
+  .page-obsidian .o-step + .o-rest { margin-top: 3.5rem; }
+  .page-obsidian .o-part > div > :last-child { margin-bottom: 0; }
+  .page-obsidian .o-intro { margin: 0 0 2.5rem; }
+  .page-obsidian .o-go { margin: .9rem 0 1rem; }
+  .page-obsidian .o-pic { display: block; width: 100%; max-width: 32rem; height: auto; margin: 1.1rem 0 0; border: 1px solid var(--line-2); border-radius: 10px; }
+  @media (min-width: 50rem) {
+    .page-obsidian .o-part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 3.5rem; align-items: start; }
+    .page-obsidian .o-step { margin-bottom: 3.25rem; }
+    .page-obsidian .o-pic { margin: .15rem 0 0; }
+  }
 </style>
+<div class="o-intro">
 <p>The Bibles, the Greek and Hebrew and your own notes are on your device. Once you’re set up they work without internet and without an account.</p>
-<p>The library’s books open from our server. You need internet and a free account to read them.</p>
+<p>The library’s books open from our server. You need internet and a free account to read them. While we test, you also need the code from your invitation email.</p>
+</div>
 
+<section class="o-part o-step">
+<div>
 <h2 id="obsidian">1. Get Obsidian</h2>
 <p>Obsidian is a free app for notes. If you already use it, go to step 2.</p>
-<p><a class="btn btn-primary" href="https://obsidian.md/download">Get Obsidian</a></p>
+<p class="o-go"><a class="btn btn-secondary" href="https://obsidian.md/download">Get Obsidian</a></p>
 <p>Open it and choose <strong>Quick start</strong>. On a phone or tablet choose <strong>Create a vault</strong>. A vault is the folder for your notes.</p>
+</div>
 <img class="o-pic" src="img/setup/start.png" width="468" height="116" alt="Obsidian’s first window, with the Quick start button">
+</section>
 
+<section class="o-part o-step">
+<div>
 <h2 id="allow">2. Let Obsidian use plugins</h2>
-<p><a class="btn btn-primary" href="obsidian://show-plugin?id=obsidian42-brat">Open Obsidian</a></p>
+<p>Plugins are off until you allow them.</p>
+<p class="o-go"><a class="btn btn-secondary" href="obsidian://show-plugin?id=obsidian42-brat">Open Obsidian</a></p>
 <p>Choose <strong>Exit Restricted mode</strong>. Then come back to this page. If you don’t see that button, go to step 3.</p>
+</div>
 <img class="o-pic" src="img/setup/allow.png" width="615" height="72" alt="The Exit Restricted mode button in Obsidian’s settings" loading="lazy">
+</section>
 
+<section class="o-part o-step">
+<div>
 <h2 id="brat">3. Get BRAT</h2>
 <p>BRAT is a free plugin made by someone else. It brings you our test versions and updates them by itself.</p>
-<p><a class="btn btn-primary" href="obsidian://show-plugin?id=obsidian42-brat">Get BRAT</a></p>
+<p class="o-go"><a class="btn btn-secondary" href="obsidian://show-plugin?id=obsidian42-brat">Get BRAT</a></p>
 <p>Choose <strong>Install</strong>. The same button then says <strong>Enable</strong>. Choose it too.</p>
+</div>
 <img class="o-pic" src="img/setup/brat.png" width="390" height="82" alt="The Install button on BRAT’s page in Obsidian" loading="lazy">
+</section>
 
+<section class="o-part o-step">
+<div>
 <h2 id="add">4. Add the library</h2>
-<p><a class="btn btn-primary" href="obsidian://brat?plugin=Christian-open-library/obsidian-plugin&amp;version=latest">Add the library</a></p>
+<p>BRAT opens with our plugin filled in.</p>
+<p class="o-go"><a class="btn btn-secondary" href="obsidian://brat?plugin=Christian-open-library/obsidian-plugin&amp;version=latest">Add the library</a></p>
 <p>Choose <strong>Add plugin</strong>. The window also asks for a GitHub token. You don’t need one. Then close the settings.</p>
+</div>
 <img class="o-pic" src="img/setup/add.png" width="550" height="54" alt="The Add plugin button in BRAT’s window" loading="lazy">
+</section>
 
+<section class="o-part o-step">
+<div>
 <h2 id="guide">5. Pick a Bible and sign in</h2>
 <p>A guide opens by itself. Pick a Bible and choose <strong>Next</strong>. Then choose <strong>Sign in</strong>.</p>
-<p>Your browser opens. Use your email address, Google or GitHub. When the browser asks to open Obsidian, allow it. You can skip the other steps.</p>
+<p>Your browser opens. Sign in with any email address, Google or GitHub. When the browser asks to open Obsidian, allow it.</p>
+</div>
 <img class="o-pic" src="img/setup/sign-in.png" width="490" height="234" alt="The Sign in button in the plugin’s guide" loading="lazy">
+</section>
 
-<h2 id="read">6. Open a chapter</h2>
-<p>Right-click a word in any verse. On a phone or tablet, tap the verse.</p>
+<section class="o-part o-step">
+<div>
+<h2 id="code">6. Paste your code</h2>
+<p>The guide now asks for your code. It’s in your invitation email and looks like <span style="white-space:nowrap">ABCD-1234-EFGH</span>. Paste it and choose <strong>Open the library</strong>. You can skip the other steps.</p>
+<p>You only do this once. On your other devices, sign in with the same email address. The library opens without the code.</p>
+</div>
+<img class="o-pic" src="img/setup/code.png" width="490" height="185" alt="The box for your code in the plugin’s guide" loading="lazy">
+</section>
+
+<section class="o-part o-step">
+<div>
+<h2 id="read">7. Try these first</h2>
+<ul class="points">
+  <li>Click or tap a word to see the Greek or Hebrew.</li>
+  <li>Right-click a verse and choose <strong>Old writers on this</strong>. On a phone or tablet, tap the verse and pick a commentary.</li>
+  <li>Open a commentary with your Bible. Choose <strong>A commentary beside it</strong> in the menu.</li>
+  <li>In a library book, choose <strong>Printed page</strong> to see the original.</li>
+  <li>Choose <strong>Add books and files</strong> to add your own Bible or books.</li>
+  <li>Tell us what broke or what you wish it did. Choose <strong>Send an idea or a problem</strong>.</li>
+</ul>
+</div>
 <img class="o-pic" src="img/setup/verse.png" width="765" height="376" alt="The menu on John 3:16, with commentaries, the Greek word, highlights and guides" loading="lazy">
+</section>
 
+<section class="o-part o-rest">
 <h2 id="ai">If you want to ask an AI</h2>
+<div>
 <p>You can skip this. It needs a computer and Copilot, a free plugin made by someone else.</p>
 <p>The Copilot step of the guide shows how to connect the AI you use. It also shows how to add the library to it. Claude needs a paid plan.</p>
 <p>Then choose <strong>Open sources here</strong>. The AI is asked to put a link after each quotation, and the link opens the book at that passage in the plugin.</p>
 <p>Without the library the AI still answers, but not from our books. Then you won’t see those links.</p>
 <p>To open the guide again, choose the three dots at the bottom left and then <strong>Setup guide</strong>.</p>
+</div>
+</section>
 
+<section class="o-part o-rest">
+<h2 id="code-help">If your code doesn’t work</h2>
+<div>
+<p>If the plugin says the code isn’t right, copy it again from the email.</p>
+<p>If it says the code already opened the library for another account, sign out in the plugin. Then sign in with the email address you used the first time.</p>
+<p>Lost the email or still stuck? Write to <a href="mailto:hello@christianopenlibrary.org?subject=Obsidian%20code">hello@christianopenlibrary.org</a>.</p>
+<p>No invitation yet? <a href="testers.html">Sign up to test</a>.</p>
+</div>
+</section>
+
+<section class="o-part o-rest">
 <h2 id="tell">If something goes wrong</h2>
-<p>In the plugin, choose the three dots at the bottom left. Then choose <strong>Send an idea or a problem</strong>.</p>
+<div>
+<p>In the plugin, choose the three dots at the bottom left. Then choose <strong>Send an idea or a problem</strong>. On a phone it’s at the end of the menu.</p>
 <p>You can also write to <a href="mailto:hello@christianopenlibrary.org?subject=Obsidian%20plugin">hello@christianopenlibrary.org</a>. We read every message but can’t answer them all.</p>
+</div>
+</section>
 
-<div class="o-more">
-<details class="qc-details" id="stuck"><summary>If a button here does nothing</summary>
+
+<section class="o-part o-rest">
+<h2 id="stuck">If a button here does nothing</h2>
+<div>
 <ol class="steps">
   <li>Open Obsidian’s settings. Choose <strong>Community plugins</strong> and then <strong>Browse</strong>.</li>
   <li>Search for BRAT. Install it and enable it.</li>
@@ -70,20 +145,36 @@
   <li>Choose <strong>Latest version</strong>. Then choose <strong>Add plugin</strong>.</li>
 </ol>
 <p>Obsidian has to be version 1.11.4 or later.</p>
-</details>
-<details class="qc-details" id="updates"><summary>Updates</summary>
+</div>
+</section>
+
+<section class="o-part o-rest">
+<h2 id="updates">Updates</h2>
+<div>
 <p>New versions come by themselves. BRAT checks about a minute after you open Obsidian. If you leave Obsidian open for days, close it and open it again.</p>
-</details>
-<details class="qc-details" id="own"><summary>Your own Bibles and books</summary>
+</div>
+</section>
+
+<section class="o-part o-rest">
+<h2 id="own">Your own Bibles and books</h2>
+<div>
 <p>The plugin can use Bibles, lexicons, commentaries and book lists you already have. Choose <strong>Add books and files</strong> in its menu.</p>
 <p><a href="https://github.com/Christian-open-library/obsidian-plugin/tree/main/examples">Sample files and how to make your own</a></p>
-</details>
-<details class="qc-details" id="notes"><summary>Your notes and privacy</summary>
+</div>
+</section>
+
+<section class="o-part o-rest">
+<h2 id="notes">Your notes and privacy</h2>
+<div>
 <p>The plugin searches your notes on your own device. It doesn’t send them to us. We only get what you look up in the library.</p>
 <p><a href="privacy.html#obsidian">Privacy</a> and <a href="terms.html#obsidian">terms</a></p>
-</details>
-<details class="qc-details" id="remove"><summary>Take it off</summary>
+</div>
+</section>
+
+<section class="o-part o-rest">
+<h2 id="remove">Take it off</h2>
+<div>
 <p>Open Obsidian’s settings and choose <strong>Community plugins</strong>. Choose the bin next to Christian Open Library.</p>
 <p>Your notes stay. So do your highlights. They’re in a note called My highlights.</p>
-</details>
 </div>
+</section>

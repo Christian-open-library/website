@@ -57,6 +57,7 @@
   <li><strong>What it keeps in your vault:</strong> the quotes, notes and list of books you save, and your highlights in a note called My highlights. Its settings file also holds your highlights, the names of books you opened and your place in each. Its folder holds the Bibles it downloads and the words of your own PDFs and Bibles. If you turn on "Copilot's sources open here", a few lines go into your note AGENTS.md. Turn it off and they are taken out. If you sync your vault through iCloud or Obsidian Sync, some or all of this goes to that service and your other devices. We never see it.</li>
   <li><strong>Signing in on a phone or tablet:</strong> your browser opens and then goes back to Obsidian. Until you finish, the plugin keeps what it needs for that in the same secret storage. That works for 20 minutes only. Anything left over is wiped when you next start Obsidian after that.</li>
   <li><strong>Who else sees your IP address:</strong> Cloudflare, which carries the requests. WorkOS, when you sign in and when the plugin renews your sign-in. GitHub, when you install or update the plugin. GitHub also sees it when the plugin gets a Bible, the Greek and Hebrew or the photo reader. The same goes for the list of books, which the plugin gets from this website once a week. When you open a book, it also gets from here which books can go to an e-reader. The Internet Archive, when you open a printed page. A link to a scan elsewhere, such as HathiTrust or Google Books, opens in your browser. Each has its own terms.</li>
+  <li><strong>Bibles from another service:</strong> you can connect one with a key of your own, such as Crossway's or API.Bible's. That service gets your key, your IP address and the chapter you open. API.Bible is also told which chapters were opened, with a random number for your device and no name. Its rules ask for that. The key stays in Obsidian's own secret storage on that device. None of this comes to us.</li>
   <li><strong>Test versions:</strong> they come through BRAT, a plugin by another maker. BRAT asks GitHub for new versions when Obsidian starts.</li>
   <li><strong>Ideas and problems:</strong> the plugin sends nothing by itself. You see the message first. It names your version of the plugin and of Obsidian, and the kind of device. Then you send it with your own email or post it on GitHub, where anyone can read it.</li>
   <li><strong>AI and other plugins:</strong> if you use Copilot and press Ask or Explain, the plugin hands it the passage you chose. An AI helper or another plugin in the same Obsidian may also be able to read what this one saves there. Their own terms apply. Add only plugins you trust.</li>
@@ -66,6 +67,7 @@
 <h2 id="testers">If you sign up to test the Obsidian plugin</h2>
 <p>We keep your email address and the devices you picked. We also keep the dates you signed up and we emailed you. Your address is encrypted. Our server holds the key.</p>
 <p>We only email you about this test. We don't share your address.</p>
+<p>Your invitation has a code. The library's server gets a scrambled form of each code and no email addresses. When you use your code, the server keeps which account used it. It keeps your account as the made-up ID from the request log. We delete this when the test ends.</p>
 <p>Every email has a link that deletes your address. You can also write to <a href="mailto:hello@christianopenlibrary.org">hello@christianopenlibrary.org</a> and we'll delete it.</p>
 <p>We delete the whole list when the test ends. No address stays longer than six months. Cloudflare's backups can hold the encrypted list for 30 more days.</p>
 <p>Cloudflare runs the form and sends the emails. It sees your IP address when you sign up. We don't keep it. Cloudflare keeps a record of each email for 31 days. The record has your address and the subject and whether it arrived.</p>
@@ -122,6 +124,7 @@
   <li>The scrambled codes for counting those books: 30 days for your account and email address, a day for the rest.</li>
   <li>An account closed for breaking the rules: its email address stays on the block list. That stops it signing up again.</li>
   <li>Your address on the testers' list: until the test ends or you leave the list. Six months at most.</li>
+  <li>Which account used an invitation code: until the test ends.</li>
   <li>Email to the library: kept in the library's mailbox until it is deleted. Ask and we'll delete yours.</li>
 </ul>
 
