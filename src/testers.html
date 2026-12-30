@@ -3,33 +3,50 @@
 <p class="lead">Read the Bible with the library’s old books open beside it.</p>
 <!-- body -->
 <style>
-  .page-testers .page-head h1 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 .5rem; }
-  .page-testers .page-head .lead { font-size: 1rem; line-height: 1.5; margin: 0; }
-  .page-testers .prose { font-size: .95rem; line-height: 1.55; }
-  .page-testers .prose p { margin: 0 0 .6rem; }
-  .page-testers .prose h2 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
-  .t-shot { height: auto; border: 1px solid var(--line); margin: 1.2rem 0 0; }
-  .t-form { margin: 1.4rem 0 1.8rem; }
-  .t-form label.t-l, .t-form legend { display: block; padding: 0; margin: 0 0 .35rem; font-size: .95rem; font-weight: 600; color: var(--ink); }
-  .t-form input[type=email] { display: block; width: 100%; max-width: 21rem; height: 42px; padding: 0 .7rem; border: 1px solid var(--dots); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 400 1rem/1 var(--sans); }
-  .t-form fieldset { border: 0; padding: 0; margin: 1.1rem 0; min-width: 0; }
-  .t-ds { columns: 2; max-width: 14rem; }
-  .t-ds label { display: flex; align-items: center; gap: .55rem; min-height: 36px; cursor: pointer; break-inside: avoid; }
-  .t-ds input { width: 16px; height: 16px; margin: 0; accent-color: var(--btn); }
+  .page-testers .lk-launch { display: none !important; }
+  .page-testers .prose { padding-top: 0; }
+  .t-pic { margin: 1.75rem 0 2rem; }
+  .t-pic img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 24px 44px -30px rgba(0, 0, 0, .4); }
+  .t-side { max-width: 27rem; }
+  .t-form { margin: 0; }
+  .t-form label.t-l, .t-form legend { display: block; padding: 0; margin: 0 0 .5rem; font-weight: 550; color: var(--ink); }
+  .t-form label.t-l { margin-top: 1.75rem; }
+  .t-form input[type=email] { display: block; width: 100%; height: 3.25rem; padding: 0 1rem; border: 1px solid var(--dots); border-radius: 12px; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1 var(--sans); }
+  .t-form fieldset { border: 0; padding: 0; margin: 1.5rem 0 1.25rem; min-width: 0; }
+  .t-ds { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 20rem; }
+  .t-ds label { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; line-height: 1.3; cursor: pointer; }
+  .t-ds input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--btn); }
   .t-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .t-form .btn { border: 0; cursor: pointer; font-size: .95rem; min-height: 42px; padding: 0 1.1rem; }
+  .t-form .btn { width: 100%; min-height: 3.25rem; border-radius: 12px; font-size: 1.0625rem; cursor: pointer; }
   .t-form .btn:disabled { opacity: .6; cursor: default; }
-  .page-testers .t-form .note { margin-top: .8rem; font-size: .85rem; }
+  .page-testers .t-form .note { margin: 1rem 0 0; font-size: .92rem; line-height: 1.5; }
   .t-no { position: absolute; left: -9999px; }
   .t-say:empty { display: none; }
-  .t-say { margin: .9rem 0 0; font-weight: 600; color: var(--ink); }
-  .t-done { display: none; }
+  .page-testers .t-say { margin: .9rem 0 0; font-weight: 550; color: var(--ink); }
+  .t-done { display: none; margin-top: 1.75rem; }
+  .page-testers .t-done h2 { margin: 0 0 .5rem; }
+  .t-done:focus { outline: none; }
   #thanks:target, #thanks.on { display: block; }
   #thanks:target ~ .t-form, #thanks.on ~ .t-form { display: none; }
+  @media (min-width: 56rem) {
+    .page-testers main { box-sizing: border-box; display: grid; grid-template: auto 1fr / minmax(0, 24rem) minmax(0, 1fr); column-gap: clamp(2.5rem, 5vw, 4.5rem); max-width: 72rem; margin: 0 auto; padding: 3.75rem 1.5rem 3rem; }
+    .page-testers .page-head { padding: 0; }
+    .page-testers .page-head .wrap { padding: 0; }
+    .page-testers .page-head h1 { font-size: clamp(2.5rem, 4vw, 3.1rem); line-height: 1.05; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+    .page-testers .page-head .lead { font-size: 1.2rem; line-height: 1.5; }
+    .page-testers .prose { display: contents; }
+    .t-pic { grid-area: 1 / 2 / span 2; margin: .4rem 0 0; }
+    .t-side { max-width: none; margin-top: 1.1rem; }
+  }
 </style>
-<p>The plugin is free. It isn’t finished yet and some things will break.</p>
-<p>You need <a href="https://obsidian.md/download">Obsidian</a>. It’s a free app for notes.</p>
-<p>Sign up here. We’ll invite a few people at a time.</p>
+<div class="t-pic"><picture>
+  <source media="(min-width: 40.01rem) and (prefers-color-scheme: dark)" srcset="img/plugin-wide-dark.webp" width="1600" height="1088">
+  <source media="(min-width: 40.01rem)" srcset="img/plugin-wide.webp" width="1600" height="1088">
+  <source media="(prefers-color-scheme: dark)" srcset="img/plugin-phone-dark.webp" width="1080" height="1253">
+  <img src="img/plugin-phone.webp" width="1080" height="1253" alt="The plugin open at John 1:14, with old commentaries on the verse.">
+</picture></div>
+<div class="t-side">
+<p>The plugin is free. We’re still building it and some things will break. It works inside <a href="https://obsidian.md/download">Obsidian</a>, a free app for notes.</p>
 
 <div class="t-done" id="thanks" tabindex="-1" role="status">
 <h2>You’re on the list</h2>
@@ -37,6 +54,7 @@
 </div>
 
 <form class="t-form" method="post" action="https://testers.christianopenlibrary.org/join">
+  <p>We invite a few people at a time. Sign up and we’ll email you when it’s your turn.</p>
   <label class="t-l" for="t-email">Your email address</label>
   <input id="t-email" type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false">
   <fieldset>
@@ -53,7 +71,7 @@
   <p class="t-no" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></p>
   <button class="btn btn-primary">Sign up</button>
   <p class="t-say" role="alert"></p>
-  <p class="note">You must be 13 or older. We’ll only email you about this test. You can leave the list any time. <a href="privacy.html#testers">Privacy</a></p>
+  <p class="note">You must be 13 or older. We’ll only email you about this test and you can leave the list any time. <a href="privacy.html#testers">Privacy</a></p>
 </form>
-<p><img class="t-shot" src="img/obsidian-plugin.jpg" width="1400" height="847" alt="The plugin in Obsidian. John 1 is open with Calvin’s commentary beside it."></p>
+</div>
 <script src="testers.js" defer></script>
