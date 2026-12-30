@@ -1755,6 +1755,7 @@
     if (!b || !units.length || b.hasAttribute('aria-expanded')) return;
     var d = b.dataset;
     if (d.turn) { var tp = $('tp'); tp.scrollBy({ left: d.turn * tp.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (b.hasAttribute('data-topic')) { window.bookSearch(b.textContent, b); return; }   // its passages, in the search panel (lookup.js)
     buzz();
     if (d.book) { if (bookIds[d.book] !== undefined) openBook(bookIds[d.book]); return; }
     if (d.author) { setAuthor(d.author); window.scrollTo(0, 0); return; }

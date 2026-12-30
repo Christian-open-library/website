@@ -1025,6 +1025,22 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 .lk-next { margin: 0; padding: 1rem 1.4rem 1.2rem; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
 .lk-next a { font-weight: 600; }
 
+/* A Bible reference in the search: the verse, its translations, and who wrote on it. */
+.lk-v { padding: 1.3rem 1.4rem 1.15rem; border-bottom: 1px solid var(--line); }
+.lk-v-ref { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
+.lk-v-text { margin: .45rem 0 0; font: 400 1.25rem/1.5 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.lk-v-text sup { margin-right: .22em; font: 600 .56em/1 var(--sans); color: var(--muted); vertical-align: .55em; }
+.lk-v-more { font: 400 .88rem/1.4 var(--sans); color: var(--muted); white-space: nowrap; }
+.lk-v-pick { display: inline-flex; margin: .85rem 0 0; padding: 3px; border-radius: 10px; background: var(--tile); }
+.lk-v-pick button { padding: .3rem .75rem; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 500 .85rem/1.35 var(--sans); cursor: pointer; }
+.lk-v-pick button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.lk-v-h { margin: 1.35rem 0 .2rem; font-size: 1rem; font-weight: 600; }
+.lk-v-by { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
+.lk-v-by button { width: 100%; padding: .32rem 0; border: 0; background: none; color: var(--ink); font: 400 .95rem/1.35 var(--sans); text-align: left; cursor: pointer; }
+@media (hover: hover) { .lk-v-by button:hover, .lk-v-pick button:hover { color: var(--ink); } .lk-v-by button:hover { text-decoration: underline; text-decoration-color: var(--dots); text-underline-offset: .22em; } }
+@media (pointer: coarse) { .lk-v-by button { padding: .5rem 0; } .lk-v-pick button { padding: .5rem .85rem; } }
+@media (max-width: 40rem) { .lk-v { padding-left: 1rem; padding-right: 1rem; } .lk-v-by { grid-template-columns: 1fr 1fr; } }
+
 @media (max-width: 40rem) {
   .lk-launch { width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; border: 0; background: var(--btn); color: var(--on-btn);
     right: max(1rem, env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .45); }
@@ -1804,7 +1820,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 @media (max-width: 23rem) { .hero .address-box { width: 100%; } .hero .address code { white-space: normal; overflow-wrap: anywhere; } }
 
 /* The start of Browse: a few writers, then three lists that stay closed until one is asked for. */
-.st-writers { grid-template-columns: repeat(4, max-content); grid-template-rows: repeat(2, auto); }
+.st-writers { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); }
 .doors { margin-top: 1.7rem; border: 0; }
 .door-tabs { display: flex; flex-wrap: wrap; gap: .3rem 2rem; }
 .door-tabs button { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--ink); font: 650 1.05rem/1.2 var(--sans); letter-spacing: -.015em; word-spacing: .06em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
