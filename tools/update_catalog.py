@@ -46,7 +46,7 @@ LICENSES = {"public-domain": "Public domain", "cc0": "Public domain (CC0)", "cc-
 
 def live():
     """(the books repo commit the live build was made from, {file path: work id} of the works in it, the ids of those whose text was read
-    from a scan by computer), or ("origin/main", {}, set()) where the connector's build isn't here."""
+    from a scan by computer, {file path: source address}), or ("origin/main", {}, set(), {}) where the connector's build isn't here."""
     try:
         d = json.loads((CONNECTOR / "data/deployed-office.json").read_text(encoding="utf-8"))
         build, commit = d["build"], d["repo_commit"]
@@ -54,12 +54,13 @@ def live():
             raise ValueError("build or commit")
         db = sqlite3.connect(f"file:{CONNECTOR / 'data/build' / build / 'library.sqlite'}?mode=ro", uri=True)
         try:
-            return commit, dict(db.execute("SELECT key, id FROM works")), {i for i, in db.execute("SELECT id FROM works WHERE ocr")}
+            return commit, dict(db.execute("SELECT key, id FROM works")), {i for i, in db.execute("SELECT id FROM works WHERE ocr")}, \
+                dict(db.execute("SELECT key, source_url FROM works WHERE source_url LIKE 'http%'"))
         finally:
             db.close()
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as e:
         print(f"note: no live build to match ({type(e).__name__}: {e}); works carry no ids", file=sys.stderr)
-        return "origin/main", {}, set()
+        return "origin/main", {}, set(), {}
 
 def fetch(commit):
     subprocess.run(["git", "-C", str(BOOKS), "fetch", "-q", "origin"], capture_output=True, timeout=600)
@@ -390,7 +391,7 @@ def last_word(author):
     return toks[-1].lower() if toks else ""
 
 def main():
-    commit, ids, ocr = live()
+    commit, ids, ocr, sources = live()
     text, origin = fetch(commit)
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Title")]
     if ids:     # a book the live build left out (held back, or no number left: 2,273 on 2026-12-22) is not listed
@@ -401,7 +402,9 @@ def main():
     authors, by_file, subj = fetch_authors(), fetch_work_traditions(), fetch_work_subjects()
     works, full = [], []
     for r in rows:
-        m = re.match(r"https?://[^\s)]+", (r.get("Source") or "").strip())
+        # The live library's own address first: addresses are corrected there without new books (2026-12-30 and 31), and the
+        # catalog of the commit above still has the old ones.
+        m = re.match(r"https?://[^\s)]+", (sources.get((r.get("File") or "").strip()) or r.get("Source") or "").strip())
         src = m.group(0).rstrip(".,;") if m else ""
         lic = LICENSES.get((r.get("License") or "").strip().lower(), "")
         title, year = r["Title"].strip(), r["Year"].strip()
