@@ -117,6 +117,7 @@
 <p>BRAT is a free plugin made by someone else. It brings you our test versions and updates them by itself.</p>
 <p class="o-go"><a class="btn btn-secondary" href="obsidian://show-plugin?id=obsidian42-brat">Get BRAT</a></p>
 <p>Choose <strong>Install</strong>. The same button then says <strong>Enable</strong>. Choose it too.</p>
+<p>BRAT is now on, but nothing opens by itself. Come back to this page for step 4.</p>
 </div>
 <img class="o-pic" src="img/setup/brat.png" width="390" height="82" alt="The Install button on BRAT’s page in Obsidian" loading="lazy">
 </section>
@@ -124,9 +125,17 @@
 <section class="o-part o-step">
 <div>
 <h2 id="add">4. Add the library</h2>
-<p>BRAT opens with our plugin filled in.</p>
+<p>This button opens BRAT with our plugin filled in.</p>
 <p class="o-go"><a class="btn btn-secondary" href="obsidian://brat?plugin=Christian-open-library/obsidian-plugin&amp;version=latest">Add the library</a></p>
 <p>Choose <strong>Add plugin</strong>. The window also asks for a GitHub token. You don’t need one. Then close the settings.</p>
+<p>Did the button do nothing? Then add it by hand:</p>
+<ol class="steps">
+  <li>Open Obsidian’s settings and choose <strong>BRAT</strong> in the list.</li>
+  <li>Press the plus sign beside <strong>Beta plugin list</strong>. In an older Obsidian the button says <strong>Add beta plugin</strong>.</li>
+  <li>A box opens in Obsidian’s main window. Close the settings if they cover it.</li>
+  <li>Paste <code>Christian-open-library/<wbr>obsidian-plugin</code></li>
+  <li>Choose <strong>Latest version</strong> and then <strong>Add plugin</strong>.</li>
+</ol>
 </div>
 <img class="o-pic" src="img/setup/add.png" width="550" height="54" alt="The Add plugin button in BRAT’s window" loading="lazy">
 </section>
@@ -200,12 +209,7 @@
 <ol class="steps">
   <li>Open Obsidian’s settings. Choose <strong>Community plugins</strong> and then <strong>Browse</strong>.</li>
   <li>Search for BRAT. Install it and enable it.</li>
-  <li>Open BRAT in the settings. Choose <strong>Add beta plugin</strong>.</li>
-  <li>Paste this address:
-  <div class="address-box">
-    <div class="address"><code>Christian-open-library/<wbr>obsidian-plugin</code></div>
-  </div></li>
-  <li>Choose <strong>Latest version</strong>. Then choose <strong>Add plugin</strong>.</li>
+  <li>Add the library by hand, as in <a href="#add">step 4</a>.</li>
 </ol>
 <p>Obsidian has to be version 1.11.4 or later.</p>
 </div>
