@@ -1069,9 +1069,9 @@ html.lk-lock, html.lk-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lk-form.lk-busy::after { animation: none; background-size: 100% 100%; } .lk-text mark { transition: none; } .lk-launch { transition: none; } }
 @media print { .lk-launch, .lk-panel, .lk-shade, .lk-hero { display: none !important; } }
 
-/* Search arrow: dim until there is something to search, then it springs up. */
+/* Search arrow: out of sight until there is something in the box, then it springs up. */
 .lk-go { transition: transform .4s cubic-bezier(.2, 1.5, .4, 1), opacity .2s; }
-.lk-hero:not(.lk-has) .lk-go { margin-left: -2.7rem; opacity: 0; transform: scale(.7); pointer-events: none; }
+.lk-hero:has(input:placeholder-shown) .lk-go { margin-left: -2.7rem; opacity: 0; transform: scale(.7); pointer-events: none; }
 .lk-form .lk-go { width: 2.4rem; height: 2.4rem; border-radius: 9px; }
 .lk-form:not(.lk-has) .lk-go { opacity: 0; transform: scale(.4) rotate(-45deg); pointer-events: none; }
 /* Sharing: the ways to share spring out beside the share icon. */
@@ -1963,7 +1963,7 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   .front .lk-hero:focus-within { box-shadow: inset 0 0 0 1.5px var(--line-2); }
   .front .lk-hero > svg { color: var(--muted); }
   .front .lk-hero .lk-go { width: 2.5rem; height: 2.5rem; border-radius: 50%; transition: opacity .2s, transform .25s var(--ease); }
-  .front .lk-hero:not(.lk-has) .lk-go { margin-left: -2.5rem; opacity: 0; transform: scale(.7); pointer-events: none; }
+  .front .lk-hero:has(input:placeholder-shown) .lk-go { margin-left: -2.5rem; opacity: 0; transform: scale(.7); pointer-events: none; }
 
   .front-how { margin-top: 4rem; }
   .front-how span { display: block; }
