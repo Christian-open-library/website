@@ -2090,3 +2090,13 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
 /* Selected words look marked, as they do on a page of the library. */
 ::selection { background: var(--accent-soft); color: var(--ink); }
 input { caret-color: var(--ink); }
+
+/* A book opened on a phone: its title page beside the title and writer, and each edition under them at the full width. */
+@media (max-width: 40rem) {
+  .bk { position: relative; display: block; }
+  .bk::after { content: ""; display: block; clear: left; }
+  .bk-pic { float: left; margin: 0 1rem 1rem 0; }
+  .prose .bk h2 { padding-right: 2.5rem; }
+  .bk .ac-btn { position: absolute; top: -.3rem; right: -.6rem; margin: 0; }
+  .bk .w-ed { clear: left; }
+}
