@@ -2100,3 +2100,9 @@ input { caret-color: var(--ink); }
   .bk .ac-btn { position: absolute; top: -.3rem; right: -.6rem; margin: 0; }
   .bk .w-ed { clear: left; }
 }
+
+/* Under a finger: rows high enough to hit, on a tablet as on a phone. */
+@media (pointer: coarse) {
+  .brand { padding: .5rem 0; margin-block: -.5rem; }
+  .st-writers button, .door button { padding-block: .6rem; }
+}
