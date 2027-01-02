@@ -58,15 +58,16 @@ em { font-style: italic; }
 .wrap { max-width: calc(var(--width) + 3rem); margin: 0 auto; padding: 0 1.5rem; }
 
 /* Header */
-header.site { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
-header.site .bar { max-width: 72rem; margin: 0 auto; padding: .55rem 1.25rem; display: flex; align-items: center; gap: 1.25rem; }
+header.site { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid transparent; }
+header.site .bar { max-width: 72rem; margin: 0 auto; padding: .55rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; }
 .brand { display: flex; align-items: center; gap: .6rem; margin-right: auto; color: var(--ink); text-decoration: none; font-size: 1rem; font-weight: 600; }
 .brand img { border-radius: 6px; width: 28px; height: 28px; }
 .nav-desktop ul, .nav-mobile ul { list-style: none; margin: 0; padding: 0; }
-.nav-desktop ul { display: flex; gap: .15rem; }
-.nav-desktop a { display: block; padding: .38rem .7rem; border-radius: var(--radius); color: var(--text); font-size: .95rem; text-decoration: none; }
+.nav-desktop ul { display: flex; gap: .15rem; margin-right: -.7rem; }
+.nav-desktop a { display: block; padding: .38rem .7rem; border-radius: 10px; color: var(--text); font-size: .95rem; text-decoration: none; transition: background-color .15s, color .15s; }
+@media (pointer: coarse) { .nav-desktop a { padding-block: .7rem; } }
 @media (hover: hover) { .nav-desktop a:hover { background: var(--tile); color: var(--ink); } }
-.nav-desktop a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.nav-desktop a[aria-current="page"] { background: var(--tile); color: var(--ink); }
 
 .nav-mobile { display: none; position: relative; }
 .nav-mobile summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -.6rem; border-radius: 50%; color: var(--ink); cursor: pointer; }
@@ -79,12 +80,12 @@ header.site .bar { max-width: 72rem; margin: 0 auto; padding: .55rem 1.25rem; di
 .nav-mobile[open] .burger { background: transparent; }
 .nav-mobile[open] .burger::before { top: 0; transform: rotate(45deg); }
 .nav-mobile[open] .burger::after { top: 0; transform: rotate(-45deg); }
-.nav-mobile nav { transform-origin: top right; position: absolute; right: -.4rem; top: calc(100% + .45rem); width: min(16rem, calc(100vw - 2rem)); padding: .35rem; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .2); }
-.nav-mobile nav a { display: block; padding: .6rem .75rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+.nav-mobile nav { transform-origin: top right; position: absolute; right: -.4rem; top: calc(100% + .45rem); width: min(16rem, calc(100vw - 2rem)); padding: .35rem; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .2); }
+.nav-mobile nav a { display: block; padding: .6rem .75rem; border-radius: 10px; color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .nav-mobile nav a:hover { background: var(--tile); } }
 .nav-mobile[open] nav { animation: drop .2s var(--ease); }
 @keyframes drop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
-.nav-mobile nav a[aria-current="page"] { background: var(--accent-soft); font-weight: 600; }
+.nav-mobile nav a[aria-current="page"] { background: var(--tile); }
 
 /* Page heading */
 .page-head { padding: 2.25rem 0 0; }
@@ -554,8 +555,8 @@ tbody th { font-weight: 500; color: var(--ink); }
 tr.total th, tr.total td { font-weight: 700; color: var(--ink); border-top: 1px solid var(--line-2); }
 
 /* Footer */
-footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); }
-.foot { max-width: calc(var(--width) + 3rem); margin: 0 auto; padding: 1.75rem 1.5rem 2.25rem; }
+footer.site { background: var(--tile); font-size: .9rem; color: var(--muted); }
+.foot { max-width: 72rem; margin: 0 auto; padding: 2.25rem 1.5rem 2.5rem; }
 .foot p { margin: 0 0 .6rem; }
 .foot-brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--ink); margin-bottom: .9rem !important; }
 .foot-brand img { border-radius: 5px; }
@@ -566,7 +567,7 @@ footer.site { border-top: 1px solid var(--line); font-size: .95rem; color: var(-
 .foot-small { font-size: .875rem; }
 
 /* Small screens */
-@media (max-width: 70rem) {
+@media (max-width: 50rem) {
   .nav-desktop { display: none; }
   .nav-mobile { display: block; }
 }
@@ -2053,3 +2054,23 @@ table.levels th[scope="row"] { width: 11rem; white-space: nowrap; color: var(--i
   .page-support .actions .btn-give { padding-left: 1.1rem; }
 }
 @media (max-width: 22rem) { .page-organizations .hero-in { padding-left: 1rem; padding-right: 1rem; } }
+
+/* Tablets and computers, calm like the phone (2027-01): the line under the menu shows only once the page moves under it,
+   and the footer is a soft band, the library on the left and every page on the right. A short page keeps its footer at the bottom. */
+@media (min-width: 40.01rem) {
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  main { flex: 1 0 auto; width: 100%; min-width: 0; }
+  footer.site { margin-top: 3.5rem; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; align-items: start; }
+  .foot > * { grid-column: 1; }
+  .foot nav { grid-column: 2; grid-row: 1 / span 5; }
+  .foot ul { display: grid; grid-template-columns: repeat(3, auto); gap: .3rem 2.5rem; margin: 0; }
+  .foot p { max-width: 30rem; }
+  .foot p:last-child { margin-bottom: 0; }
+  @supports (animation-timeline: scroll()) {
+    body:not(.page-browse) header.site { animation: head-line linear both; animation-timeline: scroll(root); animation-range: 0 24px; }
+  }
+}
+@media (min-width: 40.01rem) and (pointer: coarse) { .foot ul { gap: 0 1.75rem; } }
+@keyframes head-line { to { border-bottom-color: var(--line); } }
+@supports not (animation-timeline: scroll()) { @media (min-width: 40.01rem) { header.site { border-bottom-color: var(--line); } } }
